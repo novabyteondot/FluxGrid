@@ -22,6 +22,7 @@
     return res.json();
   }
   window.fluxAccount={
+    get userId(){return userId},
     request,
     async restore(){
       userId=(await session())?.user.id;

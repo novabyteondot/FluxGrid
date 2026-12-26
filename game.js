@@ -16814,7 +16814,7 @@ void main() {
       '<div class="ledger"><div>Credits<b>'+fmt(balance)+'</b></div><div>'+(hint||skip?action:"Entry fee")+'<b>−'+fmt(cost)+'</b></div><div>'+(missing?'Shortfall':'After payment')+'<b>'+fmt(missing||balance-cost)+'</b></div></div>'+
       (hint||skip?'<div class="terms">'+detail+'</div>':'Star bonuses'+detail)+
       '<div class="terms">Testing phase · Credits have no cash value</div>' +
-      (missing?'<div class="depositNotice">You need '+fmt(missing)+' more test credits.<br>Deposits are unavailable. Do not send tokens.</div>':'')+'</section>'+
+      (missing?'<div class="depositNotice">You need '+fmt(missing)+' more test credits.<br>Paid funds are separate from testing credits.</div>':'')+'</section>'+
       '<button id="toMenu">Main menu</button><button id="choose">Levels</button>'+(playing?'<button id="resume">Resume</button>':'')+
       (missing?'<button id="refill">Free refill · +'+fmt(refill)+' CR</button>':'<button id="pay">'+action+' · '+fmt(cost)+'</button>'));
     te("toMenu").onclick=openCampaign;
@@ -17073,6 +17073,11 @@ void main() {
     te("addressLabel").textContent=walletAddress||"No wallet connected";
     te("linkWallet").textContent=connecting?"Connecting…":walletAddress?"Disconnect":"Connect wallet";
     te("linkWallet").disabled=connecting;
+    const cash=te("cash");
+    cash.hidden=true;
+    if(signedIn&&walletAddress&&!connecting)import("./payments.js?v=pay3")
+      .then(m=>m.openWallet(cash,account,walletProvider,walletAddress))
+      .catch(()=>{cash.hidden=false;cash.textContent="Transfers offline."});
   }
   function accountChanged(key){
     pendingSOL?.abort();
@@ -17147,14 +17152,6 @@ void main() {
       te("rankRows").innerHTML=best.map((row,i)=>'<tr><td>'+(row.stars?i+1:"–")+'</td><td>'+row.name+'</td><td>'+row.cleared+'/20</td><td>'+row.stars+' ★</td></tr>').join("");
     }else{
       te("walletStatus").textContent="";
-      if(signedIn){
-        const label=te("saveInfo");
-        const line=label.textContent;
-        account.request("payments/status").then(status=>{
-          if(!Array.isArray(status.balances)||typeof status.enabled!=="boolean")throw Error();
-          label.textContent=line+(status.enabled?" Live transfers unavailable in this build.":" Payments disabled by server.");
-        }).catch(()=>{label.textContent=line+" Payment status unavailable."});
-      }
       drawWallet();te("linkWallet").onclick=linkWallet;
     }
     te("closePilot").onclick=()=>panel.close();
