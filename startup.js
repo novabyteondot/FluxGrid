@@ -58,8 +58,8 @@ window.fluxReady = new Promise(resolve => {
       await movie.play();
     }catch(error){
       if(attempt!==generation)return;
-      if(phase==='company'){
-        if(movie.error)return showTitle();
+      if(phase==='company'||phase==='intro'){
+        if(movie.error)return phase==='intro'?enter():showTitle();
         if(error.name==='NotAllowedError'&&!movie.muted){
           movie.muted=true;
           sound.textContent='Sound off';
@@ -82,16 +82,28 @@ window.fluxReady = new Promise(resolve => {
     sync();
   }
   movie.onclick=()=>{
-    if(phase==='company'&&movie.muted&&!muted)setMuted(false);
+    if(phase!=='title'&&movie.muted&&!muted)setMuted(false);
     if(movie.paused)sync();
   };
-  skip.onclick=showTitle;
+  skip.onclick=()=>phase==='intro'?enter():showTitle();
   sound.onclick=()=>{setMuted(!movie.muted);if(movie.paused)sync()};
   byId('options').onclick=()=>{labels();prefs.showModal();if(movie.paused)sync()};
   audio.onclick=()=>setMuted(!muted);
   byId('replayTitle').onclick=()=>{prefs.close();movie.currentTime=0;sync()};
   byId('doneOptions').onclick=()=>prefs.close();
-  play.onclick=()=>{if(phase==='title')enter()};
+  play.onclick=()=>{
+    if(phase!=='title')return;
+    phase='intro';generation++;
+    window.fluxTheme('opening',true);
+    movie.pause();
+    title.hidden=true;
+    layer.classList.remove('portraitArt');
+    movie.loop=false;movie.muted=muted;
+    movie.setAttribute('aria-label','FluxGrid story intro');
+    movie.onended=movie.onerror=enter;
+    movie.src='game-intro.mp4';
+    labels();sync();
+  };
   document.addEventListener('visibilitychange',sync);
   labels();
   movie.onended=movie.onerror=showTitle;
