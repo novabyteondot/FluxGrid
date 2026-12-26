@@ -13,7 +13,7 @@
   async function request(path,body,signal){
     const current=await session();
     if(!current||current.user.id!==userId)throw Error("401");
-    const res=await fetch(url+"/functions/v1/fluxgrid/"+path,{
+    const res=await fetch(url+"/functions/v1/"+(path==="flux-deposits"?path:"fluxgrid/"+path),{
       method:body?"POST":"GET",cache:"no-store",redirect:"error",signal:signal||AbortSignal.timeout(10000),
       headers:{apikey:key,Authorization:"Bearer "+current.access_token,"Content-Type":"application/json"},
       ...(body?{body:JSON.stringify(body)}:{})

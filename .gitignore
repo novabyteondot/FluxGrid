@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+secrets/
+**/*keypair*.json
+**/private-key.json
+**/wallet.json
+*.pem
+*.key
+node_modules/
+.supabase/
