@@ -14691,6 +14691,46 @@ void main() {
         M(y(leaf,0,1,0),14,2,3.6,led,true);
       }
     }
+    // Shared overpass profile, in board units. Both ends meet the tiles horizontally.
+    function bridgeRise(z){
+      const u=Math.min(1,Math.max(0,(86-Math.abs(z))/68));
+      return 35*u*u*(3-2*u);
+    }
+    function overpass(center){
+      // Bend continuous indexed strips, keeping the underside clear of the lower beam.
+      function strip(offset,width,bottom,top,color){
+        const mesh=new mi(width,1,172,1,1,86),pos=mesh.attributes.position;
+        for(let n=0;n<pos.count;n++){
+          const z=pos.getZ(n),rise=bridgeRise(z);
+          const fade=Wi.smoothstep(86-Math.abs(z),0,18);
+          const edge=pos.getY(n)>0?top:bottom;
+          pos.setY(n,rise+0.3+edge*fade);
+        }
+        mesh.computeVertexNormals();
+        p(mesh,y(center,offset,0,0),color);
+      }
+      strip(0,46,-7,1.6,0x43576a);
+      for(const side of [-1,1]){
+        strip(side*21.4,3.2,1.4,4.1,0x9abaca);
+        strip(side*18.9,1.8,1.5,1.85,0x253949);
+      }
+    }
+    function bridgeRoute(points,center){
+      if(!center)return points;
+      const route=[];
+      for(let n=0;n<points.length;n++){
+        const a=points[n-1],b=points[n];
+        if(a&&a.x===center.x&&b.x===center.x&&(a.z===center.z||b.z===center.z)){
+          for(let j=1;j<12;j++){
+            const v=a.clone().lerp(b,j/12);
+            v.y=12+bridgeRise(v.z-center.z);
+            route.push(v);
+          }
+        }
+        route.push(b);
+      }
+      return route;
+    }
     function _t(V, G, q, Q, at) {
       spinWell=null;pathCache.clear();routes.length=0, h.length = 0, P(i), P(J), P(Y), g = Y, O = V === 3, je.set(O ? 82 : V === 0 ? 28 : 42, 0, O ? 581 : V === 0 ? 323 : boardWidth(V)===7 ? 550 : 442), l.body.position.copy(je), l.body.rotation.y = 1.37, l.body.scale.setScalar(V === 0 ? 0.155 : O || boardWidth(V)===7 ? 0.251 : 0.211), R(je, "", true);
       for (let T = 0; T < 4; T++) {
@@ -14781,17 +14821,7 @@ void main() {
           M(y(xt, 0, 4, 0), ct ? 51 : 20, 7, ct ? 20 : 51, 5267570), M(y(xt, 0, 8, 0), ct ? 48 : 14, 1, ct ? 14 : 48, 10136247);
           for (let tt of [-1, 1]) M(y(xt, ct ? tt * 16 : 0, 9, ct ? 0 : tt * 16), ct ? 3 : 18, 2, ct ? 18 : 3, 3623516);
         }
-      } else if (q) {
-        let T = F(q);
-        for (let N of [-1, 1]) {
-          let W = M(y(T, 0, 18, N * 40), 44, 8, 88, 5401729);
-          W.rotation.x = N * 0.45;
-          for (let $ of [-21, 21]) {
-            let H = M(y(T, $, 23, N * 40), 3, 3, 88, 11061464);
-            H.rotation.x = N * 0.45;
-          }
-        }
-      }
+      } else if (q) overpass(F(q));
       for (let [T, N] of G.entries()) for (let W of [N[0], N.at(-1)]) S(F(W), O&&W==="o"&&si?0xc178ff:T ? hs : De);
       if(wells[V])socket(F(wells[V]));
       if (I(i), wells[V]) {
@@ -14877,7 +14907,7 @@ void main() {
             if(!entry){
               const group=new de();
               g=group;
-              const path=A(wt[Nt],Nt?hs:De,true);
+              const path=A(bridgeRoute(wt[Nt],at?F(at):null),Nt?hs:De,true);
               entry={key:Jt,group,path,route:routes.at(-1)};
               pathCache.set(Nt,entry);
               g=s;
@@ -14890,8 +14920,13 @@ void main() {
             p(new He(6, 22, 14), k, Nt?0xffe8b4:0xd4ffff, true), m(k, Nt ? hs : De, 65);
           }
           if (W) {
-            let k = E(Q[Nt]);
-            for (let Z = 1; Z < k.length; Z++) for (let K = 1; K <= 5; K++) p(new He(3, 5, 3), k[Z - 1].clone().lerp(k[Z], K / 5), Nt ? hs : De, true);
+            let k = E(Q[Nt]),center=at?F(at):null;
+            for (let Z = 1; Z < k.length; Z++) for (let K = 1; K <= 5; K++) {
+              const point=k[Z-1].clone().lerp(k[Z],K/5);
+              if(center&&k[Z-1].x===center.x&&k[Z].x===center.x&&Math.abs(point.z-center.z)<=100)
+                point.y=12+bridgeRise(point.z-center.z);
+              p(new He(3,5,3),point,Nt?hs:De,true);
+            }
           }
         }
         I(s);
