@@ -16622,14 +16622,21 @@ void main() {
       hint:Math.round(entry*.25),skip:Math.round(entry*1.5)};
   }
   // Test credits never represent deposits and are kept outside wallet state.
-  const fmt=n=>n.toLocaleString("en-US"),testKey="flux.testCredits.v1";
+  const fmt=n=>n.toLocaleString("en-US"),testKey="flux.testCredits.v2",starterCredits=300;
   function loadTestCredits(){
     try{
       const stored=localStorage.getItem(testKey);
-      if(stored===null){localStorage.setItem(testKey,"200");return 200}
-      const amount=Number(stored);
-      return Number.isSafeInteger(amount)&&amount>=0?amount:0;
-    }catch{return 200}
+      if(stored!==null){
+        const amount=Number(stored);
+        return Number.isSafeInteger(amount)&&amount>=0?amount:0;
+      }
+      // Carry over unspent test credits and grant the starter increase once.
+      const previous=localStorage.getItem("flux.testCredits.v1");
+      const old=Number(previous);
+      const initial=previous!==null&&old>=0&&Number.isSafeInteger(old+100)?old+100:starterCredits;
+      localStorage.setItem(testKey,String(initial));
+      return initial;
+    }catch{return starterCredits}
   }
   let balance=loadTestCredits(),playing=false,hintPaid=false;
   let skipped=new Set();
@@ -16742,6 +16749,7 @@ void main() {
     const rate=price(id),hint=action==="Hint",skip=action==="Skip";
     const cost=hint?rate.hint:skip?rate.skip:rate.entry;
     const missing=Math.max(0,cost-balance);
+    const refill=Math.ceil(missing/starterCredits)*starterCredits;
 
     const detail=hint?"Reveal both routes for this attempt. Toggle the hint freely after purchase.":
       skip?"Mark this level as skipped without earning stars or a bonus. The next level has a separate entry fee.":
@@ -16752,18 +16760,20 @@ void main() {
       '<div class="terms">Testing phase · Credits have no cash value</div>' +
       (missing?'<div class="depositNotice">You need '+fmt(missing)+' more test credits.<br>Deposits are unavailable. Do not send tokens.</div>':'')+'</section>'+
       '<button id="toMenu">Main menu</button><button id="choose">Levels</button>'+(playing?'<button id="resume">Resume</button>':'')+
-      (missing?'<button id="watchRun">Watch level 10 replay</button>':'<button id="pay">'+action+' · '+fmt(cost)+'</button>'));
+      (missing?'<button id="refill">Free refill · +'+fmt(refill)+' CR</button>':'<button id="pay">'+action+' · '+fmt(cost)+'</button>'));
     te("toMenu").onclick=openCampaign;
     te("choose").onclick=()=>Xg(Math.floor((levelNumber(id)-1)/10));
     if(playing)te("resume").onclick=()=>ji.close();
+    let handled=false;
     if(missing){
-      te("watchRun").onclick=()=>{
-        window.history.replaceState(null,"","#replay");
-        si=true;Ci(3);
+      te("refill").onclick=()=>{
+        if(handled||si||portraitSince!==null)return;
+        handled=true;
+        if(balance<cost)setBalance(balance+refill);
+        showOffer(id,action);
       };
       return;
     }
-    let handled=false;
     te("pay").onclick=()=>{
       if(handled||si||portraitSince!==null)return;
       handled=true;
