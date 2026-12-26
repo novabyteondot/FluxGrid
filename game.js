@@ -16590,6 +16590,9 @@ void main() {
     if (!(!In || !window.AudioContext)) try {
       if (!Er) {
         let r = Er = new AudioContext();
+        effectBus=r.createGain();
+        effectBus.gain.value=window.fluxVolume;
+        effectBus.connect(r.destination);
         fetch(te("thunder").src).then((t) => t.arrayBuffer()).then((t) => r.decodeAudioData(t)).then((t) => xd = t).catch(() => {
         });
       }
@@ -16599,9 +16602,9 @@ void main() {
     }
   }
   function zS() {
-    if (muted || !Er || !xd || Er.state !== "running") return;
+    if (!window.fluxVolume || !Er || !xd || Er.state !== "running") return;
     let r = Er.createBufferSource(), t = Er.createGain();
-    r.buffer = xd, t.gain.value = 0.68, r.connect(t).connect(Er.destination), r.start();
+    r.buffer = xd, t.gain.value = 0.68, r.connect(t).connect(effectBus), r.start();
   }
   // Sector name, entry range, three-star range, two-star range.
   const sectors=[
@@ -16713,7 +16716,7 @@ void main() {
       try{seen ||= localStorage.getItem(key)==="1"}catch{}
       if(seen)return after();
     }
-    const video=te("storyFilm"),sound=te("storyAudio"),start=te("storyStart");
+    const video=te("storyFilm");
     const message=te("storyStatus");
     let closed=false,failed=false,run=0;
     function finish(){
@@ -16730,16 +16733,11 @@ void main() {
       after();
       if(!panel.open)window.fluxTheme?.("cinematic",false);
     }
-    function label(){
-      sound.textContent=video.muted?"Sound off":"Sound on";
-      sound.setAttribute("aria-pressed",String(!video.muted));
-    }
     function error(){
       if(closed)return;
       failed=true;
       message.textContent="Video unavailable";
-      start.hidden=false;start.textContent="Retry";
-      te("storySkip").textContent="Continue";
+      message.textContent="Video unavailable · Tap to retry";
     }
     async function syncFilm(){
       const ticket=++run;
@@ -16748,15 +16746,15 @@ void main() {
       try{await video.play()}catch(e){
         if(ticket!==run||closed||failed)return;
         if(e.name==="NotAllowedError"&&!video.muted){
-          video.muted=true;label();return syncFilm();
+          video.muted=true;return syncFilm();
         }
         if(video.error)return error();
-        start.textContent="Play";start.hidden=false;
+        message.textContent="Tap video to play";
       }
     }
     function loadFilm(){
-      failed=false;start.hidden=true;
-      te("storySkip").textContent="Skip";
+      failed=false;
+
       message.textContent=ending==="finale"?"Campaign complete":"Sector "+two(i+1)+(ending?" complete":" · "+sectors[i][0]);
       video.setAttribute("aria-label",message.textContent);
       video.src="sectors/"+file+".mp4";
@@ -16766,15 +16764,12 @@ void main() {
     te("storySkip").onclick=finish;
     video.onended=finish;
     video.onerror=error;
-    video.onplaying=()=>{message.textContent="";start.hidden=true};
-    start.onclick=()=>failed?loadFilm():syncFilm();
-    video.muted=muted;label();
-    sound.onclick=()=>{
-      muted=video.muted=!video.muted;
-      track.muted=muted;window.fluxTheme?.("mute",muted);label();
-      try{localStorage.setItem("flux.muted",muted?"1":"0")}catch{}
-      te("hubSound").textContent=sound.textContent;
-      te("hubSound").setAttribute("aria-pressed",String(!muted));
+    video.onplaying=()=>{message.textContent=""};
+    video.volume=window.fluxVolume;
+    video.muted=window.fluxVolume===0;
+    video.onclick=()=>{
+      if(window.fluxVolume>0)video.muted=false;
+      if(failed)loadFilm();else if(video.paused)syncFilm();
     };
     document.addEventListener("visibilitychange",syncFilm);
     window.fluxTheme?.("cinematic",true);
@@ -16865,7 +16860,7 @@ void main() {
   track.onpause=track.onended=track.onerror=()=>window.fluxTheme?.("scan",false);
   function startMix(){
     track.currentTime=0;
-    track.play().then(()=>{if(In)te("sound").hidden=true}).catch(()=>{if(In&&si)te("sound").hidden=false});
+    track.play().catch(()=>{});
   }
   let wrong=false,checkingUntil=0,inspection=null;
   function inspectionColor(phase){
@@ -16903,20 +16898,26 @@ void main() {
     let t = (track.paused===false && track.currentTime>0 && Math.abs(track.currentTime-(r-Lr)/1000)<.55 ? track.currentTime : (r-Lr)/1000)/6.4;
     return t < 1 ? Math.max(0, t) : (Lr = -1, kS() ? HS() : Ir("Signal interrupted \u2022 Check both routes"), -1);
   }
-  let lastScan=-1,muted=false;
-  try{muted=localStorage.getItem("flux.muted")==="1"}catch{}
-  track.muted=muted;window.fluxTheme?.("mute",muted);
+  var effectBus;
+  let lastScan=-1;
+  function syncVolume(){
+    track.volume=window.fluxVolume;
+    track.muted=window.fluxVolume===0;
+    if(effectBus)effectBus.gain.value=window.fluxVolume;
+  }
+  window.addEventListener("fluxvolume",syncVolume);
+  syncVolume();
   function ping(freq,length=.14){
-    if(!Er||muted||si||Er.state!=="running")return;
+    if(!Er||!window.fluxVolume||si||Er.state!=="running")return;
     const wave=Er.createOscillator(),gain=Er.createGain(),now=Er.currentTime;
     wave.frequency.setValueAtTime(freq*.76,now);
     wave.frequency.exponentialRampToValueAtTime(freq,now+.036);
     gain.gain.setValueAtTime(0,now);
     gain.gain.linearRampToValueAtTime(.052,now+.009);
     gain.gain.exponentialRampToValueAtTime(.0001,now+length);
-    wave.connect(gain).connect(Er.destination);wave.start(now);wave.stop(now+length);
+    wave.connect(gain).connect(effectBus);wave.start(now);wave.stop(now+length);
   }
-  if(In)window.addEventListener("pointerdown",()=>{if(!muted&&!si&&Er?.state!=="running")BS()},{capture:true});
+  if(In)window.addEventListener("pointerdown",()=>{if(window.fluxVolume&&!si&&Er?.state!=="running")BS()},{capture:true});
   function Ln() {
     if(wrong && kS()){wrong=false;inspection=null;}
     const busy=Lr>=0||!!checkingUntil||!!trap;
@@ -17172,17 +17173,7 @@ void main() {
     }).join("");
     te("sectorList").querySelectorAll("button").forEach((el,i)=>el.onclick=()=>openSector(i));
     te("sectorDetail").hidden=true;te("overview").hidden=false;
-    te("hubSound").onclick=()=>{
-      muted=!muted;track.muted=muted;window.fluxTheme?.("mute",muted);
-      try{localStorage.setItem("flux.muted",muted?"1":"0")}catch{}
-      updateSound();
-      if(!muted){BS();ping(720)}
-    };
-    function updateSound(){
-      te("hubSound").textContent=muted?"Sound off":"Sound on";
-      te("hubSound").setAttribute("aria-pressed",String(!muted));
-    }
-    updateSound();
+    te("hubSettings").onclick=()=>te("preferences").showModal();
     hub.oncancel=event=>{
       event.preventDefault();
       if(!te("sectorDetail").hidden)openCampaign();
@@ -17216,7 +17207,7 @@ void main() {
     window.fluxTheme?.("opening",si);
     track.pause(); track.currentTime=0;
     document.body.classList.toggle("bridge",r===3);
-    if(In)te("sound").hidden=true; if(si)startMix();
+    if(si)startMix();
     In && document.body.classList.toggle("replay", si), Lr = -1, ji.close(), ae = r, Oo = Ya(r), cl = qa[r], li = cl.slice(1, 3), [wi, Ar, Nr, ci, Fr] = cl.slice(3), ve = ["", ""], Pn = Ai = en = bs = false, ye = -1, Ts = [], Ei = 0, fl = ae===3?17:li.join("").length - 2 + +!!ci + +!!Fr, te("num").textContent = "LEVEL " + String(levelNumber(r)).padStart(2, "0"), te("title").textContent = cl[0], ai.clear(), jg(), Ln(), jh(), e0 = Ur = performance.now(), bd = -1e4, Bh.fromTo(Yn, { opacity: 0.25 }, { opacity: 1, duration: 0.38 });
   }
   function vd(r) {
@@ -17250,12 +17241,6 @@ void main() {
     te("chapterSelect").onchange=event=>Xg(Number(event.target.value));
     te("grid").querySelectorAll("button").forEach((card,i)=>card.onclick=()=>offer(ids[i],ae===ids[i]&&(en||playing)?"Replay":"Enter"));
     te("back").onclick=()=>playing?ji.close():offer(ae,en?"Replay":"Enter");
-    if(In){
-      const sound=document.createElement("button");
-      function refresh(){sound.textContent=muted?"Sound off":"Sound on";sound.setAttribute("aria-pressed",String(!muted))}
-      sound.onclick=()=>{muted=!muted;track.muted=muted;window.fluxTheme?.("mute",muted);refresh();try{localStorage.setItem("flux.muted",muted?"1":"0")}catch{}if(!muted){BS();ping(720)}};
-      refresh();ji.append(sound);
-    }
     if(In){
       const studio=document.createElement("button");studio.textContent="Characters";
       studio.onclick=()=>window.open(location.pathname+location.search+"#cyfur","_blank","noopener");ji.append(studio)
@@ -17395,7 +17380,7 @@ void main() {
       if(inspection?.hold)inspection.hold+=elapsed;
       if(bd>=0)bd+=elapsed;
       e0+=elapsed;
-      if(resumeAudio)track.play().catch(()=>{if(si)te("sound").hidden=false});
+      if(resumeAudio)track.play().catch(()=>{});
       resumeAudio=false;
     }
     jh();
@@ -17598,7 +17583,7 @@ void main() {
     Gg?.draw(t, Ki), zh.position.copy(Ss.position), zh.quaternion.copy(Ss.quaternion), zh.setViewOffset(1e3 * oi, 1e3 * oi, 500 * oi - Bo, 500 * oi - zo, Xn, Ze), In?.render(zh, si?i:t, ae, li, Ar, Nr, wi, ve, bs, Kh, ci, Fr, Ai, Pn ? Md : "", s >= 0, i, s, ye >= 0, si, si ? 3 : 1 + +(dl() === wi.length) + +(qh() <= fl), ye, n);
   }
   function launch(id){portraitSince=null;Ci(id);if(!si)offer(id);syncOrientation()}
-  if(In)te("sound").onclick=()=>{e0=performance.now();startMix()};
+
   In && (te("play").onclick = () => {
     si = false, window.history.replaceState(null, "", "#data-bridge"), launch(3);
   });

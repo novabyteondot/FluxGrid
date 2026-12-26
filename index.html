@@ -302,6 +302,10 @@ body.opening> :not(#opening){display:none!important}
 }
 #filmButtons{z-index:2}
 #preferences{width:min(340px,90vw);padding:24px;background:linear-gradient(145deg,#10304a,#061020);border-color:#70edff}
+#preferences label{display:flex;justify-content:space-between;font:600 18px raj;color:#ecfbff;margin-top:24px}
+#volumeValue{color:#73f5ff;font-variant-numeric:tabular-nums}
+#masterVolume{width:100%;height:38px;accent-color:#63edff;cursor:pointer;touch-action:pan-y;margin:0}
+#preferences [hidden]{display:none!important}
 #preferences h2{font:700 22px orbit;letter-spacing:.08em}
 #preferences button{display:flex;width:100%;margin:12px auto 0}
 #preferences #doneOptions{background:#80f2ff;color:#06243d;font-weight:700}
@@ -421,7 +425,7 @@ body.opening> :not(#opening){display:none!important}
 @media(max-width:370px){.pilotBar .creditTotal span{font-size:12px}.pilotBar img{width:28%}}
 #turnDevice{display:none}
 @media (orientation:portrait){
- body:not(.opening)> :not(#turnDevice):not(#campaignHub):not(#storyPlayer):not(#pilotPanel),#modal[open]{display:none!important}
+ body:not(.opening)> :not(#turnDevice):not(#campaignHub):not(#storyPlayer):not(#pilotPanel):not(#preferences),#modal[open]{display:none!important}
  #modal::backdrop{background:transparent;backdrop-filter:none}
  #turnDevice{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6vw;background:radial-gradient(ellipse at 50% 42%,#13426077,transparent 59%),linear-gradient(#040c19db,#061329de),url(city.jpg) center/cover;color:#edfcff}
  #turnDevice img{width:min(74vw,380px);margin-bottom:clamp(20px,7vh,80px)}
@@ -447,7 +451,7 @@ body.opening> :not(#opening){display:none!important}
 }
 </style></head><body class="opening"><section id="opening" aria-label="FluxGrid">
 <video id="cinema" playsinline preload="auto" aria-label="Opening cinematic"></video>
-<div id="filmButtons"><button id="filmAudio">Sound on</button><button id="skipFilm">Skip <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2v16l12-8zM15 2h3v16h-3z"/></svg></button></div>
+<div id="filmButtons"><button id="skipFilm">Skip video <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2v16l12-8zM15 2h3v16h-3z"/></svg></button></div>
 <section id="startTitle" aria-label="FluxGrid Puzzle Adventure" hidden>
 <button id="playNow" aria-label="Start">
 <svg viewBox="0 0 510 146" aria-hidden="true">
@@ -474,15 +478,16 @@ body.opening> :not(#opening){display:none!important}
 </svg></button>
 </section>
 <dialog id="preferences" aria-labelledby="prefTitle">
-<h2 id="prefTitle">Options</h2>
-<button id="toggleAudio"></button>
+<h2 id="prefTitle">Settings</h2>
+<label for="masterVolume">Volume <output id="volumeValue" for="masterVolume">100%</output></label>
+<input type="range" id="masterVolume" min="0" max="100" step="1" value="100">
 <button id="replayTitle">Restart title animation</button>
 <button id="doneOptions">Back</button>
 </dialog></section>
 <audio id="thunder" preload="auto" src="thunder.mp3"></audio><canvas id="sky"></canvas><canvas id="board"></canvas>
 <header><button id="levels" aria-label="Choose level"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span><small id="num"></small><span id="title"></span></span></button><section id="logo"><img src="mark.png" alt="FluxGrid · Puzzle Adventure"></section><output id="score" aria-live="polite" aria-label="Credits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="m12 7 4 5-4 5-4-5z"/></svg><b id="credits">0</b> CR</output><section id="stats"><span id="stars"></span><div><svg viewBox="0 0 24 24"><path d="M14 1 4 14h7l-1 9 10-14h-7z"/></svg><span><small>MOVES</small><strong id="moves"></strong></span></div><div><svg viewBox="0 0 24 24"><path d="m12 1 8 10-8 12-8-12zM4 11l8 3 8-3M12 1v22"/></svg><span><small>SHARDS</small><strong id="shards"></strong></span></div></section><div><button id="home" aria-label="Reset camera" title="Reset view · Drag empty space to rotate"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg></button><button aria-label="Restart level" id="reset"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button><button id="help" aria-label="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3v.2"/></svg></button></div></header>
 
-<button id="fluxCheck" aria-label="Check routes with Flux"><span role="status" id="verdict"></span></button><div id="tip"></div><footer><div id="links" aria-live="polite"><i id="cyanLink">Cyan</i><button hidden id="assist">Flux Relay</button><i id="amberLink">Amber</i></div><button id="undo"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v2"/></svg>Undo</button><button id="relay"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20" stroke-width="3"/><path fill="currentColor" d="M1 1h6v6H1zm16 0h6v6h-6zM1 17h6v6H1zm16 0h6v6h-6z"/></svg><span id="relayText">Flux</span></button><button id="hint"><svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4"/></svg>Hint</button></footer><button id="sound" hidden>Replay with sound</button><button id="play">Play level 10</button><aside id="turnDevice" role="status">
+<button id="fluxCheck" aria-label="Check routes with Flux"><span role="status" id="verdict"></span></button><div id="tip"></div><footer><div id="links" aria-live="polite"><i id="cyanLink">Cyan</i><button hidden id="assist">Flux Relay</button><i id="amberLink">Amber</i></div><button id="undo"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v2"/></svg>Undo</button><button id="relay"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20" stroke-width="3"/><path fill="currentColor" d="M1 1h6v6H1zm16 0h6v6h-6zM1 17h6v6H1zm16 0h6v6h-6z"/></svg><span id="relayText">Flux</span></button><button id="hint"><svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4"/></svg>Hint</button></footer><button id="play">Play level 10</button><aside id="turnDevice" role="status">
 <img src="mark.png" alt="FluxGrid Puzzle Adventure">
 <svg viewBox="0 0 132 114" aria-hidden="true">
 <g transform="rotate(-24 66 59)"><rect x="21" y="32" width="90" height="54" rx="9"/><path d="M101 52v14"/></g>
@@ -497,7 +502,7 @@ body.opening> :not(#opening){display:none!important}
 <div class="pilotActions">
 <button id="showRanks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2v2q0 5 5 5m11-7h4v2q0 5-5 5m-5 2v6m-5 1h10"/></svg>Leaderboard</button>
 <button id="showWallet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15v-5m0-5V7m2 4h-6a3 3 0 0 0 0 6h6zM16 14h1"/></svg>Wallet</button>
-</div><button id="hubSound">Sound on</button>
+</div><button id="hubSettings">Settings</button>
 </div>
 <div id="overview">
 <div class="sectorHero">
@@ -516,7 +521,7 @@ body.opening> :not(#opening){display:none!important}
 </div></div></dialog>
 <dialog id="storyPlayer" aria-label="Sector intro"><video id="storyFilm" aria-label="Sector cinematic" playsinline preload="none"></video>
 <div id="storyStatus" role="status"></div>
-<div id="storyControls"><button id="storyStart" hidden>Play</button><button id="storyAudio">Sound</button><button id="storySkip">Skip</button></div></dialog>
+<div id="storyControls"><button id="storySkip">Skip video</button></div></dialog>
 <dialog id="pilotPanel" aria-labelledby="pilotHeading">
 <div class="pilotTitle"><h2 id="pilotHeading"></h2><button id="closePilot" aria-label="Close">×</button></div>
 <p id="cloudIdentity"></p>
@@ -540,7 +545,7 @@ body.opening> :not(#opening){display:none!important}
 <p>Checking balances shares your public address with FluxGrid and its Solana RPC providers.</p>
 </section>
 </dialog>
-<dialog id="modal"></dialog><script src="offline.js"></script><script src="startup.js?v=animated8"></script><script src="supabase.js"></script><script src="flux-auth.js?v=paid5"></script><script src="game.js?v=paid5"></script></body></html>
+<dialog id="modal"></dialog><script src="offline.js"></script><script src="startup.js?v=volume1"></script><script src="supabase.js"></script><script src="flux-auth.js?v=paid5"></script><script src="game.js?v=volume1"></script></body></html>
 
 <!-- FluxGrid | Third-party notices
 The MIT License
