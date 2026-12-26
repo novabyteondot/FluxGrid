@@ -400,7 +400,7 @@ body.opening> :not(#opening){display:none!important}
 #pilotPanel #linkWallet{margin:14px 0 5px;color:#062234;background:#79edff;font-weight:700;width:100%}
 #walletStatus{color:#ffce85}
 #solBalance{color:#79edff;font:700 18px/1.5 raj}
-#pilotPanel #switchSave,#pilotPanel #readSOL{width:100%;margin-top:10px}
+#pilotPanel #accountAction,#pilotPanel #switchSave,#pilotPanel #readSOL{width:100%;margin-top:10px}
 #pilotPanel #readSOL[hidden]{display:none}
 @media(max-width:820px){
  .pilotBar{flex-wrap:wrap;gap:9px}
@@ -498,6 +498,8 @@ body.opening> :not(#opening){display:none!important}
 </section>
 <section id="pilotWallet" hidden>
 <div class="testCard"><span>Test credits</span><strong id="testFunds"></strong><small id="saveInfo">300 starting credits per browser. No cash value.</small></div>
+<button id="accountAction" hidden>Sign in with Solana</button>
+<p id="accountInfo" hidden></p>
 <button id="switchSave" hidden></button>
 <h3>Solana Mainnet</h3><div id="addressLabel"></div>
 <div id="solBalance" role="status"></div>
@@ -507,7 +509,7 @@ body.opening> :not(#opening){display:none!important}
 <p>Checking balances shares your public address with FluxGrid and its Solana RPC providers. Deposits and withdrawals are unavailable during testing.</p>
 </section>
 </dialog>
-<dialog id="modal"></dialog><script src="offline.js"></script><script src="startup.js"></script><script src="game.js?v=sector-order-2"></script></body></html>
+<dialog id="modal"></dialog><script src="offline.js"></script><script src="startup.js"></script><script src="supabase.js"></script><script src="flux-auth.js"></script><script src="game.js?v=cloud-1"></script></body></html>
 
 <!-- FluxGrid | Third-party notices
 The MIT License

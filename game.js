@@ -16642,8 +16642,18 @@ void main() {
   let skipped=new Set();
   try{skipped=new Set(JSON.parse(localStorage.getItem("flux.skips.v1")))}catch{}
   let pilot=null;
-  const hosted=location.hostname?.endsWith(".chatgpt.site");
+  const privateSite=location.hostname?.endsWith(".chatgpt.site");
+  const account=window.fluxAccount;
+  let signedIn=false,restoreFailed=false;
+  try{
+    if(account&&localStorage.getItem("flux.supabase")==="on"){
+      signedIn=await account.restore();
+      restoreFailed=!signedIn;
+    }
+  }catch{restoreFailed=true}
+  const hosted=signedIn||privateSite;
   async function cloudRequest(path,body){
+    if(signedIn)return account.request(path,body);
     const response=await fetch("/api/"+path,{cache:"no-store",signal:AbortSignal.timeout(9000),
       ...(body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{})});
     if(!response.ok)throw Error(String(response.status));
@@ -17031,7 +17041,9 @@ void main() {
     try{
       const address=walletAddress;
       let amount;
-      if(hosted){
+      if(signedIn){
+        try{amount=await account.request("balances",{address},controller.signal)}catch{}
+      }else if(privateSite){
         try{
           const res=await fetch("/api/balances",{method:"POST",headers:{"Content-Type":"application/json"},
             body:JSON.stringify({address}),signal:controller.signal});
@@ -17106,7 +17118,22 @@ void main() {
     te("pilotHeading").textContent=ranks?"Leaderboard":"Wallet";
     te("pilotRanks").hidden=!ranks;te("pilotWallet").hidden=ranks;
     te("cloudIdentity").textContent=pilot?pilot.alias+" · Cloud save":"Device save · Unranked";
-    te("switchSave").hidden=!hosted||playing;
+    te("switchSave").hidden=!privateSite||signedIn||playing;
+    const login=te("accountAction"),info=te("accountInfo");
+    login.hidden=info.hidden=!account;
+    login.textContent=signedIn?"Sign out of Supabase":"Sign in with Solana";
+    info.textContent=restoreFailed?"Cloud save unavailable. Reload to retry.":signedIn?
+      "Signed in · Disconnecting the wallet does not sign you out.":
+      "Connect your wallet, then sign in for separate cloud progress. Switching saves closes your current board.";
+    login.onclick=async()=>{
+      if(!signedIn&&!walletAddress){info.textContent="Connect a Solana wallet first.";return}
+      login.disabled=true;
+      try{
+        if(signedIn)await account.signOut();
+        else await account.signIn(walletProvider);
+      }catch{info.textContent="Could not switch accounts. Check the wallet prompt and connection, then retry."}
+      finally{login.disabled=false}
+    };
     te("switchSave").textContent=pilot?"Use device save":"Use cloud save";
     te("switchSave").onclick=()=>{localStorage.setItem("flux.saveMode",pilot?"device":"cloud");location.reload()};
     te("saveInfo").textContent=pilot?"300 starting credits per pilot. No cash value.":"300 starting credits per browser. No cash value.";
@@ -17120,6 +17147,14 @@ void main() {
       te("rankRows").innerHTML=best.map((row,i)=>'<tr><td>'+(row.stars?i+1:"–")+'</td><td>'+row.name+'</td><td>'+row.cleared+'/20</td><td>'+row.stars+' ★</td></tr>').join("");
     }else{
       te("walletStatus").textContent="";
+      if(signedIn){
+        const label=te("saveInfo");
+        const line=label.textContent;
+        account.request("payments/status").then(status=>{
+          if(!Array.isArray(status.balances)||typeof status.enabled!=="boolean")throw Error();
+          label.textContent=line+(status.enabled?" Live transfers unavailable in this build.":" Payments disabled by server.");
+        }).catch(()=>{label.textContent=line+" Payment status unavailable."});
+      }
       drawWallet();te("linkWallet").onclick=linkWallet;
     }
     te("closePilot").onclick=()=>panel.close();
@@ -17595,14 +17630,14 @@ void main() {
   if(hosted&&!si){
     try{
       const mode=localStorage.getItem("flux.saveMode");
-      if(mode==="cloud"||(!mode&&!Rr.some(Boolean)&&!skipped.size&&balance===300)){
+      if(signedIn||mode==="cloud"||(!mode&&!Rr.some(Boolean)&&!skipped.size&&balance===300)){
         const saved=await cloudRequest("pilot");
         if(!Array.isArray(saved.best)||!Array.isArray(saved.skips)||!Number.isSafeInteger(saved.balance))throw Error();
         pilot=saved;
         Rr=saved.best;skipped=new Set(saved.skips);balance=saved.balance;
-        localStorage.setItem("flux.saveMode","cloud");
+        if(!signedIn)localStorage.setItem("flux.saveMode","cloud");
       }
-    }catch{te("saveMode").title="Cloud unavailable. Playing on device."}
+    }catch{restoreFailed=true;te("saveMode").title="Cloud unavailable. Playing on device."}
   }
   if(In)te("saveMode").textContent=pilot?"Cloud · Test CR":"Device · Test CR";
   if(location.hash==="#data-bridge"||si)launch(3);
