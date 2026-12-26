@@ -23,14 +23,12 @@ window.fluxReady = new Promise(resolve => {
   const layer = byId('opening'), movie = byId('cinema'), title = byId('startTitle');
   const skip = byId('skipFilm'), sound = byId('filmAudio'), play = byId('playNow');
   const prefs = byId('preferences'), audio = byId('toggleAudio');
-  const unlock=byId('enableIntro');
   let phase='company',generation=0,muted=false;
   try{muted=localStorage.getItem('flux.muted')==='1'}catch{}
   window.fluxTheme("mute",muted);
   function labels(){
     audio.textContent=sound.textContent=muted?'Sound off':'Sound on';
     for(const item of [audio,sound])item.setAttribute('aria-pressed',String(!muted));
-    unlock.querySelector('b').textContent=muted?'Play intro':'Play with sound';
   }
   function setMuted(value){
     muted=value;
@@ -58,13 +56,16 @@ window.fluxReady = new Promise(resolve => {
     if(phase==='game')return;
     try{
       await movie.play();
-      if(attempt===generation)unlock.hidden=true;
     }catch(error){
       if(attempt!==generation)return;
       if(phase==='company'){
         if(movie.error)return showTitle();
-        // Keep the original soundtrack and wait for a gesture instead of silently autoplaying.
-        unlock.hidden=false;
+        if(error.name==='NotAllowedError'&&!movie.muted){
+          movie.muted=true;
+          sound.textContent='Sound off';
+          sound.setAttribute('aria-pressed','false');
+          return sync();
+        }
       }
     }
   }
@@ -72,7 +73,6 @@ window.fluxReady = new Promise(resolve => {
     if(phase==='game')return;
     phase='title';generation++;
     movie.pause();movie.onended=null;movie.onerror=null;
-    unlock.hidden=true;
     layer.classList.add('portraitArt');
     title.hidden=false;
     movie.muted=true;movie.loop=true;
@@ -81,9 +81,12 @@ window.fluxReady = new Promise(resolve => {
     window.fluxTheme('opening',false);
     sync();
   }
+  movie.onclick=()=>{
+    if(phase==='company'&&movie.muted&&!muted)setMuted(false);
+    if(movie.paused)sync();
+  };
   skip.onclick=showTitle;
-  unlock.onclick=()=>{unlock.hidden=true;sync()};
-  sound.onclick=()=>{setMuted(!muted);if(movie.paused)sync()};
+  sound.onclick=()=>{setMuted(!movie.muted);if(movie.paused)sync()};
   byId('options').onclick=()=>{labels();prefs.showModal();if(movie.paused)sync()};
   audio.onclick=()=>setMuted(!muted);
   byId('replayTitle').onclick=()=>{prefs.close();movie.currentTime=0;sync()};
