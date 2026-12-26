@@ -16641,14 +16641,59 @@ void main() {
   let balance=loadTestCredits(),playing=false,hintPaid=false;
   let skipped=new Set();
   try{skipped=new Set(JSON.parse(localStorage.getItem("flux.skips.v1")))}catch{}
+  let pilot=null;
+  const hosted=location.hostname?.endsWith(".chatgpt.site");
+  async function cloudRequest(path,body){
+    const response=await fetch("/api/"+path,{cache:"no-store",signal:AbortSignal.timeout(9000),
+      ...(body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{})});
+    if(!response.ok)throw Error(String(response.status));
+    return response.json();
+  }
+  async function saveMove(move,done){
+    const request={...move,key:crypto.randomUUID(),version:pilot.version};
+    async function send(){
+      vd("<small>CAMPAIGN</small><h2>Saving…</h2>");
+      let saved;
+      try{saved=await cloudRequest("pilot",request)}
+      catch(error){
+        const stale=error.message==="409";
+        vd("<h2>"+(stale?"Save changed on another device":"Couldn’t sync progress")+"</h2>"+
+          (stale?"":'<button id="retrySave">Retry</button>')+'<button id="loadSave">Reload campaign</button>');
+        if(!stale)te("retrySave").onclick=send;
+        te("loadSave").onclick=()=>location.reload();
+        return;
+      }
+      pilot=saved;
+      Rr=saved.best;
+      skipped=new Set(saved.skips);
+      setBalance(saved.balance);
+      ji.close();
+      done();
+    }
+    await send();
+  }
+  async function loadRanks(){
+    const label=te("rankNote"),body=te("globalRows");
+    label.textContent="Loading rankings…";
+    body.replaceChildren();
+    try{
+      const rows=await cloudRequest("ranks");
+      label.textContent=rows.length?"Top pilots · Best stars per level":"No ranked clears yet. Complete a cloud level to rank.";
+      rows.forEach((row,i)=>{
+        const tr=body.insertRow();
+        for(const value of [i+1,row.alias+(pilot?.alias===row.alias?" · You":""),row.cleared+"/160",row.stars+" ★"])tr.insertCell().textContent=value;
+      });
+    }catch{label.textContent="Rankings unavailable. Reopen to retry."}
+  }
   function setBalance(amount){
     balance=amount;
-    try{localStorage.setItem(testKey,String(amount))}catch{}
+    try{if(!pilot)localStorage.setItem(testKey,String(amount))}catch{}
     te("credits").textContent=fmt(balance);
     te("hubBalance").textContent=fmt(balance);
   }
-  // Attachment order, indexed by campaign sector, independent of board IDs.
-  const sectorFilms=["0059","0067","0063","0061","0065","0060","0062","0064"];
+  // Confirmed sector order, independent of upload filenames and board IDs.
+  const sectorFilms=["0066","0064","0062","0060","0065","0061","0063","0067"];
+  const sectorCompleteFilm="0059";
   const viewedFilms=new Set();
   function afterVerifiedLevel(id,showResult){
     const number=levelNumber(id);
@@ -16664,7 +16709,8 @@ void main() {
     playSectorFilm(i,after,manual,false);
   }
   function playSectorFilm(i,after,manual,ending){
-    const file=ending==="finale"?"finale":ending?"0066":sectorFilms[i],key="flux.sectorFilm."+(i>=2?(i+1)+".":"")+file;
+    const file=ending==="finale"?"finale":ending?sectorCompleteFilm:sectorFilms[i];
+    const key="flux.sectorFilm.v2."+(i+1)+"."+file;
     const panel=te("storyPlayer");
     if(!In||!file||!panel)return after();
     if(panel.open)return;
@@ -16764,11 +16810,13 @@ void main() {
     te("toMenu").onclick=openCampaign;
     te("choose").onclick=()=>Xg(Math.floor((levelNumber(id)-1)/10));
     if(playing)te("resume").onclick=()=>ji.close();
+    const item=hint?"hint":skip?"skip":"enter";
     let handled=false;
     if(missing){
       te("refill").onclick=()=>{
         if(handled||si||portraitSince!==null)return;
         handled=true;
+        if(pilot)return saveMove({action:"refill",id,item},()=>showOffer(id,action));
         if(balance<cost)setBalance(balance+refill);
         showOffer(id,action);
       };
@@ -16778,11 +16826,15 @@ void main() {
       if(handled||si||portraitSince!==null)return;
       handled=true;
       if(balance<cost)return offer(id,action);
+      if(pilot)return saveMove({action:item,id},applyPurchase);
       setBalance(balance-cost);
+      applyPurchase();
+    };
+    function applyPurchase(){
       if(hint){ji.close();hintPaid=bs=true;Ei=0;Ln()}
       else if(skip){
         skipped.add(id);
-        try{localStorage.setItem("flux.skips.v1",JSON.stringify([...skipped]))}catch{}
+        try{if(!pilot)localStorage.setItem("flux.skips.v1",JSON.stringify([...skipped]))}catch{}
         playing=false;offer(campaign[levelNumber(id)])
       }
       else {Ci(id);playing=true}
@@ -16911,13 +16963,111 @@ void main() {
     return campaign.find(id=>!Rr[id]&&!skipped.has(id))??campaign.find(id=>!Rr[id])??campaign[0];
   }
   let walletProvider=null,walletAddress="",connecting=false;
+  const cyfurMint="9F4hLLngEAhepsH2HLTH6kBYmmq6dzm4GXRrcpME3uam";
+  function tokenAmount(raw,decimals){
+    const digits=String(raw).padStart(decimals+1,"0");
+    const fraction=digits.slice(-decimals).replace(/0+$/,"");
+    return digits.slice(0,-decimals)+(fraction?"."+fraction:"");
+  }
+  const mainnetRPC="https://api.mainnet-beta.solana.com";
+  const mainnetGenesis="5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
+  async function verifiedSOL(address,signal,endpoints=[mainnetRPC,"https://solana-rpc.publicnode.com"]){
+    let sol=null;
+    for(const endpoint of endpoints){
+      if(signal.aborted)throw Error();
+      const attempt=new AbortController();
+      const cancel=()=>attempt.abort();
+      signal.addEventListener("abort",cancel,{once:true});
+      const timer=setTimeout(cancel,15000);
+      async function rpc(id,method,params){
+        const response=await fetch(endpoint,{
+          method:"POST",headers:{"Content-Type":"application/json"},
+          signal:attempt.signal,redirect:"error",credentials:"omit",referrerPolicy:"no-referrer",
+          body:JSON.stringify({jsonrpc:"2.0",id,method,params})
+        });
+        if(!response.ok)throw Error();
+        const data=await response.json();
+        if(data.error||data.jsonrpc!=="2.0"||data.id!==id)throw Error();
+        return data.result;
+      }
+      try{
+        if(await rpc(1,"getGenesisHash",[])!==mainnetGenesis)continue;
+        const result=await rpc(2,"getBalance",[address,{commitment:"finalized"}]);
+        if(!Number.isSafeInteger(result?.context?.slot)||result.context.slot<=0||
+           !Number.isSafeInteger(result.value)||result.value<0)continue;
+        sol=result.value;
+        const accounts=await rpc(3,"getTokenAccountsByOwner",[address,{mint:cyfurMint},
+          {encoding:"jsonParsed",commitment:"finalized",minContextSlot:result.context.slot}]);
+        if(!Array.isArray(accounts?.value)||!(accounts.context?.slot>=result.context.slot))continue;
+        let sum=0n;
+        const seen=new Set();
+        for(const {pubkey,account} of accounts.value){
+          const info=account.data.parsed.info;
+          if(!pubkey||seen.has(pubkey)||account.owner!=="TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"||
+             info.owner!==address||info.mint!==cyfurMint||info.tokenAmount.decimals!==8||
+             !/^[0-9]{1,20}$/.test(info.tokenAmount.amount))throw Error();
+          seen.add(pubkey);
+          sum+=BigInt(info.tokenAmount.amount);
+        }
+        return {sol,cyfur:sum};
+      }catch{
+        if(signal.aborted)throw Error();
+      }finally{
+        clearTimeout(timer);
+        signal.removeEventListener("abort",cancel);
+      }
+    }
+    if(sol!==null)return {sol,cyfur:null};
+    throw Error("Unverified Mainnet response");
+  }
+  let pendingSOL=null;
+  async function readMainnetSOL(){
+    if(!walletAddress||pendingSOL)return;
+    const controller=pendingSOL=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),31000);
+    const output=te("solBalance"),button=te("readSOL");
+    button.disabled=true;
+    output.textContent="Checking Mainnet…";
+    try{
+      const address=walletAddress;
+      let amount;
+      if(hosted){
+        try{
+          const res=await fetch("/api/balances",{method:"POST",headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({address}),signal:controller.signal});
+          if(res.ok)amount=await res.json();
+        }catch{}
+      }
+      if(!amount||amount.cyfur===null){
+        try{const direct=await verifiedSOL(address,controller.signal);amount=direct}
+        catch(e){if(!amount)throw e}
+      }
+      if(controller===pendingSOL){
+        output.textContent=tokenAmount(amount.sol,9)+" SOL · "+
+          (amount.cyfur===null?"CYFUR unavailable":tokenAmount(amount.cyfur,8)+" CYFUR");
+        button.textContent="Refresh balances";
+      }
+    }catch{
+      if(controller===pendingSOL)output.textContent="Could not verify Mainnet. Try again later.";
+    }finally{
+      clearTimeout(timeout);
+      if(controller===pendingSOL){pendingSOL=null;button.disabled=false}
+    }
+  }
   function drawWallet(){
+    te("readSOL").hidden=!walletAddress;
+    te("readSOL").onclick=readMainnetSOL;
     te("testFunds").textContent=fmt(balance);
     te("addressLabel").textContent=walletAddress||"No wallet connected";
     te("linkWallet").textContent=connecting?"Connecting…":walletAddress?"Disconnect":"Connect wallet";
     te("linkWallet").disabled=connecting;
   }
   function accountChanged(key){
+    pendingSOL?.abort();
+    pendingSOL=null;
+    te("solBalance").textContent="";
+    te("readSOL").textContent="Check SOL & CYFUR";
+    te("readSOL").disabled=false;
     walletAddress=key?.toString()||"";
     te("walletStatus").textContent="";
     drawWallet();
@@ -16955,7 +17105,14 @@ void main() {
     const ranks=kind==="leaderboard",panel=te("pilotPanel");
     te("pilotHeading").textContent=ranks?"Leaderboard":"Wallet";
     te("pilotRanks").hidden=!ranks;te("pilotWallet").hidden=ranks;
+    te("cloudIdentity").textContent=pilot?pilot.alias+" · Cloud save":"Device save · Unranked";
+    te("switchSave").hidden=!hosted||playing;
+    te("switchSave").textContent=pilot?"Use device save":"Use cloud save";
+    te("switchSave").onclick=()=>{localStorage.setItem("flux.saveMode",pilot?"device":"cloud");location.reload()};
+    te("saveInfo").textContent=pilot?"300 starting credits per pilot. No cash value.":"300 starting credits per browser. No cash value.";
     if(ranks){
+      te("globalRank").hidden=!hosted;
+      if(hosted)loadRanks();
       const best=sectors.map(([name],i)=>{
         const ids=campaign.slice(i*20,i*20+20);
         return {name,stars:ids.reduce((n,k)=>n+(Rr[k]||0),0),cleared:ids.filter(k=>Rr[k]>0).length};
@@ -17143,13 +17300,17 @@ void main() {
   function HS() {
     if(!playing||en||si||!kS())return;
     playing=false;
+    if(pilot)return saveMove({action:"finish",id:ae,paths:[...ve],relay:Pn,slide:Ai},finishLevel);
+    finishLevel();
+  }
+  function finishLevel(){
     track.paused && zS(), en = true, bd = performance.now();
     let r = 1 + +(dl() === wi.length) + +(qh() <= fl);
     const bonus=price(ae).bonus[r];
-    setBalance(balance+bonus);
+    if(!pilot)setBalance(balance+bonus);
     Rr[ae] = Math.max(r, Rr[ae] || 0);
     try {
-      localStorage.setItem("flux.v1", JSON.stringify(Rr));
+      if(!pilot)localStorage.setItem("flux.v1", JSON.stringify(Rr));
     } catch {
     }
     Ln(), In?.burst("", "#ffcd46", 100);
@@ -17431,7 +17592,23 @@ void main() {
   In && (window.onhashchange = () => {
     si = location.hash === "#replay", launch(si || location.hash === "#data-bridge" ? 3 : 0);
   });
+  if(hosted&&!si){
+    try{
+      const mode=localStorage.getItem("flux.saveMode");
+      if(mode==="cloud"||(!mode&&!Rr.some(Boolean)&&!skipped.size&&balance===300)){
+        const saved=await cloudRequest("pilot");
+        if(!Array.isArray(saved.best)||!Array.isArray(saved.skips)||!Number.isSafeInteger(saved.balance))throw Error();
+        pilot=saved;
+        Rr=saved.best;skipped=new Set(saved.skips);balance=saved.balance;
+        localStorage.setItem("flux.saveMode","cloud");
+      }
+    }catch{te("saveMode").title="Cloud unavailable. Playing on device."}
+  }
+  if(In)te("saveMode").textContent=pilot?"Cloud · Test CR":"Device · Test CR";
   if(location.hash==="#data-bridge"||si)launch(3);
+  else if(pilot&&pilot.active!==null){
+    Ci(pilot.active);playing=true;hintPaid=pilot.hint;syncOrientation();openCampaign();
+  }
   else {Ci(nextMission());syncOrientation();openCampaign()}
   requestAnimationFrame(n0);
 })();
