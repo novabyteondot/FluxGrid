@@ -23,97 +23,76 @@ window.fluxReady = new Promise(resolve => {
   const layer = byId('opening'), movie = byId('cinema'), title = byId('startTitle');
   const skip = byId('skipFilm'), sound = byId('filmAudio'), play = byId('playNow');
   const prefs = byId('preferences'), audio = byId('toggleAudio');
-  const clips = {company:'company.mp4', title:'title.mp4', intro:null};
-  let phase, generation=0, muted=false;
+  const unlock=byId('enableIntro');
+  let phase='company',generation=0,muted=false;
   try{muted=localStorage.getItem('flux.muted')==='1'}catch{}
   window.fluxTheme("mute",muted);
-  function setMuted(value){
-    window.fluxTheme("mute",value);
-    muted=value;
-    try{localStorage.setItem('flux.muted',value?'1':'0')}catch{}
+  function labels(){
+    audio.textContent=sound.textContent=muted?'Sound off':'Sound on';
+    for(const item of [audio,sound])item.setAttribute('aria-pressed',String(!muted));
+    unlock.querySelector('b').textContent=muted?'Play intro':'Play with sound';
   }
-  function disposeMovie(){
-    generation++;
-    movie.onended=movie.onerror=null;
-    movie.pause();
-    movie.removeAttribute('src');
-    movie.load();
+  function setMuted(value){
+    muted=value;
+    movie.muted=phase==='title'||value;
+    window.fluxTheme("mute",value);
+    try{localStorage.setItem('flux.muted',value?'1':'0')}catch{}
+    labels();
   }
   function enter(){
-    phase='game';
+    phase='game';generation++;
     document.removeEventListener('visibilitychange',sync);
-    disposeMovie();
+    movie.onended=movie.onerror=null;
+    movie.pause();movie.removeAttribute('src');movie.load();
     layer.remove();
     window.fluxTheme("opening",["#cyfur","#flux","#replay"].includes(location.hash));
     document.body.classList.remove('opening');
     resolve();
   }
   if(['#flux','#cyfur','#replay','#data-bridge'].includes(location.hash)){
-    enter();
-    return;
-  }
-  function finishFilm(){
-    if(phase==='company')return film('title');
-    if(phase==='intro')return enter();
-    if(phase!=='title')return;
-    phase='menu';
-    disposeMovie();
-    layer.classList.add('onTitle');
-    title.hidden=false;
-  }
-  function labelSound(){
-    sound.hidden=phase==='title';
-    sound.textContent=movie.muted?'Sound off':'Sound on';
-    sound.setAttribute('aria-pressed',String(!movie.muted));
+    enter();return;
   }
   async function sync(){
-    if(!clips[phase])return;
     const attempt=++generation;
     if(document.hidden){movie.pause();return}
-    try{await movie.play()}
-    catch(error){
+    if(phase==='game')return;
+    try{
+      await movie.play();
+      if(attempt===generation)unlock.hidden=true;
+    }catch(error){
       if(attempt!==generation)return;
-      if(error.name==='NotAllowedError'&&!movie.muted){
-        movie.muted=true;labelSound();return sync();
+      if(phase==='company'){
+        if(movie.error)return showTitle();
+        // Keep the original soundtrack and wait for a gesture instead of silently autoplaying.
+        unlock.hidden=false;
       }
-      if(movie.error)return finishFilm();
-      sound.hidden=false;
-      sound.textContent='Play video';
     }
   }
-  function film(name){
-    phase=name;
-    movie.pause();
-    window.fluxTheme("opening",name!=="title");
-    layer.classList.toggle('portraitArt',name==='title');
-    layer.classList.remove('onTitle');
-    title.hidden=true;
-    movie.onended=movie.onerror=finishFilm;
-    movie.muted=muted||name==='title';
-    movie.src=clips[name];
-    labelSound();sync();
+  function showTitle(){
+    if(phase==='game')return;
+    phase='title';generation++;
+    movie.pause();movie.onended=null;movie.onerror=null;
+    unlock.hidden=true;
+    layer.classList.add('portraitArt');
+    title.hidden=false;
+    movie.muted=true;movie.loop=true;
+    movie.setAttribute('aria-label','Animated FluxGrid title');
+    movie.src='title.mp4';
+    window.fluxTheme('opening',false);
+    sync();
   }
-  skip.onclick=finishFilm;
-  sound.onclick=()=>{
-    if(phase!=='title'){
-      setMuted(movie.paused?false:!movie.muted);
-      movie.muted=muted;
-    }
-    labelSound();if(movie.paused)sync();
-  };
-  function showAudio(){
-    audio.textContent=muted?'Sound off':'Sound on';
-    audio.setAttribute('aria-pressed',String(!muted));
-  }
-  byId('options').onclick=()=>{showAudio();prefs.showModal()};
-  audio.onclick=()=>{setMuted(!muted);showAudio()};
-  byId('replayTitle').onclick=()=>{prefs.close();film('title')};
+  skip.onclick=showTitle;
+  unlock.onclick=()=>{unlock.hidden=true;sync()};
+  sound.onclick=()=>{setMuted(!muted);if(movie.paused)sync()};
+  byId('options').onclick=()=>{labels();prefs.showModal();if(movie.paused)sync()};
+  audio.onclick=()=>setMuted(!muted);
+  byId('replayTitle').onclick=()=>{prefs.close();movie.currentTime=0;sync()};
   byId('doneOptions').onclick=()=>prefs.close();
-  play.onclick=()=>{
-    if(phase!=='menu')return;
-    if(clips.intro)film('intro');
-    else enter();
-  };
+  play.onclick=()=>{if(phase==='title')enter()};
   document.addEventListener('visibilitychange',sync);
-  film('company');
+  labels();
+  movie.onended=movie.onerror=showTitle;
+  movie.muted=muted;movie.volume=1;
+  movie.src='company.mp4';
+  sync();
 });

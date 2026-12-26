@@ -281,16 +281,29 @@ body.opening> :not(#opening){display:none!important}
 #filmButtons{position:absolute;bottom:max(4vh,env(safe-area-inset-bottom));right:max(3vw,env(safe-area-inset-right));display:flex;gap:10px}
 #filmButtons button{background:#030c16b8;border:1px solid #bfedff59;border-radius:7px;min-height:42px;padding:8px 16px;font:600 clamp(14px,2.4vh,18px) raj}
 #filmButtons svg{width:15px;height:15px;fill:currentColor;stroke:none}
-#opening.onTitle :is(#filmButtons,#cinema){display:none}
-#opening.portraitArt{isolation:isolate;display:grid;place-items:center;overflow:hidden}
-#opening.portraitArt:before{content:"";position:absolute;inset:-12%;background:url(menu.webp) center/cover;filter:blur(38px) brightness(.36);z-index:-1}
-#opening.portraitArt #cinema,#startTitle{width:min(100vw,56.25dvh);height:auto;aspect-ratio:9/16;position:relative}
-#startTitle img{width:100%;height:100%;display:block}
-#startTitle button{position:absolute;background:transparent;border:none;padding:0;box-shadow:none;border-radius:12px;touch-action:manipulation}
-#playNow{left:20%;width:60%;top:72%;height:10%;color:#70ffff}
-#options{left:26%;width:48%;top:83.6%;height:7.6%;color:#ffce81}
-#startTitle button:is(:focus-visible,:hover){box-shadow:0 0 18px currentColor,inset 0 0 16px currentColor;background:#ffffff0b}
-#startTitle button:active{transform:none;background:#ffffff35}
+#opening.portraitArt{display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 52%,#184c68 0,#0d1d36 38%,#030713 72%,#010309)}
+#opening.portraitArt :is(#filmButtons,#enableIntro){display:none}
+#opening.portraitArt #cinema,#startTitle{grid-area:1/1;position:relative;aspect-ratio:9/16}
+#opening.portraitArt #cinema{object-fit:cover;pointer-events:none}
+#startTitle{container-type:inline-size;pointer-events:none;z-index:1}
+#startTitle button{position:absolute;padding:0;border:0;background:none;box-shadow:none;touch-action:manipulation;pointer-events:auto;min-height:42px;transform:translate(-50%,-50%);left:50%;transition:filter .15s,transform .15s}
+#startTitle button svg{display:block;width:100%;height:auto;overflow:visible;stroke:none;filter:drop-shadow(0 0 5px var(--edge))}
+#startTitle text{font-family:orbit,sans-serif;font-weight:700;text-anchor:middle;fill:currentColor;letter-spacing:2px;filter:drop-shadow(0 0 6px var(--edge))}
+#playNow{top:76.8%;width:59%;color:#c5ffff;--edge:#00eaffaa}
+#options{top:87.3%;width:46%;color:#ffdfaa;--edge:#ff9a3999}
+#startTitle button:is(:hover,:focus-visible){filter:brightness(1.24)}
+#startTitle button:active{transform:translate(-50%,-50%) scale(.95)}
+@media(max-height:530px) and (orientation:landscape){
+ #playNow{width:70%;top:73%}#options{width:56%;top:87%}
+}
+@media(prefers-reduced-motion:no-preference){
+ #playNow .arrows{animation:charge 1.6s ease-in-out infinite alternate}
+ @keyframes charge{from{opacity:.52}to{opacity:1;filter:drop-shadow(0 0 4px #6ff)}}
+}
+#enableIntro{position:absolute;inset:0;width:100%;height:100%;padding:0;border:none;border-radius:0;box-shadow:none;transform:none;background:linear-gradient(transparent,#0006);z-index:1}
+#enableIntro span{display:flex;align-items:center;gap:12px;border:1px solid #69e9e9;background:#031822eb;box-shadow:0 0 22px #21ceec50,inset 0 0 18px #35dcff1a;color:#dcffff;border-radius:9px;padding:15px 24px;font:700 18px raj;letter-spacing:1px}
+#enableIntro svg{fill:currentColor;stroke:none;width:18px}
+#filmButtons{z-index:2}
 #preferences{width:min(340px,90vw);padding:24px;background:linear-gradient(145deg,#10304a,#061020);border-color:#70edff}
 #preferences h2{font:700 22px orbit;letter-spacing:.08em}
 #preferences button{display:flex;width:100%;margin:12px auto 0}
@@ -420,7 +433,7 @@ body.opening> :not(#opening){display:none!important}
  #turnDevice p{font:600 clamp(16px,4.4vw,21px)/1.4 raj;margin:0;max-width:29ch;color:#b6d5eb}
 }
 /* Keep the entire cinematic stage, including its touch controls, in landscape.
-   The second intro and START artwork share the upright portraitArt frame. */
+   The animated title and controls share an upright frame. */
 @media (orientation:portrait){
   #opening:not(.portraitArt),#storyPlayer[open]{
     position:fixed;inset:50% auto auto 50%;margin:0;
@@ -438,15 +451,36 @@ body.opening> :not(#opening){display:none!important}
 </style></head><body class="opening"><section id="opening" aria-label="FluxGrid">
 <video id="cinema" playsinline preload="auto" aria-label="Opening cinematic"></video>
 <div id="filmButtons"><button id="filmAudio">Sound on</button><button id="skipFilm">Skip <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2v16l12-8zM15 2h3v16h-3z"/></svg></button></div>
-<section id="startTitle" hidden>
-<img src="menu.webp" width="864" height="1536" alt="FluxGrid Puzzle Adventure">
-<button id="playNow" aria-label="Start"></button>
-<button id="options" aria-label="Options"></button>
+<button id="enableIntro" hidden><span><svg viewBox="0 0 18 20" aria-hidden="true"><path d="M2 1L17 10 2 19Z"/></svg><b>Play with sound</b></span></button>
+<section id="startTitle" aria-label="FluxGrid Puzzle Adventure" hidden>
+<button id="playNow" aria-label="Start">
+<svg viewBox="0 0 510 146" aria-hidden="true">
+<defs>
+<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#b2ffff"/><stop offset=".19" stop-color="#3aa6be"/><stop offset=".5" stop-color="#436478"/><stop offset=".8" stop-color="#489aaf"/><stop offset="1" stop-color="#70fcff"/></linearGradient>
+<linearGradient id="glass" x2=".15" y2="1"><stop stop-color="#29657b"/><stop offset=".46" stop-color="#112639"/><stop offset="1" stop-color="#04111f"/></linearGradient>
+<pattern id="etch" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9 9 0" stroke="#c6ffff" opacity=".06" stroke-width="2"/></pattern>
+<path id="face" d="M40 13H131L143 24H367L379 13H470L494 37V109L470 133H379L367 122H143L131 133H40L16 109V37Z"/>
+</defs>
+<path d="M35 4H117L126 11H384L393 4H475L505 34V112L475 142H393L384 135H126L117 142H35L5 112V34Z" fill="#0d2538" stroke="url(#metal)" stroke-width="6"/>
+<use href="#face" fill="url(#glass)" stroke="#67faff" stroke-width="2"/>
+<use href="#face" fill="url(#etch)"/>
+<path d="M187 11H323L316 17H194ZM187 135H323L316 129H194ZM1 52L8 59V87L1 94ZM509 52L502 59V87L509 94Z" fill="#ffce83" style="filter:drop-shadow(0 0 5px #ffa246)"/>
+<g class="arrows" fill="#72ffff"><path d="M45 54L64 73 45 92V81L53 73 45 65ZM465 54L446 73 465 92V81L457 73 465 65Z"/><path opacity=".46" d="M45 43L75 73 45 103V97L69 73 45 49ZM465 43L435 73 465 103V97L441 73 465 49Z"/></g>
+<text x="255" y="94" font-size="58">START</text>
+</svg></button>
+<button id="options" aria-label="Options">
+<svg viewBox="0 0 400 104" aria-hidden="true">
+<defs><linearGradient id="amber" x2="0" y2="1"><stop stop-color="#ffe5bc"/><stop offset=".55" stop-color="#b58550"/><stop offset="1" stop-color="#ffdb9d"/></linearGradient></defs>
+<path d="M26 3H120L128 9H272L280 3H374L397 26V78L374 101H280L272 95H128L120 101H26L3 78V26Z" stroke="#a6a8af" stroke-width="3" fill="#101a29"/>
+<path d="M28 10H113L121 16H279L287 10H372L390 28V76L372 94H287L279 88H121L113 94H28L10 76V28Z" fill="#25232a" stroke="url(#amber)" stroke-width="3"/>
+<path d="M133 5H267L261 10H139ZM133 99H267L261 94H139ZM3 32H9V72H3ZM397 32H391V72H397Z" fill="#ffcb80" style="filter:drop-shadow(0 0 5px #fa4)"/>
+<text x="200" y="66" font-size="39">OPTIONS</text>
+</svg></button>
 </section>
 <dialog id="preferences" aria-labelledby="prefTitle">
 <h2 id="prefTitle">Options</h2>
 <button id="toggleAudio"></button>
-<button id="replayTitle">Replay title</button>
+<button id="replayTitle">Restart title animation</button>
 <button id="doneOptions">Back</button>
 </dialog></section>
 <audio id="thunder" preload="auto" src="thunder.mp3"></audio><canvas id="sky"></canvas><canvas id="board"></canvas>
@@ -510,7 +544,7 @@ body.opening> :not(#opening){display:none!important}
 <p>Checking balances shares your public address with FluxGrid and its Solana RPC providers.</p>
 </section>
 </dialog>
-<dialog id="modal"></dialog><script src="offline.js"></script><script src="startup.js"></script><script src="supabase.js"></script><script src="flux-auth.js?v=paid5"></script><script src="game.js?v=paid5"></script></body></html>
+<dialog id="modal"></dialog><script src="offline.js"></script><script src="startup.js?v=animated6"></script><script src="supabase.js"></script><script src="flux-auth.js?v=paid5"></script><script src="game.js?v=paid5"></script></body></html>
 
 <!-- FluxGrid | Third-party notices
 The MIT License
