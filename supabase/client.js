@@ -1,7 +1,6 @@
 import {PublicKey} from '@solana/web3.js'
 
 import bs58 from 'bs58'
-const mint=new PublicKey('9F4hLLngEAhepsH2HLTH6kBYmmq6dzm4GXRrcpME3uam')
 const vault=new PublicKey('6KTSpvxGR2xvje3BG42QvmFjg2XLnFneCCSyVXhSKvys')
 const creditsPerToken=1000
 const amount=new Intl.NumberFormat('en-US',{maximumFractionDigits:3})
@@ -85,11 +84,11 @@ export async function openWallet(el,account,provider,wallet,pilot,setBalance){
     }
     const available=Number(record?.available||0)
     el.textContent=credit(available)+' available · '+credit(record?.held||0)+' held'
-    const live=status.enabled&&status.treasury===vault.toString()&&status.mint===mint.toString()&&status.creditsPerToken===creditsPerToken&&
+    const live=status.enabled&&status.treasury===vault.toString()&&status.assetVerified===true&&status.creditsPerToken===creditsPerToken&&
       Number.isSafeInteger(status.min)&&Number.isSafeInteger(status.max)&&status.min>0&&status.max>=status.min
     const direct=await account.request('flux-deposits').catch(()=>null)
     if(!current())return
-    const accepts=direct?.enabled&&direct.treasury===vault.toString()&&direct.mint===mint.toString()
+    const accepts=direct?.enabled&&direct.treasury===vault.toString()&&direct.assetVerified===true
     if(!live)el.append(accepts?' · Withdrawals offline.':' · Transfers offline. Do not send tokens.')
     const note=document.createElement('p')
     note.setAttribute('role','status')

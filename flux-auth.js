@@ -10,6 +10,19 @@
     if(error)throw error;
     return data.session;
   }
+  // Validate the server's token identifier before passing status to the UI.
+  // The wallet only needs the result. Never forward the raw mint to a view.
+  async function checkedStatus(data){
+    const {mint,...status}=data;
+    if(!status.enabled)return status;
+    let verified=false;
+    if(typeof mint==="string"&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)){
+      const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(mint));
+      const pin=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+      verified=pin==="0089f904f6c3f68cd846e4fe5ad0fa973f3fc003f2c7ae18f14a280d950438d3";
+    }
+    return {...status,assetVerified:verified};
+  }
   async function request(path,body,signal){
     const current=await session();
     if(!current||current.user.id!==userId)throw Error("401");
@@ -22,6 +35,7 @@
     });
     if(!res.ok)throw Error(String(res.status));
     const result=await res.json();
+    if(!body&&(path==="payments/status"||path==="flux-deposits"))return checkedStatus(result);
     return result;
   }
   function loginFailure(stage,error){

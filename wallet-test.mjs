@@ -17,7 +17,7 @@ const wallet='test-wallet',funds=new Element('strong')
 globalThis.document={createElement:tag=>new Element(tag),getElementById:()=>funds}
 const status={
   treasury:'6KTSpvxGR2xvje3BG42QvmFjg2XLnFneCCSyVXhSKvys',
-  mint:'9F4hLLngEAhepsH2HLTH6kBYmmq6dzm4GXRrcpME3uam',
+  assetVerified:true,
   enabled:true,creditsPerToken:1000,min:100,max:1000,balances:[{wallet,available:1000,held:0}]
 }
 const calls=[]
@@ -79,6 +79,10 @@ assert.match(short.querySelector('#withdrawHint').textContent,/200 Credit/)
 status.enabled=false
 assert.equal(await render(),undefined)
 status.enabled=true
+status.assetVerified=false
+assert.equal(await render(),undefined)
+assert.doesNotMatch(el.textContent,/Copy treasury address/)
+status.assetVerified=true
 status.creditsPerToken=500
 assert.equal(await render(),undefined)
 console.log('PASS withdrawal preview, limits, confirmation, signing format and transaction units (mock wallet)')

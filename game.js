@@ -17132,62 +17132,11 @@ void main() {
     return campaign.find(id=>!Rr[id]&&!skipped.has(id))??campaign.find(id=>!Rr[id])??campaign[0];
   }
   let walletProvider=null,walletAddress="",connecting=false;
-  const cyfurMint="9F4hLLngEAhepsH2HLTH6kBYmmq6dzm4GXRrcpME3uam";
   function tokenAmount(raw,decimals){
+    if(!/^\d{1,30}$/.test(String(raw)))throw Error("Invalid balance");
     const digits=String(raw).padStart(decimals+1,"0");
     const fraction=digits.slice(-decimals).replace(/0+$/,"");
     return digits.slice(0,-decimals)+(fraction?"."+fraction:"");
-  }
-  const mainnetRPC="https://api.mainnet-beta.solana.com";
-  const mainnetGenesis="5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
-  async function verifiedSOL(address,signal,endpoints=[mainnetRPC,"https://solana-rpc.publicnode.com"]){
-    let sol=null;
-    for(const endpoint of endpoints){
-      if(signal.aborted)throw Error();
-      const attempt=new AbortController();
-      const cancel=()=>attempt.abort();
-      signal.addEventListener("abort",cancel,{once:true});
-      const timer=setTimeout(cancel,15000);
-      async function rpc(id,method,params){
-        const response=await fetch(endpoint,{
-          method:"POST",headers:{"Content-Type":"application/json"},
-          signal:attempt.signal,redirect:"error",credentials:"omit",referrerPolicy:"no-referrer",
-          body:JSON.stringify({jsonrpc:"2.0",id,method,params})
-        });
-        if(!response.ok)throw Error();
-        const data=await response.json();
-        if(data.error||data.jsonrpc!=="2.0"||data.id!==id)throw Error();
-        return data.result;
-      }
-      try{
-        if(await rpc(1,"getGenesisHash",[])!==mainnetGenesis)continue;
-        const result=await rpc(2,"getBalance",[address,{commitment:"finalized"}]);
-        if(!Number.isSafeInteger(result?.context?.slot)||result.context.slot<=0||
-           !Number.isSafeInteger(result.value)||result.value<0)continue;
-        sol=result.value;
-        const accounts=await rpc(3,"getTokenAccountsByOwner",[address,{mint:cyfurMint},
-          {encoding:"jsonParsed",commitment:"finalized",minContextSlot:result.context.slot}]);
-        if(!Array.isArray(accounts?.value)||!(accounts.context?.slot>=result.context.slot))continue;
-        let sum=0n;
-        const seen=new Set();
-        for(const {pubkey,account} of accounts.value){
-          const info=account.data.parsed.info;
-          if(!pubkey||seen.has(pubkey)||account.owner!=="TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"||
-             info.owner!==address||info.mint!==cyfurMint||info.tokenAmount.decimals!==8||
-             !/^[0-9]{1,20}$/.test(info.tokenAmount.amount))throw Error();
-          seen.add(pubkey);
-          sum+=BigInt(info.tokenAmount.amount);
-        }
-        return {sol,cyfur:sum};
-      }catch{
-        if(signal.aborted)throw Error();
-      }finally{
-        clearTimeout(timer);
-        signal.removeEventListener("abort",cancel);
-      }
-    }
-    if(sol!==null)return {sol,cyfur:null};
-    throw Error("Unverified Mainnet response");
   }
   let pendingSOL=null;
   async function readMainnetSOL(){
@@ -17210,7 +17159,12 @@ void main() {
         }catch{}
       }
       if(!amount||amount.cyfur===null){
-        try{const direct=await verifiedSOL(address,controller.signal);amount=direct}
+        try{
+          // Use the existing read-only balance checker for the guest/network fallback.
+          // Only amounts reach the wallet view.
+          const {verifiedSOL}=await import("./supabase/functions/fluxgrid/rules.js");
+          amount=await verifiedSOL(address,controller.signal);
+        }
         catch(e){if(!amount)throw e}
       }
       if(controller===pendingSOL){
@@ -17234,7 +17188,7 @@ void main() {
     te("linkWallet").disabled=connecting;
     const cash=te("cash");
     cash.hidden=true;
-    if(signedIn&&walletAddress&&!connecting)import("./payments.js?v=credit1")
+    if(signedIn&&walletAddress&&!connecting)import("./payments.js?v=checks1")
       .then(m=>m.openWallet(cash,account,walletProvider,walletAddress,pilot,setBalance))
       .catch(()=>{cash.hidden=false;cash.textContent="Transfers offline."});
   }
