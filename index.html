@@ -502,6 +502,9 @@ body.opening> :not(#opening){display:none!important}
 #opening.portraitArt #cinema,#opening.portraitArt #startTitle{
   width:min(100vw,56.25dvh);height:min(177.77778vw,100dvh);
 }
+/* Keep the character switch and zoom controls in the preview's flex row. */
+.studio footer{right:auto;width:max-content}
+.studio footer button{position:static;min-height:44px;min-width:72px}
 </style></head><body class="opening"><section id="opening" aria-label="FluxGrid">
 <video id="cinema" playsinline preload="auto" aria-label="Opening cinematic"></video>
 <div id="filmButtons"><button id="skipFilm">Skip video <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2v16l12-8zM15 2h3v16h-3z"/></svg></button></div>
