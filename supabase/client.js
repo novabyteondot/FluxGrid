@@ -3,6 +3,69 @@ import {PublicKey} from '@solana/web3.js'
 import bs58 from 'bs58'
 const mint=new PublicKey('9F4hLLngEAhepsH2HLTH6kBYmmq6dzm4GXRrcpME3uam')
 const vault=new PublicKey('6KTSpvxGR2xvje3BG42QvmFjg2XLnFneCCSyVXhSKvys')
+const creditsPerToken=1000
+const amount=new Intl.NumberFormat('en-US',{maximumFractionDigits:3})
+const credit=n=>amount.format(n)+' Credit'
+const cyfur=n=>amount.format(n/creditsPerToken)+' CYFUR'
+const rate=credit(creditsPerToken)+' = 1 CYFUR'
+
+function withdrawalForm(el,status,available,action,submit){
+  const box=document.createElement('section')
+  box.className='withdrawal'
+  box.setAttribute('aria-label','Withdraw CYFUR')
+  box.innerHTML=`
+    <div class="withdrawHead">
+      <label for="withdrawCredit">Credit amount</label>
+      <span id="withdrawLimits"></span>
+    </div>
+    <input id="withdrawCredit" type="number" inputmode="numeric" step="1" placeholder="0"
+      autocomplete="off" aria-describedby="withdrawLimits withdrawHint">
+    <div class="withdrawQuote">
+      <span>You receive</span>
+      <output for="withdrawCredit" id="withdrawCyfur" aria-live="polite" aria-atomic="true"></output>
+    </div>
+    <div class="withdrawRate"></div>
+    <div id="withdrawHint" role="status"></div>`
+  const input=box.querySelector('input')
+  const output=box.querySelector('output')
+  const label=box.querySelector('.withdrawQuote span')
+  const hint=box.querySelector('#withdrawHint')
+  const {min,max}=status
+  const limits=min===max?credit(min):amount.format(min)+'–'+credit(max)
+  input.min=min
+  input.max=max
+  box.querySelector('#withdrawLimits').textContent=limits
+  box.querySelector('.withdrawRate').textContent=rate
+  const button=action('Withdraw CYFUR',async()=>{
+    const credits=preview()
+    if(credits===null)return
+    input.disabled=button.disabled=true
+    try{await submit(credits)}
+    finally{input.disabled=false;preview()}
+  },box)
+  function preview(){
+    const credits=Number(input.value)
+    const empty=!input.value&&!input.validity.badInput
+    const whole=/^\d+$/.test(input.value)&&Number.isSafeInteger(credits)
+    const inRange=whole&&credits>=min&&credits<=max
+    const error=empty?'':!whole?'Enter a whole number.':
+      !inRange?'Enter '+limits+'.':
+      credits>available?'Only '+credit(available)+' available.':''
+    label.textContent=inRange&&error?'Equivalent':'You receive'
+    output.value=empty?cyfur(0):inRange?cyfur(credits):'—'
+    hint.textContent=error
+    input.setAttribute('aria-invalid',String(!!error))
+    button.disabled=empty||!!error||input.disabled
+    return button.disabled?null:credits
+  }
+  input.oninput=preview
+  preview()
+  const network=document.createElement('small')
+  network.textContent='Solana mainnet · Network fees apply.'
+  box.append(network)
+  el.append(box)
+}
+
 let busy=false,version=0
 export async function openWallet(el,account,provider,wallet,pilot,setBalance){
   if(!wallet||!provider)return
@@ -20,30 +83,29 @@ export async function openWallet(el,account,provider,wallet,pilot,setBalance){
       setBalance(record?.available||0)
       document.getElementById('testFunds').textContent=(record?.available||0).toLocaleString()
     }
-    el.textContent='CR · '+(record?.available||0)+' available · '+(record?.held||0)+' held'
-    const live=status.enabled&&status.treasury===vault.toString()&&status.mint===mint.toString()&&status.creditsPerToken===1000
+    const available=Number(record?.available||0)
+    el.textContent=credit(available)+' available · '+credit(record?.held||0)+' held'
+    const live=status.enabled&&status.treasury===vault.toString()&&status.mint===mint.toString()&&status.creditsPerToken===creditsPerToken&&
+      Number.isSafeInteger(status.min)&&Number.isSafeInteger(status.max)&&status.min>0&&status.max>=status.min
     const direct=await account.request('flux-deposits').catch(()=>null)
     if(!current())return
     const accepts=direct?.enabled&&direct.treasury===vault.toString()&&direct.mint===mint.toString()
     if(!live)el.append(accepts?' · Withdrawals offline.':' · Transfers offline. Do not send tokens.')
     const note=document.createElement('p')
-    const input=document.createElement('input')
-    input.type='number';input.min=status.min;input.max=status.max;input.placeholder='Paid CR amount'
-    input.style.cssText='width:100%;padding:10px;color:white;background:#08182a;border:1px solid #46acc3'
-    const text=document.createElement('p')
-    text.textContent='Solana mainnet · 1 CYFUR = 1,000 paid CR. '+status.min+'–'+status.max+' CR per transfer. Network fees apply. Unspent credits and star bonuses are redeemable.'
-    if(live)el.append(text,input)
-    el.append(note)
-    function action(label,fn){
+    note.setAttribute('role','status')
+    function action(label,fn,parent=el){
       const b=document.createElement('button');b.textContent=label;b.style.cssText='width:100%;margin-top:7px'
-      el.append(b)
+      parent.append(b)
       b.onclick=async()=>{
         if(busy||!current())return
         busy=true
         try{await fn()}catch{note.textContent='Unconfirmed. Refresh and check history before retrying.'}
         finally{busy=false}
       }
+      return b
     }
+    if(live)withdrawalForm(el,status,available,action,withdraw)
+    el.append(note)
     if(!pilot.paidWallet&&record?.available>0)action('Use this wallet for gameplay',async()=>{
       if(!confirm('Start a paid campaign using this wallet? This replaces your cloud test progress.'))return
       await account.request('pilot',{key:crypto.randomUUID(),economy:'paid-v1',version:pilot.version,action:'activate',wallet})
@@ -51,11 +113,11 @@ export async function openWallet(el,account,provider,wallet,pilot,setBalance){
     })
     if(accepts&&(!pilot.paidWallet||pilot.paidWallet===wallet)){
       const tip=document.createElement('p')
-      tip.textContent='Direct deposit · Send at least 1 CYFUR from this wallet on Solana mainnet. 1 CYFUR = 1,000 paid CR. Use up to 3 decimal places. Fractions of a credit round down. Credits pay for attempts, hints and skips. Treasury '+vault
+      tip.textContent='Direct deposit · Send at least 1 CYFUR from this wallet on Solana mainnet. '+rate+'. Use up to 3 decimal places. Fractions of a credit round down. Credits pay for attempts, hints and skips. Treasury '+vault
       const link=document.createElement('input')
       link.placeholder='Solscan transaction link or signature'
       link.setAttribute('aria-label',link.placeholder)
-      link.style.cssText=input.style.cssText
+      link.style.cssText='width:100%;padding:10px;color:white;background:#08182a;border:1px solid #46acc3'
       el.append(tip,link)
       action('Copy treasury address',async()=>{await navigator.clipboard.writeText(vault.toString());note.textContent='Treasury address copied.'})
       action('Verify Solscan deposit',async()=>{
@@ -74,7 +136,7 @@ export async function openWallet(el,account,provider,wallet,pilot,setBalance){
             if(result.status==='credited'){
               await openWallet(el,account,provider,wallet,pilot,setBalance)
               const receipt=document.createElement('p')
-              receipt.textContent='Deposit approved · +'+result.credits+' paid CR'
+              receipt.textContent='Deposit approved · +'+credit(result.credits)
               if(provider.publicKey?.toString()===wallet)el.prepend(receipt)
               return
             }
@@ -97,26 +159,24 @@ export async function openWallet(el,account,provider,wallet,pilot,setBalance){
       }
       note.textContent='Pending. Refresh and check history. Do not send again.'
     }
-    if(live)for(const kind of ['withdraw'])action(kind==='deposit'?'Deposit CYFUR':'Withdraw CYFUR',async()=>{
-      const credits=Number(input.value),key=crypto.randomUUID()
-      if(!Number.isSafeInteger(credits)||credits<status.min||credits>status.max){note.textContent='Enter a whole number within the limits.';return}
-      if(!confirm((kind==='deposit'?'Send ':'Receive ')+credits/1000+' CYFUR on Solana mainnet for '+credits+' paid CR?\nWallet '+wallet+'\n'+(kind==='deposit'?'Treasury '+vault:'Includes earned star bonuses.')))return
+    async function withdraw(credits){
+      if(!confirm('Withdraw '+credit(credits)+'?\nYou receive '+cyfur(credits)+' on Solana mainnet.\nWallet '+wallet+'\nIncludes earned star bonuses.'))return
+      const key=crypto.randomUUID(),expires=Date.now()+180000
       note.textContent='Check your wallet…'
-      if(kind==='withdraw'){
-        const expires=Date.now()+180000
-        const message=['FluxGrid withdrawal on Solana mainnet',credits+' paid CR to '+wallet,'Account '+account.userId,'Order '+key,'Expires '+expires].join('\n')
-        const signed=await provider.signMessage(new TextEncoder().encode(message),'utf8')
-        if(!current())return
-        const row=await api(kind,{key,wallet,credits,expires,proof:bs58.encode(signed.signature??signed)})
-        return watch('settle',{id:row.id})
-      }
-    })
+      // The deployed verifier reconstructs this exact message, including its original unit.
+      const message=['FluxGrid withdrawal on Solana mainnet',credits+' paid CR to '+wallet,'Account '+account.userId,'Order '+key,'Expires '+expires].join('\n')
+      const signed=await provider.signMessage(new TextEncoder().encode(message),'utf8')
+      if(!current())return
+      const row=await api('withdraw',{key,wallet,credits,expires,proof:bs58.encode(signed.signature??signed)})
+      return watch('settle',{id:row.id})
+    }
     action('Refresh transfers',()=>openWallet(el,account,provider,wallet,pilot,setBalance))
     const history=(await api('history')).filter(r=>r.wallet===wallet)
     if(!current())return
     for(const row of history){
       const item=document.createElement('p')
-      item.textContent=row.kind+' · '+row.credits+' CR · '+row.status+' · '+new Date(row.created*1000).toLocaleString()
+      const payout=row.kind==='withdraw'
+      item.textContent=(payout?'Withdrawal':'Deposit')+' · '+credit(row.credits)+(payout?' = '+cyfur(row.credits):'')+' · '+row.status+' · '+new Date(row.created*1000).toLocaleString()
       el.append(item)
       if(row.status==='open')action('Verify deposit',()=>{
         const signature=localStorage.getItem('flux.tx.'+row.id)||prompt('Paste this deposit’s transaction signature')

@@ -24,7 +24,7 @@ Earn one star for connecting both pairs, one for collecting every purple shard a
 
 The campaign has **160 levels across eight sectors**. Each attempt costs credits, including retries. A one-star clear returns zero credits. Two- and three-star clears return a bonus to your balance. Hints cost about 25% of entry and skips cost about 150%, rounded to whole credits.
 
-| Sector | Levels | Entry (CR) | 2 stars (CR) | 3 stars (CR) |
+| Sector | Levels | Entry (Credit) | 2 stars (Credit) | 3 stars (Credit) |
 | --- | --- | ---: | ---: | ---: |
 | Boot Sequence | 1–20 | 50–150 | 15–50 | 40–120 |
 | Signal Relay | 21–40 | 175–350 | 60–115 | 140–275 |
@@ -35,11 +35,13 @@ The campaign has **160 levels across eight sectors**. Each attempt costs credits
 | Void Protocol | 121–140 | 4,100–6,500 | 1,200–1,850 | 2,870–4,420 |
 | Nexus Core | 141–160 | 7,000–12,000 | 2,000–3,275 | 4,760–7,800 |
 
-At **1 CYFUR = 1,000 CR**, entering every level once costs 420,000 CR. A perfect run returns 285,000 CR in bonuses for a net cost of 135,000 CR before hints or skips.
+At **1 CYFUR = 1,000 Credit**, entering every level once costs 420,000 Credit. A perfect run returns 285,000 Credit in bonuses for a net cost of 135,000 Credit before hints or skips.
 
 ## Wallet and cloud saves
 
 Open **Wallet** and connect your Solana wallet. On mobile, FluxGrid can open Phantom for approval and return to the browser. Use **Sign in with Solana** to load your player profile. Wallet connection and account sign-in are separate steps.
+
+When withdrawals are available, enter a whole amount in **Credit**. The wallet shows the CYFUR payout before confirmation. For example, 500 Credit converts to 0.5 CYFUR.
 
 **Payment availability depends on the deployment.** Paid play, deposits and withdrawals each default to off. A connected wallet does not confirm that transfers are available. Do not send tokens when the wallet panel reports that transfers are offline.
 
@@ -77,8 +79,9 @@ Run these checks from the repository root with Node.js 22 or newer. They use loc
 ```sh
 node schedule-test.mjs
 node client-test.mjs
+node wallet-test.mjs
 ```
 
-The first checks all 160 client and server prices against the sector ranges and campaign totals. The second checks authenticated request routing and payment availability handling.
+The first checks all 160 client and server prices against the sector ranges and campaign totals. The second checks authenticated request routing and payment availability handling. The third checks the withdrawal preview and confirmation against a simulated wallet.
 
 GitHub Pages serves the frontend. Deploying the database and Edge Functions is a separate step. Follow the [Supabase guide](supabase/README.md) for migration order, runtime settings, API routes and additional offline tests. Review existing migrations before updating a populated project. Keep live transfers disabled until authenticated end-to-end checks pass.

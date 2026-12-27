@@ -8,7 +8,7 @@ document.addEventListener("click",async event=>{
   link.textContent="Preparing download…";
   try{
     const parts=await Promise.all([0,1,2,3,4].map(async i=>{
-      const response=await fetch("offline/part-0"+i);
+      const response=await fetch("offline/part-0"+i+"?v=credit1");
       if(!response.ok)throw Error("Offline package missing");
       return response.blob();
     }));

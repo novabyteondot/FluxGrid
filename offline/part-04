@@ -2702,12 +2702,12 @@ aMSAqQFIcOEeNULMrHHnr5kksLW/lOpeRfzd/4KPfs2eJfG+neCfiz4RsrAt4ejm8IePLq512Sxmt9A1
       skip?"Mark this level as skipped without earning stars or a bonus. The next level has a separate entry fee.":
       '<div class="payout">'+[1,2,3].map(stars=>'<div>'+"★".repeat(stars)+'<b>+'+fmt(rate.bonus[stars])+'</b></div>').join("")+'</div>';
     vd('<section class="fees"><small>SECTOR '+(rate.sector+1)+' · '+rate.name+'</small><h2>'+levelNumber(id)+' · '+qa[id][0]+'</h2>'+
-      '<div class="ledger"><div>Credits<b>'+fmt(balance)+'</b></div><div>'+(hint||skip?action:"Entry fee")+'<b>−'+fmt(cost)+'</b></div><div>'+(missing?'Shortfall':'After payment')+'<b>'+fmt(missing||balance-cost)+'</b></div></div>'+
+      '<div class="ledger"><div>Credit balance<b>'+fmt(balance)+'</b></div><div>'+(hint||skip?action:"Entry fee")+'<b>−'+fmt(cost)+'</b></div><div>'+(missing?'Shortfall':'After payment')+'<b>'+fmt(missing||balance-cost)+'</b></div></div>'+
       (hint||skip?'<div class="terms">'+detail+'</div>':'Star bonuses'+detail)+
       '<div class="terms">Testing phase · Credits have no cash value</div>' +
       (missing?'<div class="depositNotice">You need '+fmt(missing)+' more test credits.<br>Deposits are unavailable. Do not send tokens.</div>':'')+'</section>'+
       '<button id="toMenu">Main menu</button><button id="choose">Levels</button>'+(playing?'<button id="resume">Resume</button>':'')+
-      (missing?'<button id="refill">Free refill · +'+fmt(refill)+' CR</button>':'<button id="pay">'+action+' · '+fmt(cost)+'</button>'));
+      (missing?'<button id="refill">Free refill · +'+fmt(refill)+' Credit</button>':'<button id="pay">'+action+' · '+fmt(cost)+'</button>'));
     te("toMenu").onclick=openCampaign;
     te("choose").onclick=()=>Xg(Math.floor((levelNumber(id)-1)/10));
     if(playing)te("resume").onclick=()=>ji.close();
@@ -3041,7 +3041,7 @@ aMSAqQFIcOEeNULMrHHnr5kksLW/lOpeRfzd/4KPfs2eJfG+neCfiz4RsrAt4ejm8IePLq512Sxmt9A1
     te("hubMission").textContent=rate.name;
     te("hubLevel").textContent="Level "+two(number)+" · "+qa[id][0];
     te("hubAction").textContent=playing?"Resume":restart?"Start again":cleared||skipped.size?"Continue":"Start game";
-    te("hubFee").textContent=playing?"In progress":fmt(rate.entry)+" CR entry";
+    te("hubFee").textContent=playing?"In progress":"Entry · "+fmt(rate.entry)+" Credit";
     te("hubPlay").onclick=()=>chooseMission(id);
     const colors=["#63efff","#a7a1ff","#57ffd3","#ff9273","#f288ff","#77b9ff","#bb8aff","#ffca6c"];
     const emblems=[
@@ -3087,7 +3087,7 @@ aMSAqQFIcOEeNULMrHHnr5kksLW/lOpeRfzd/4KPfs2eJfG+neCfiz4RsrAt4ejm8IePLq512Sxmt9A1
     te("sectorName").textContent=two(i+1)+" · "+sectors[i][0];
     te("missionGrid").innerHTML=ids.map(k=>{
       const best=Rr[k]||0;
-      return '<button><span>LVL '+two(levelNumber(k))+'</span>'+boardIcon(k)+'<b>'+qa[k][0]+'</b><small>'+(playing&&k===ae?"Resume":fmt(price(k).entry)+" CR")+' · '+(!best&&skipped.has(k)?"Skipped":"★".repeat(best)+"☆".repeat(3-best))+'</small></button>';
+      return '<button><span>LVL '+two(levelNumber(k))+'</span>'+boardIcon(k)+'<b>'+qa[k][0]+'</b><small>'+(playing&&k===ae?"Resume":fmt(price(k).entry)+" Credit")+' · '+(!best&&skipped.has(k)?"Skipped":"★".repeat(best)+"☆".repeat(3-best))+'</small></button>';
     }).join("");
     te("missionGrid").querySelectorAll("button").forEach((el,j)=>el.onclick=()=>chooseMission(ids[j]));
     hub.scrollTop=0;
@@ -3129,8 +3129,8 @@ aMSAqQFIcOEeNULMrHHnr5kksLW/lOpeRfzd/4KPfs2eJfG+neCfiz4RsrAt4ejm8IePLq512Sxmt9A1
     const stars=ids.reduce((v,id)=>v+(Rr[id]||0),0);
     const choices=chapters.map((name,i)=>'<option value="'+i+'" '+(page===i?'selected':'')+'>'+ (i*10+1)+'–'+(i*10+10)+' · '+name+'</option>').join('');
     const nav='<nav id="chapter"><button id="prior" aria-label="Previous chapter" '+(page===0?'disabled':'')+'>‹</button><select aria-label="Choose chapter" id="chapterSelect">'+choices+'</select><button id="later" aria-label="Next chapter" '+(page===chapters.length-1?'disabled':'')+'>›</button></nav>';
-    const grid=ids.map((t,i)=>'<button title="'+qa[t][0]+'" class="'+(ae===t?'active':'')+'">'+String(offset+i+1).padStart(2,"0")+"<span>"+qa[t][0]+"</span><small>"+fmt(price(t).entry)+" CR · "+(skipped.has(t)&&!Rr[t]?"Skipped":"★".repeat(Rr[t]||0)+"☆".repeat(3-(Rr[t]||0)))+"</small>"+boardIcon(t)+"</button>").join("");
-    vd('<div id="mapTitle"><h2>Select level</h2><span>'+fmt(balance)+' CR · ★ '+stars+' / 30</span></div>'+nav+'<section id="grid">'+grid+'</section><button id="toMenu">Main menu</button><button id="back">'+(playing?"Resume":en?"Replay":"Entry")+'</button>'+(playing&&levelNumber(ae)<campaign.length?'<button id="skip">Skip '+levelNumber(ae)+' · '+fmt(price(ae).skip)+' CR</button>':''));
+    const grid=ids.map((t,i)=>'<button title="'+qa[t][0]+'" class="'+(ae===t?'active':'')+'">'+String(offset+i+1).padStart(2,"0")+"<span>"+qa[t][0]+"</span><small>"+fmt(price(t).entry)+" Credit · "+(skipped.has(t)&&!Rr[t]?"Skipped":"★".repeat(Rr[t]||0)+"☆".repeat(3-(Rr[t]||0)))+"</small>"+boardIcon(t)+"</button>").join("");
+    vd('<div id="mapTitle"><h2>Select level</h2><span>'+fmt(balance)+' Credit · ★ '+stars+' / 30</span></div>'+nav+'<section id="grid">'+grid+'</section><button id="toMenu">Main menu</button><button id="back">'+(playing?"Resume":en?"Replay":"Entry")+'</button>'+(playing&&levelNumber(ae)<campaign.length?'<button id="skip">Skip '+levelNumber(ae)+' · '+fmt(price(ae).skip)+' Credit</button>':''));
     if(playing&&levelNumber(ae)<campaign.length)te("skip").onclick=()=>offer(ae,"Skip");
     te("toMenu").onclick=openCampaign;
     te("prior").onclick=()=>{if(page>0)Xg(page-1)};
@@ -3163,7 +3163,7 @@ aMSAqQFIcOEeNULMrHHnr5kksLW/lOpeRfzd/4KPfs2eJfG+neCfiz4RsrAt4ejm8IePLq512Sxmt9A1
   }
   te("levels").onclick = Xg;
   te("help").onclick = () => {
-    vd("<small>FIELD GUIDE</small><h2>How to play</h2><p><strong>01 · Link both pairs</strong>Tap a crystal, then tap adjacent tiles or drag to its twin. Lift to pause and continue from the glowing tip. Trace backwards to erase. Tap Flux or Connect Cores anytime to check your routes. Flux shows WRONG until both pairs are linked. Check again to finish.</p><p><strong>02 · Camera</strong>Drag empty space to rotate and tilt. Pinch to zoom or slide two fingers to pan. With a mouse, scroll to zoom or right-drag to pan. Tap the crosshair to restore the view.</p><p><strong>03 · Obstacles</strong>Cross straight through a raised bridge. Red walls block entry. Use Flux Relay to fill a broken tile or absorb one firewall. Tap a striped plate to slide it.</p><p><strong>04 · Three stars</strong>Earn one star for linking both pairs, one for all purple shards and one for meeting par. Each step, relay or slide costs one move. The Data Bridge has four free ramps. Open the level menu for Flux Relay.</p><p><strong>05 · Credits</strong>Every attempt costs credits, including retries. One star pays zero. Two or three stars return part of your fee. Hints cost 25% of entry and skipping costs 150%, rounded to whole credits. A vortex absorbs only the beam that hits it. Your browser starts with 200 test credits. Test credits cannot be withdrawn.</p>" + (location.protocol.startsWith("http") ? '<p><a style="color:#64ebff" href="FluxGrid.html" download>Save offline game</a></p>' : "") + '<button id="back">Got it</button>'), te("back").onclick = () => playing ? ji.close() : offer(ae);
+    vd("<small>FIELD GUIDE</small><h2>How to play</h2><p><strong>01 · Link both pairs</strong>Tap a crystal, then tap adjacent tiles or drag to its twin. Lift to pause and continue from the glowing tip. Trace backwards to erase. Tap Flux or Connect Cores anytime to check your routes. Flux shows WRONG until both pairs are linked. Check again to finish.</p><p><strong>02 · Camera</strong>Drag empty space to rotate and tilt. Pinch to zoom or slide two fingers to pan. With a mouse, scroll to zoom or right-drag to pan. Tap the crosshair to restore the view.</p><p><strong>03 · Obstacles</strong>Cross straight through a raised bridge. Red walls block entry. Use Flux Relay to fill a broken tile or absorb one firewall. Tap a striped plate to slide it.</p><p><strong>04 · Three stars</strong>Earn one star for linking both pairs, one for all purple shards and one for meeting par. Each step, relay or slide costs one move. The Data Bridge has four free ramps. Open the level menu for Flux Relay.</p><p><strong>05 · Credit</strong>Every attempt costs credits, including retries. One star pays zero. Two or three stars return part of your fee. Hints cost 25% of entry and skipping costs 150%, rounded to whole credits. A vortex absorbs only the beam that hits it. Your browser starts with 200 test credits. Test credits cannot be withdrawn.</p>" + (location.protocol.startsWith("http") ? '<p><a style="color:#64ebff" href="FluxGrid.html" download>Save offline game</a></p>' : "") + '<button id="back">Got it</button>'), te("back").onclick = () => playing ? ji.close() : offer(ae);
     if(ae===3){
       const replay=document.createElement("button"); replay.textContent="Watch replay";
       replay.onclick=()=>{window.history.replaceState(null,"","#replay");si=true;Ci(3);};ji.append(replay);
@@ -3217,7 +3217,7 @@ aMSAqQFIcOEeNULMrHHnr5kksLW/lOpeRfzd/4KPfs2eJfG+neCfiz4RsrAt4ejm8IePLq512Sxmt9A1
     Ln(), In?.burst("", "#ffcd46", 100);
     const t=ae, nextBoard=campaign[levelNumber(ae)];
     const showResult=()=>{
-      !en || t !== ae || ji.open || (vd("<small>" + cl[0].toUpperCase() + "</small><h2>" + (nextBoard === undefined ? "Campaign Complete" : "Level Completed") + '</h2><div id="rating">' + "\u2605".repeat(r) + "\u2606".repeat(3 - r) + "</div><p>" + qh() + " moves \xB7 Par " + fl + " \xB7 " + dl() + "/" + wi.length + ' shards</p><div class="winCredits">+'+fmt(bonus)+' credits · Balance '+fmt(balance)+'</div><button id="again">Replay</button> <button id="next">' + (nextBoard === undefined ? "All levels" : "Next level") + "</button>"), te("again").onclick = () => offer(ae,"Replay"), te("next").onclick = () => {
+      !en || t !== ae || ji.open || (vd("<small>" + cl[0].toUpperCase() + "</small><h2>" + (nextBoard === undefined ? "Campaign Complete" : "Level Completed") + '</h2><div id="rating">' + "\u2605".repeat(r) + "\u2606".repeat(3 - r) + "</div><p>" + qh() + " moves \xB7 Par " + fl + " \xB7 " + dl() + "/" + wi.length + ' shards</p><div class="winCredits">+'+fmt(bonus)+' Credit · Balance '+fmt(balance)+'</div><button id="again">Replay</button> <button id="next">' + (nextBoard === undefined ? "All levels" : "Next level") + "</button>"), te("again").onclick = () => offer(ae,"Replay"), te("next").onclick = () => {
         ji.close(), nextBoard === undefined ? Xg() : offer(nextBoard);
       });
     };
@@ -3505,7 +3505,7 @@ aMSAqQFIcOEeNULMrHHnr5kksLW/lOpeRfzd/4KPfs2eJfG+neCfiz4RsrAt4ejm8IePLq512Sxmt9A1
       }
     }catch{te("saveMode").title="Cloud unavailable. Playing on device."}
   }
-  if(In)te("saveMode").textContent=pilot?"Cloud · Test CR":"Device · Test CR";
+  if(In)te("saveMode").textContent=pilot?"Cloud · Test Credit":"Device · Test Credit";
   if(location.hash==="#data-bridge"||si)launch(3);
   else if(pilot&&pilot.active!==null){
     Ci(pilot.active);playing=true;hintPaid=pilot.hint;syncOrientation();openCampaign();
