@@ -46,7 +46,7 @@
       userId=(await session())?.user.id;
       return !!userId;
     },
-    async signIn(provider,connectedAddress){
+    async signIn(provider,connectedAddress,approval){
       let stage="wallet";
       try{
         const address=provider?.publicKey?.toString()||connectedAddress;
@@ -67,7 +67,10 @@
             return result;
           };
         }
-        const {data,error}=await auth.signInWithWeb3({
+        if(approval)stage="auth";
+        const {data,error}=await auth.signInWithWeb3(approval?{
+          chain:"solana",message:approval.message,signature:approval.signature
+        }:{
           chain:"solana",wallet,statement:"Sign in to FluxGrid to save progress. No token transfer.",
           options:{url:location.origin+location.pathname}
         });
