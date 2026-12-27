@@ -17265,9 +17265,10 @@ void main() {
         if(signedIn)await account.signOut();
         else {
           history.replaceState(null,"","#wallet");
-          await account.signIn(walletProvider);
+          info.textContent="Approve the sign-in message in your wallet.";
+          await account.signIn(walletProvider,walletAddress);
         }
-      }catch{info.textContent="Could not switch accounts. Check the wallet prompt and connection, then retry."}
+      }catch(error){info.textContent=error.playerMessage||"Could not update your session. Please retry."}
       finally{login.disabled=false}
     };
     te("switchSave").textContent=pilot?"Use device save":"Use cloud save";
