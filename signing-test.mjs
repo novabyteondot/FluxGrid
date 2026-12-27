@@ -19,3 +19,21 @@ assert.equal(tx.instructions[1].data.toString(),'FluxGrid/withdraw/'+row.id)
 assert.throws(()=>makeTransfer({...row,credits:20},signer.publicKey,hash))
 assert.throws(()=>makeTransfer(row,receiver.publicKey,hash))
 console.log('PASS Deno signer and transaction')
+
+// Use an ephemeral key as a simulated vault. Never load a real signing key.
+const {treasury}=await import('./supabase/functions/fluxgrid/rules.js')
+const original=treasury.treasuryWallet
+try {
+  treasury.treasuryWallet=signer.publicKey.toString()
+  const shared=await import('./supabase/functions/fluxgrid/payments.js?shared-test')
+  assert.equal(shared.settings(k=>config[k]),null)
+  const allowed={...config,ALLOW_TREASURY_PAYOUTS:'true'}
+  const opts=shared.settings(k=>allowed[k])
+  assert(opts)
+  assert.equal(shared.settings(k=>k==='PAYOUT_ADDRESS'?receiver.publicKey.toString():allowed[k]),null)
+  const payout=shared.makeTransfer(row,opts.signer.publicKey,hash)
+  payout.sign(opts.signer)
+  assert(Transaction.from(payout.serialize()).verifySignatures())
+  assert.throws(()=>shared.makeTransfer({...row,wallet:treasury.treasuryWallet},opts.signer.publicKey,hash))
+  console.log('PASS shared treasury opt-in, matching signer and self-transfer rejection')
+} finally { treasury.treasuryWallet=original }

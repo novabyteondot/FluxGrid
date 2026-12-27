@@ -43,3 +43,7 @@ Run from the repository root with Deno and Node 22+.
     node client-test.mjs
 
 These use fixtures, ephemeral keys and an in-memory database. Before any release, test the actual browser, authenticated functions and database together in isolation. Verify invalid and replayed proofs, wrong mint or recipient, duplicate submissions, insufficient funds, atomic entry and reward accounting, payout recovery and reconciled balances. Do not enable real transfers until those checks and a security review pass.
+
+### Optional shared treasury
+
+PAYOUT_ADDRESS can equal the configured deposit treasury only with ALLOW_TREASURY_PAYOUTS=true and a matching signer. This flag alone never enables payments. Keep the release lock in place through staging. Reject self-transfers and keep the existing payout limits. A shared signer exposes all treasury funds if compromised. Rotate exposed credentials and review project access before provisioning any signer.

@@ -15,7 +15,8 @@ export function settings(env){
     const bytes=json?JSON.parse(json):Array.from(bs58.decode(env('PAYOUT_SECRET_BASE58')))
     if(!Array.isArray(bytes)||bytes.length!==64||!bytes.every(n=>Number.isInteger(n)&&n>=0&&n<=255))return null
     const signer=Keypair.fromSecretKey(Uint8Array.from(bytes))
-    if(signer.publicKey.equals(vault)||signer.publicKey.toString()!==env('PAYOUT_ADDRESS'))return null
+    if(signer.publicKey.toString()!==env('PAYOUT_ADDRESS'))return null
+    if(signer.publicKey.equals(vault)&&env('ALLOW_TREASURY_PAYOUTS')!=='true')return null
     return {min,max,budget,signer}
   }catch{return null}
 }
@@ -33,7 +34,7 @@ async function network(rpc,opts){
 export function makeTransfer(row,from,blockhash){
   const wallet=new PublicKey(row.wallet)
   check(row.units===String(BigInt(row.credits)*100000n)&&row.credits>0&&PublicKey.isOnCurve(wallet)&&!wallet.equals(vault))
-  check(row.kind==='withdraw'&&!from.equals(wallet)&&!from.equals(vault))
+  check(row.kind==='withdraw'&&!from.equals(wallet))
   return new Transaction({feePayer:from,recentBlockhash:blockhash}).add(
     transfer(ata(mint,from),mint,ata(mint,wallet),from,BigInt(row.units),8),
     new TransactionInstruction({keys:[],programId:memo,data:Buffer.from(publicOrder(row).memo)}))

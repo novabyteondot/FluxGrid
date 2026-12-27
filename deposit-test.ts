@@ -26,3 +26,10 @@ for (const mode of ['PAYMENTS_MODE','DEPOSITS_MODE','PAID_GAMEPLAY']){
   Deno.env.set(mode,mode==='PAID_GAMEPLAY'?'on':'mainnet')
   assert.equal(env(mode),'off')
 }
+const outbound=structuredClone(tx)
+outbound.transaction.message.accountKeys[2].pubkey=treasury
+Object.assign(outbound.transaction.message.instructions[0].parsed.info,{authority:treasury,source:'b',destination:'a'})
+outbound.meta.preTokenBalances=balances(0,100000000)
+outbound.meta.postTokenBalances=balances(100000000,0)
+for(const claimant of [treasury,'alice'])assert.throws(()=>verify(outbound,sig,claimant,90))
+console.log('PASS outbound payout cannot credit a deposit')
