@@ -38,3 +38,20 @@ outbound.meta.preTokenBalances=balances(0,100000000)
 outbound.meta.postTokenBalances=balances(100000000,0)
 for(const claimant of [treasury,'alice'])assert.throws(()=>verify(outbound,sig,claimant,90))
 console.log('PASS outbound payout cannot credit a deposit')
+
+// SPL transferChecked with a repeated owner in the signer list.
+const repeated=structuredClone(tx)
+repeated.transaction.message.instructions[0].parsed={
+  type:'transferChecked',info:{source:'a',destination:'b',mint,multisigAuthority:'alice',
+    signers:['alice'],tokenAmount:{amount:'100000000',decimals:8}}}
+assert.equal(verify(repeated,sig,'alice',90).credits,1000)
+for(const override of [{signers:[]},{signers:['other']},{signers:['alice','other']},
+  {multisigAuthority:'other'},{authority:'alice'},{mint:'wrong'}]){
+  const bad=structuredClone(repeated)
+  Object.assign(bad.transaction.message.instructions[0].parsed.info,override)
+  assert.throws(()=>verify(bad,sig,'alice',90))
+}
+const unsigned=structuredClone(repeated)
+unsigned.transaction.message.accountKeys[2].signer=false
+assert.throws(()=>verify(unsigned,sig,'alice',90))
+console.log('PASS repeated-owner transfer and mismatched signer rejection')

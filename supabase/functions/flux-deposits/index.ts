@@ -26,7 +26,13 @@ export function verify(tx:any,sig:string,wallet:string,start:number){
   const transfers=msg.instructions.filter((ix:any)=>ix.programId===spl&&['transfer','transferChecked'].includes(ix.parsed?.type))
   requireValid(transfers.length===1)
   const ix=transfers[0],info=ix.parsed.info
-  requireValid(info.authority===wallet&&info.source!==info.destination)
+  // Some wallets repeat the owner as a signer, so jsonParsed reports a
+  // multisigAuthority even though the same owner signed the transaction.
+  const direct=info.authority===wallet&&info.multisigAuthority===undefined&&info.signers===undefined
+  const repeatedOwner=ix.parsed.type==='transferChecked'&&info.authority===undefined&&
+    info.multisigAuthority===wallet&&Array.isArray(info.signers)&&
+    info.signers.length===1&&info.signers[0]===wallet
+  requireValid((direct||repeatedOwner)&&info.source!==info.destination)
   if(ix.parsed.type==='transferChecked')requireValid(info.mint===mint&&info.tokenAmount.decimals===8)
   const amount=BigInt(info.tokenAmount?.amount??info.amount)
   requireValid(amount>=100000000n)
