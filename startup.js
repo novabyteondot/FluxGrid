@@ -56,7 +56,7 @@ window.fluxReady = new Promise(resolve => {
     document.body.classList.remove('opening');
     resolve();
   }
-  if(['#flux','#cyfur','#replay','#data-bridge'].includes(location.hash)){
+  if(['#flux','#cyfur','#replay','#data-bridge','#phantom-wallet','#wallet'].includes(location.hash)){
     enter();return;
   }
   async function sync(){

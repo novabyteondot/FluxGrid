@@ -17179,7 +17179,7 @@ void main() {
     te("readSOL").onclick=readMainnetSOL;
     te("testFunds").textContent=fmt(balance);
     te("addressLabel").textContent=walletAddress||"No wallet connected";
-    te("linkWallet").textContent=connecting?"Connecting…":walletAddress?"Disconnect":"Connect wallet";
+    te("linkWallet").textContent=connecting?"Connecting…":walletAddress?"Disconnect":mobilePhantom()?"Open Phantom":"Connect wallet";
     te("linkWallet").disabled=connecting;
     const cash=te("cash");
     cash.hidden=true;
@@ -17198,6 +17198,21 @@ void main() {
     drawWallet();
   }
   function disconnected(){accountChanged(null)}
+  const phantomLanding=location.hash==="#phantom-wallet";
+  function walletProviderForPage(){
+    const providers=[window.phantom?.solana,window.solana,window.solflare];
+    return providers.find(p=>p?.isPhantom&&typeof p.connect==="function")||
+      providers.find(p=>typeof p?.connect==="function");
+  }
+  function mobilePhantom(){
+    return location.protocol==="https:"&&!phantomLanding&&!walletProviderForPage()&&
+      (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1);
+  }
+  function openPhantom(){
+    const base=location.origin+location.pathname;
+    te("walletStatus").textContent="Opening Phantom… If it stays here, open "+base+" in Phantom’s browser.";
+    location.assign("https://phantom.com/ul/browse/"+encodeURIComponent(base+"#phantom-wallet")+"?ref="+encodeURIComponent(base));
+  }
   async function linkWallet(){
     if(connecting)return;
     const status=te("walletStatus");
@@ -17207,9 +17222,10 @@ void main() {
       catch{status.textContent="Could not disconnect. Try again."}
       return;
     }
-    const provider=window.phantom?.solana||window.solflare||window.solana;
+    if(mobilePhantom())return openPhantom();
+    const provider=walletProviderForPage();
     if(typeof provider?.connect!=="function"){
-      status.textContent="Open this game in a Solana wallet browser or enable a wallet extension.";
+      status.textContent=phantomLanding?"Waiting for Phantom. Tap Connect wallet again once it loads.":"Open this game in a Solana wallet browser or enable a wallet extension.";
       return;
     }
     connecting=true;drawWallet();
@@ -17239,11 +17255,18 @@ void main() {
       "Signed in · Disconnecting the wallet does not sign you out.":
       "Connect your wallet, then sign in for separate cloud progress. Switching saves closes your current board.";
     login.onclick=async()=>{
-      if(!signedIn&&!walletAddress){info.textContent="Connect a Solana wallet first.";return}
+      if(!signedIn&&!walletAddress){
+        if(mobilePhantom())return openPhantom();
+        await linkWallet();
+        if(!walletAddress)return;
+      }
       login.disabled=true;
       try{
         if(signedIn)await account.signOut();
-        else await account.signIn(walletProvider);
+        else {
+          history.replaceState(null,"","#wallet");
+          await account.signIn(walletProvider);
+        }
       }catch{info.textContent="Could not switch accounts. Check the wallet prompt and connection, then retry."}
       finally{login.disabled=false}
     };
@@ -17741,6 +17764,15 @@ void main() {
     Ci(pilot.active);playing=true;hintPaid=pilot.hint;syncOrientation();openCampaign();
   }
   else {Ci(nextMission());syncOrientation();openCampaign()}
+  if(phantomLanding||location.hash==="#wallet"){
+    history.replaceState(null,"",location.pathname+location.search);
+    pilotPanel("wallet");
+    const injected=walletProviderForPage();
+    if(phantomLanding){
+      if(injected&&(injected.isPhantom||injected===window.phantom?.solana))void linkWallet();
+      else te("walletStatus").textContent="Tap Connect wallet to approve in Phantom.";
+    }else if(signedIn&&injected?.isConnected&&injected.publicKey)void linkWallet();
+  }
   requestAnimationFrame(n0);
 })();
 /*! Bundled license information:
