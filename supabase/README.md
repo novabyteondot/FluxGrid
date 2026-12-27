@@ -1,0 +1,45 @@
+# FluxGrid backend
+
+These are the workspace sources for the existing Supabase project. Deployment state and migration history have not been verified against production. Pushing to GitHub Pages does not install SQL or Edge Functions.
+
+## Payment hold
+
+Both flux-auth.js and functions/_shared/release.ts lock this build. Keep DEPOSITS_MODE, PAYMENTS_MODE and PAID_GAMEPLAY off in the project too. Existing remote functions can still run their previous code until updated. Check outstanding orders before changing a running service.
+
+Use Supabase Edge Function Secrets for HELIUS_API_KEY and any signer material. The functions read SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY from the Supabase runtime. Never commit their secret values or put them in the browser. Rotate previously exposed keys before operating the service. Only the publishable key and project URL belong in flux-auth.js.
+
+Additional configuration names for operator review are DEPOSIT_START_UNIX (seconds), PAYOUT_ADDRESS, PAYOUT_KEYPAIR_JSON or PAYOUT_SECRET_BASE58 (only one), MIN_WITHDRAW_CR, MAX_WITHDRAW_CR and DAILY_PAYOUT_CR. No signer is needed for offline tests.
+
+## Database and functions
+
+Back up the existing project and compare its schema, grants, constraints and applied migration history with migrations/ before applying anything. Do not recreate existing tables or drop player data. Reconcile any partial installations in staging. On an empty Supabase database apply the files in timestamp order.
+
+1. 20261226000100 creates pilots, payments, the unique signature constraint, balances and order reservations.
+2. 20261226000200 adds payout staging and limits.
+3. 20261226000300 adds the gameplay ledger, updates balances and implements flux_move. Starting balance is zero.
+
+From the repository root, after reviewing the schema, deploy both locked functions to a staging project using the Supabase CLI.
+
+    supabase functions deploy fluxgrid --project-ref "$STAGING_REF"
+    supabase functions deploy flux-deposits --project-ref "$STAGING_REF"
+
+Both handlers validate bearer tokens with Auth getUser and reject anonymous users. The gateway JWT setting is in config.toml. The browser sends the public apikey header and the signed-in user's bearer token. Use the GitHub Pages origin or explicitly configure a trusted staging origin in both functions.
+
+## API under /functions/v1/
+
+- GET fluxgrid/pilot and fluxgrid/ranks read player and leaderboard data. POST fluxgrid/balances takes address. POST fluxgrid/pilot uses key, version, economy (paid-v1), action and action-specific data. The server validates paths using functions/fluxgrid/rules.js.
+- GET flux-deposits returns availability. POST flux-deposits takes link (Solscan URL or transaction signature), wallet, expires (Unix milliseconds) and proof (base64 wallet signature). The signed text is built in client.js. A verified transfer credits 1,000 CR per CYFUR. Pending returns 202, duplicate returns 409. This endpoint is separate from legacy order settlement.
+- GET fluxgrid/payments/status and fluxgrid/payments/history read account data. POST fluxgrid/payments/withdraw takes key, wallet, credits, expires (Unix milliseconds) and proof (base58 wallet signature). POST fluxgrid/payments/settle takes id and a signature for legacy deposits. POST fluxgrid/payments/cancel takes id for a reserved withdrawal.
+
+## Local checks
+
+Run from the repository root with Deno and Node 22+.
+
+    deno check supabase/functions/fluxgrid/index.ts supabase/functions/flux-deposits/index.ts
+    deno run --allow-env deposit-test.ts
+    deno run --allow-env signing-test.mjs
+    npm install --no-save --no-package-lock @electric-sql/pglite@0.6.4
+    node economy.mjs
+    node client-test.mjs
+
+These use fixtures, ephemeral keys and an in-memory database. Before any release, test the actual browser, authenticated functions and database together in isolation. Verify invalid and replayed proofs, wrong mint or recipient, duplicate submissions, insufficient funds, atomic entry and reward accounting, payout recovery and reconciled balances. Do not enable real transfers until those checks and a security review pass.

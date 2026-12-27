@@ -1,0 +1,9 @@
+project_id = "fluxgrid"
+[functions.fluxgrid]
+verify_jwt = false
+
+[auth.web3.solana]
+enabled = true
+
+[functions.flux-deposits]
+verify_jwt = false
