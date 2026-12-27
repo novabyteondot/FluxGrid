@@ -16724,22 +16724,30 @@ void main() {
     let r = Er.createBufferSource(), t = Er.createGain();
     r.buffer = xd, t.gain.value = 0.68, r.connect(t).connect(effectBus), r.start();
   }
-  // Sector name, entry range, three-star range, two-star range.
-  const sectors=[
-    ["Boot Sequence",50,150,40,120,15,50],
-    ["Signal Relay",175,350,140,275,60,115],
-    ["Data Bridge",400,700,310,530,130,225],
-    ["Firewall Grid",750,1250,560,925,235,390],
-    ["Prism Matrix",1350,2200,980,1580,410,665],
-    ["Flux Conduit",2400,3800,1700,2660,715,1115],
-    ["Void Protocol",4100,6500,2870,4420,1200,1850],
-    ["Nexus Core",7000,12000,4760,7800,2000,3275]
+  // [entry, two-star credits, three-star credits] in campaign order.
+  const sectors=["Boot Sequence", "Signal Relay", "Data Bridge", "Firewall Grid", "Prism Matrix", "Flux Conduit", "Void Protocol", "Nexus Core"];
+  const creditSchedule=[
+    [50,15,40],[55,17,44],[61,19,48],[66,21,53],[71,22,57],[76,24,61],[82,26,65],[87,28,69],[92,30,74],[97,32,78],
+    [103,33,82],[108,35,86],[113,37,91],[118,39,95],[124,41,99],[129,43,103],[134,44,107],[139,46,112],[145,48,116],[150,50,120],
+    [175,60,140],[184,63,147],[193,66,154],[203,69,161],[212,72,168],[221,74,176],[230,77,183],[239,80,190],[249,83,197],[258,86,204],
+    [267,89,211],[276,92,218],[286,95,225],[295,98,232],[304,101,239],[313,103,247],[322,106,254],[332,109,261],[341,112,268],[350,115,275],
+    [400,130,310],[410,133,316],[421,135,322],[431,139,329],[443,142,336],[455,146,344],[469,150,353],[483,154,363],[496,158,373],[512,163,384],
+    [528,168,396],[544,173,407],[561,179,421],[579,185,435],[597,191,448],[617,197,464],[637,204,479],[657,210,496],[678,218,512],[700,225,530],
+    [750,235,560],[766,239,569],[784,244,579],[802,249,591],[822,255,604],[843,261,617],[865,267,632],[887,274,647],[912,281,665],[937,289,683],
+    [963,298,702],[990,306,722],[1019,315,744],[1049,324,767],[1079,334,790],[1112,344,815],[1144,356,840],[1178,367,868],[1214,378,896],[1250,390,925],
+    [1350,410,980],[1378,417,995],[1408,425,1012],[1440,433,1031],[1474,443,1051],[1510,452,1074],[1547,463,1098],[1586,474,1124],[1627,486,1152],[1671,499,1182],
+    [1715,512,1214],[1761,527,1246],[1810,541,1282],[1861,556,1320],[1912,573,1358],[1966,590,1399],[2022,608,1441],[2080,626,1486],[2138,646,1531],[2200,665,1580],
+    [2400,715,1700],[2448,726,1725],[2497,738,1751],[2551,751,1782],[2607,765,1814],[2666,781,1851],[2727,797,1889],[2792,815,1931],[2859,834,1975],[2930,854,2023],
+    [3004,876,2073],[3081,898,2127],[3160,921,2183],[3243,945,2243],[3330,971,2305],[3417,997,2370],[3509,1025,2438],[3603,1054,2509],[3700,1084,2583],[3800,1115,2660],
+    [4100,1200,2870],[4183,1218,2909],[4273,1237,2953],[4365,1259,3002],[4462,1283,3054],[4566,1308,3113],[4673,1334,3175],[4785,1363,3243],[4902,1394,3315],[5023,1426,3391],
+    [5149,1460,3473],[5280,1496,3559],[5417,1535,3651],[5557,1574,3747],[5702,1616,3847],[5852,1659,3952],[6007,1703,4062],[6167,1751,4177],[6331,1800,4295],[6500,1850,4420],
+    [7000,2000,4760],[7179,2035,4837],[7367,2073,4922],[7566,2116,5018],[7774,2161,5122],[7990,2211,5236],[8216,2264,5359],[8451,2321,5491],[8695,2380,5632],[8949,2444,5783],
+    [9213,2511,5943],[9485,2581,6112],[9767,2656,6291],[10058,2733,6479],[10358,2814,6676],[10668,2900,6882],[10988,2989,7098],[11315,3080,7322],[11653,3176,7557],[12000,3275,7800]
   ];
   function price(id){
-    const index=levelNumber(id)-1,sector=Math.floor(index/20),row=sectors[sector];
-    const interpolate=k=>row[k]+Math.round((row[k+1]-row[k])*(index%20)/19);
-    const entry=interpolate(1);
-    return {sector,name:row[0],entry,bonus:[0,0,interpolate(5),interpolate(3)],
+    const index=levelNumber(id)-1,sector=Math.floor(index/20);
+    const [entry,two,three]=creditSchedule[index];
+    return {sector,name:sectors[sector],entry,bonus:[0,0,two,three],
       hint:Math.round(entry*.25),skip:Math.round(entry*1.5)};
   }
   const fmt=n=>n.toLocaleString("en-US");
@@ -16873,7 +16881,7 @@ void main() {
     function loadFilm(){
       failed=false;
 
-      message.textContent=ending==="finale"?"Campaign complete":"Sector "+two(i+1)+(ending?" complete":" · "+sectors[i][0]);
+      message.textContent=ending==="finale"?"Campaign complete":"Sector "+two(i+1)+(ending?" complete":" · "+sectors[i]);
       video.setAttribute("aria-label",message.textContent);
       video.src="sectors/"+file+".mp4";
       syncFilm();
@@ -17064,7 +17072,7 @@ void main() {
   }
   // Board IDs are stable keys for saved stars, geometry, and replay links.
   const campaign=[0,1,2,4,5,6,7,8,9,3,...qa.slice(10).map((_,i)=>10+i)];
-  const chapters=sectors.flatMap(row=>[row[0],row[0]]);
+  const chapters=sectors.flatMap(name=>[name,name]);
   const levelNumber=id=>campaign.indexOf(id)+1;
   const hub=te("campaignHub");
   const two=n=>String(n).padStart(2,"0");
@@ -17245,7 +17253,7 @@ void main() {
     if(ranks){
       te("globalRank").hidden=!hosted;
       if(hosted)loadRanks();
-      const best=sectors.map(([name],i)=>{
+      const best=sectors.map((name,i)=>{
         const ids=campaign.slice(i*20,i*20+20);
         return {name,stars:ids.reduce((n,k)=>n+(Rr[k]||0),0),cleared:ids.filter(k=>Rr[k]>0).length};
       }).sort((a,b)=>b.stars-a.stars||b.cleared-a.cleared);
@@ -17285,7 +17293,7 @@ void main() {
       "M17 18c2-6 11-2 10 5-2 11-20 10-23-1 M18 18c-6 1-7-9 0-12 10-4 18 10 13 19 M18 18c4 5-4 11-9 6C0 16 8 3 19 3",
       "M18 2 32 10v16l-14 8-14-8V10Z M4 10l14 8 14-8 M18 18v16 M11 14l7-4 7 4v8l-7 4-7-4Z"
     ];
-    te("sectorList").innerHTML=sectors.map(([name],i)=>{
+    te("sectorList").innerHTML=sectors.map((name,i)=>{
       const ids=campaign.slice(i*20,i*20+20),done=ids.filter(k=>Rr[k]>0).length;
       return '<button style="--tone:'+colors[i]+'" class="sectorTile '+(i===rate.sector?'current':'')+'"><span>SECTOR '+two(i+1)+'</span><b>'+name+'</b><small>'+done+' / 20</small><i style="--done:'+done*5+'%"></i>'+'<svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="'+emblems[i]+'"/></svg>'+'</button>';
     }).join("");
@@ -17305,7 +17313,7 @@ void main() {
     te("overview").hidden=true;te("sectorDetail").hidden=false;
     te("hubBack").onclick=openCampaign;
     te("watchIntro").onclick=()=>sectorIntro(i,()=>{},true);
-    te("sectorName").textContent=two(i+1)+" · "+sectors[i][0];
+    te("sectorName").textContent=two(i+1)+" · "+sectors[i];
     te("missionGrid").innerHTML=ids.map(k=>{
       const best=Rr[k]||0;
       return '<button><span>LVL '+two(levelNumber(k))+'</span>'+boardIcon(k)+'<b>'+qa[k][0]+'</b><small>'+(playing&&k===ae?"Resume":fmt(price(k).entry)+" CR")+' · '+(!best&&skipped.has(k)?"Skipped":"★".repeat(best)+"☆".repeat(3-best))+'</small></button>';
