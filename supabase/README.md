@@ -53,3 +53,7 @@ These use fixtures, ephemeral keys and an in-memory database. Before any release
 ### Optional shared treasury
 
 PAYOUT_ADDRESS can equal the configured deposit treasury only with ALLOW_TREASURY_PAYOUTS=true and a matching signer. This flag alone never enables payments. Keep the modes off on production through staging. Reject self-transfers and keep the existing payout limits. A shared signer exposes all treasury funds if compromised. Rotate exposed credentials and review project access before provisioning any signer.
+
+### One real payout for a credited deposit
+
+Keep PAYMENTS_MODE off during deployment. After rotating exposed credentials, use a limited signer and check the confirmed deposit and recipient. Set PAYOUT_TEST_DEPOSIT to the bare transaction signature of one credited deposit, then set PAYMENTS_MODE to test-mainnet. This is a real Solana mainnet transfer. Only the authenticated owner of that receipt can request the test and sign for its original wallet. Normal signer checks apply. The test allows 1,000 CR (1 CYFUR) with a 1,000 CR rolling budget, independent of public limits. A previously used test receipt cannot create a second reservation, even after cancellation. Check any outstanding order in history before disabling the mode. Confirm the finalized on-chain amount and credit deduction, then set PAYMENTS_MODE to off. Public mode rejects a leftover test selector.

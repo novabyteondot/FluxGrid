@@ -6,9 +6,15 @@ import {treasury,check,publicOrder,finalizedTransfer,uuid,validAddress} from './
 const mint=new PublicKey(treasury.mint),vault=new PublicKey(treasury.treasuryWallet)
 const memo=new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr')
 export function settings(env){
-  if(env('PAYMENTS_MODE')!=='mainnet'||!env('HELIUS_API_KEY'))return null
+  const mode=env('PAYMENTS_MODE'),test=mode==='test-mainnet'
+  if((!test&&mode!=='mainnet')||!env('HELIUS_API_KEY'))return null
+  const testSig=env('PAYOUT_TEST_DEPOSIT')||''
+  // A leftover test selector must never open public payouts.
+  if(test!==Boolean(testSig))return null
   try{
-    const min=Number(env('MIN_WITHDRAW_CR')),max=Number(env('MAX_WITHDRAW_CR')),budget=Number(env('DAILY_PAYOUT_CR'))
+    if(test&&bs58.decode(testSig).length!==64)return null
+    const [min,max,budget]=test?[1000,1000,1000]:
+      ['MIN_WITHDRAW_CR','MAX_WITHDRAW_CR','DAILY_PAYOUT_CR'].map(k=>Number(env(k)))
     if(![min,max,budget].every(Number.isSafeInteger)||min<1||min>max||max>1e9||max>budget)return null
     const json=env('PAYOUT_KEYPAIR_JSON')
     if(json&&env('PAYOUT_SECRET_BASE58'))return null
@@ -17,7 +23,7 @@ export function settings(env){
     const signer=Keypair.fromSecretKey(Uint8Array.from(bytes))
     if(signer.publicKey.toString()!==env('PAYOUT_ADDRESS'))return null
     if(signer.publicKey.equals(vault)&&env('ALLOW_TREASURY_PAYOUTS')!=='true')return null
-    return {min,max,budget,signer}
+    return {min,max,budget,signer,testSig}
   }catch{return null}
 }
 async function network(rpc,opts){
@@ -40,7 +46,15 @@ export function makeTransfer(row,from,blockhash){
     new TransactionInstruction({keys:[],programId:memo,data:Buffer.from(publicOrder(row).memo)}))
 }
 export async function payments({env,db,uid,config,post,input,op,reply}){
-  const opts=settings(env)
+  let opts=settings(env)
+  let trial=null
+  if(opts?.testSig){
+    // The signature selects an existing receipt. Auth and wallet proof are still mandatory.
+    const {data}=await db.from('flux_payments').select('id,wallet').eq('uid',uid)
+      .eq('kind','deposit').eq('status','credited').eq('signature',opts.testSig).maybeSingle().throwOnError()
+    if(!data||!uuid(data.id)||!validAddress(data.wallet))opts=null
+    else trial=data
+  }
   const rpc=opts?new Connection('https://mainnet.helius-rpc.com/?api-key='+encodeURIComponent(config.HELIUS_API_KEY),{commitment:'confirmed',disableRetryOnRateLimit:true}):null
   const table=()=>db.from('flux_payments')
   const read=async id=>(await table().select('*').eq('uid',uid).eq('id',id).maybeSingle().throwOnError()).data
@@ -52,6 +66,10 @@ export async function payments({env,db,uid,config,post,input,op,reply}){
     if(op!=='status')return reply({},404)
     const {data:balances}=await db.rpc('flux_balances',{p_uid:uid}).throwOnError()
     let enabled=false
+    if(trial){
+      const {data}=await table().select('id').eq('uid',uid).eq('request_id',trial.id).maybeSingle().throwOnError()
+      if(data)opts=null
+    }
     if(opts)try{
       await table().select('payout_sig').limit(0).throwOnError()
       await network(rpc,opts)
@@ -81,6 +99,7 @@ export async function payments({env,db,uid,config,post,input,op,reply}){
   }
   async function settle(row){
     check(row.kind==='withdraw')
+    if(trial)check(row.wallet===trial.wallet&&row.request_id===trial.id&&row.credits===1000)
     if(row.status==='reserved'){
       check(row.credits>=opts.min&&row.credits<=opts.max)
       await network(rpc,opts)
@@ -105,6 +124,7 @@ export async function payments({env,db,uid,config,post,input,op,reply}){
     return reply(publicOrder(row))
   }
   if(op==='withdraw'){
+    if(trial&&(wallet!==trial.wallet||credits!==1000))return reply({},403)
     check(validAddress(wallet)&&wallet!==treasury.treasuryWallet&&wallet!==opts.signer.publicKey.toString()&&PublicKey.isOnCurve(new PublicKey(wallet)))
     check(uuid(key)&&Number.isSafeInteger(credits)&&credits>=opts.min&&credits<=opts.max)
     {
@@ -113,13 +133,16 @@ export async function payments({env,db,uid,config,post,input,op,reply}){
       const pub=await crypto.subtle.importKey('raw',bs58.decode(wallet),{name:'Ed25519'},false,['verify'])
       check(await crypto.subtle.verify('Ed25519',pub,bs58.decode(proof),new TextEncoder().encode(message)))
     }
-    const {data,error}=await db.rpc('flux_order',{p_uid:uid,p_wallet:wallet,p_key:key,p_kind:op,p_credits:credits}).single()
+    // The unique (uid,request_id) constraint makes concurrent or repeated
+    // test requests resolve to the same reservation, even with new client keys.
+    const {data,error}=await db.rpc('flux_order',{p_uid:uid,p_wallet:wallet,p_key:trial?.id??key,p_kind:op,p_credits:credits}).single()
     if(error)return reply({},error.code==='P0001'?409:503)
     return settle(data)
   }
   check(uuid(id))
   const row=await read(id)
   if(!row)return reply({},404)
+  if(trial&&(row.request_id!==trial.id||row.wallet!==trial.wallet||row.kind!=='withdraw'))return reply({},403)
   if(op==='settle')return settle(row)
   if(op==='cancel'&&row.status==='reserved'){
     const {data}=await table().update({status:'cancelled'}).eq('uid',uid).eq('id',id).eq('status','reserved').select('*').single().throwOnError()
