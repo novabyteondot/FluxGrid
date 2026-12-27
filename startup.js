@@ -44,6 +44,7 @@ window.fluxReady = new Promise(resolve => {
   const skip = byId('skipFilm'), play = byId('playNow');
   const prefs = byId('preferences');
   let phase='company',generation=0;
+  byId('doneOptions').onclick=()=>prefs.close();
   function enter(){
     phase='game';generation++;
     document.removeEventListener('visibilitychange',sync);
@@ -54,7 +55,22 @@ window.fluxReady = new Promise(resolve => {
     layer.remove();
     window.fluxTheme("opening",["#cyfur","#flux","#replay"].includes(location.hash));
     document.body.classList.remove('opening');
-    resolve();
+    if(['#flux','#cyfur','#replay','#data-bridge'].includes(location.hash)){
+      resolve();return;
+    }
+    const menu=byId('campaignHub');
+    menu.setAttribute('aria-busy','true');
+    menu.oncancel=event=>event.preventDefault();
+    byId('hubStars').textContent=byId('hubBalance').textContent='—';
+    byId('hubSector').textContent='Campaign';
+    byId('hubMission').textContent='FluxGrid';
+    byId('hubLevel').textContent='Loading progress…';
+    byId('hubAction').textContent='Start game';
+    byId('hubSettings').onclick=()=>prefs.showModal();
+    for(const button of menu.querySelectorAll('#hubPlay, .sectorTile, #showRanks, #showWallet'))button.disabled=true;
+    menu.showModal();
+    // Give the browser a paint before starting the 3D renderer.
+    requestAnimationFrame(()=>requestAnimationFrame(resolve));
   }
   if(['#flux','#cyfur','#replay','#data-bridge','#phantom-wallet','#wallet'].includes(location.hash)){
     enter();return;
@@ -95,7 +111,6 @@ window.fluxReady = new Promise(resolve => {
   skip.onclick=()=>phase==='intro'?enter():showTitle();
   byId('options').onclick=()=>{prefs.showModal();if(movie.paused)sync()};
   byId('replayTitle').onclick=()=>{prefs.close();movie.currentTime=0;sync()};
-  byId('doneOptions').onclick=()=>prefs.close();
   play.onclick=()=>{
     if(phase!=='title')return;
     phase='intro';generation++;

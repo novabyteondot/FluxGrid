@@ -1,4 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>FluxGrid · Puzzle Adventure</title>
+<link rel="preload" href="flight.webp" as="image">
+<link rel="preload" href="ui.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="title.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:orbit;src:url(title.woff2)}@font-face{font-family:raj;src:url(ui.woff2)}
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}body{height:100dvh;margin:0;overflow:hidden;background:radial-gradient(ellipse at center,#123454,#04091a 75%);color:#ecfaff;font:18px raj,sans-serif;touch-action:none}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#sky{background:radial-gradient(ellipse at 35% 39%,#0c3751,transparent 50%),radial-gradient(ellipse at 85% 43%,#181d44,transparent 45%),#030914}header,footer,#stats,#tip{position:absolute;display:flex;align-items:center;justify-content:center}
@@ -336,6 +339,14 @@ body.opening> :not(#opening){display:none!important}
 #hubPlay span{border-left:1px solid #00658c80;padding-left:14px;margin-left:5px;font-size:16px}
 #hubPlay svg{width:18px;fill:currentColor;stroke:none}
 #hubPlay:hover{filter:brightness(1.1)}
+#hubFee:empty{display:none}
+#campaignHub[aria-busy=true] .sectorTile:disabled{opacity:.84}
+#campaignHub[aria-busy=true] #hubPlay svg{display:none}
+#campaignHub[aria-busy=true] #hubPlay:before{content:"";width:14px;height:14px;border:2px solid #12456c55;border-top-color:#032539;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){
+  #campaignHub[aria-busy=true] #hubPlay:before{animation:menuLoad .8s linear infinite}
+}
+@keyframes menuLoad{to{transform:rotate(1turn)}}
 .hubHeading{justify-content:space-between;margin:clamp(18px,3vh,33px) 0 15px}
 .hubHeading h2{font:700 clamp(18px,2vw,24px) orbit;margin:0}
 .hubHeading span{color:#a6c3dc;font-size:17px}
@@ -555,7 +566,16 @@ body.opening> :not(#opening){display:none!important}
 <button id="hubPlay"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg><b id="hubAction"></b><span id="hubFee"></span></button>
 </div></div>
 <div class="hubHeading"><h2>Sector select</h2><span id="hubCleared"></span></div>
-<div id="sectorList"></div>
+<div id="sectorList">
+<button class="sectorTile" style="--tone:#63efff"><span>SECTOR 01</span><b>Boot Sequence</b><small>— / 20</small><i style="--done:0%"></i><svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3v14 M11 8a13 13 0 1 0 14 0"/></svg></button>
+<button class="sectorTile" style="--tone:#a7a1ff"><span>SECTOR 02</span><b>Signal Relay</b><small>— / 20</small><i style="--done:0%"></i><svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 16a2 2 0 1 0 .01 0 M11 10a10 10 0 0 0 0 16 M25 10a10 10 0 0 1 0 16 M7 5a16 16 0 0 0 0 26 M29 5a16 16 0 0 1 0 26"/></svg></button>
+<button class="sectorTile" style="--tone:#57ffd3"><span>SECTOR 03</span><b>Data Bridge</b><small>— / 20</small><i style="--done:0%"></i><svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M3 23h30 M7 11v18 M29 11v18 M3 17l4-6q11 17 22 0l4 6 M13 17v6 M23 17v6"/></svg></button>
+<button class="sectorTile" style="--tone:#ff9273"><span>SECTOR 04</span><b>Firewall Grid</b><small>— / 20</small><i style="--done:0%"></i><svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3 31 8v9q0 10-13 16Q5 27 5 17V8Z M6 14h24 M7 21h22 M18 8v6m-6 0v7m12-7v7m-6 0v7"/></svg></button>
+<button class="sectorTile" style="--tone:#f288ff"><span>SECTOR 05</span><b>Prism Matrix</b><small>— / 20</small><i style="--done:0%"></i><svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2 32 16 18 34 4 16z M4 16h28 M18 2l-6 14 6 18 6-18Z"/></svg></button>
+<button class="sectorTile" style="--tone:#77b9ff"><span>SECTOR 06</span><b>Flux Conduit</b><small>— / 20</small><i style="--done:0%"></i><svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M21 2 6 21h11l-2 13 15-20H19z"/></svg></button>
+<button class="sectorTile" style="--tone:#bb8aff"><span>SECTOR 07</span><b>Void Protocol</b><small>— / 20</small><i style="--done:0%"></i><svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M17 18c2-6 11-2 10 5-2 11-20 10-23-1 M18 18c-6 1-7-9 0-12 10-4 18 10 13 19 M18 18c4 5-4 11-9 6C0 16 8 3 19 3"/></svg></button>
+<button class="sectorTile" style="--tone:#ffca6c"><span>SECTOR 08</span><b>Nexus Core</b><small>— / 20</small><i style="--done:0%"></i><svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2 32 10v16l-14 8-14-8V10Z M4 10l14 8 14-8 M18 18v16 M11 14l7-4 7 4v8l-7 4-7-4Z"/></svg></button>
+</div>
 </div>
 <div id="sectorDetail" hidden>
 <div class="hubHeading"><button id="hubBack">‹ Campaign</button><h2 id="sectorName"></h2></div>
@@ -596,7 +616,7 @@ body.opening> :not(#opening){display:none!important}
 <p>Checking balances shares your public address with FluxGrid and its Solana RPC providers.</p>
 </section>
 </dialog>
-<dialog id="modal"></dialog><script src="offline.js?v=generator1"></script><script src="phantom-mobile.js?v=link1"></script><script src="startup.js?v=phantom1"></script><script src="supabase.js"></script><script src="flux-auth.js?v=checks1"></script><script src="game.js?v=generator1"></script></body></html>
+<dialog id="modal"></dialog><script src="offline.js?v=generator1"></script><script src="phantom-mobile.js?v=link1"></script><script src="startup.js?v=menu1"></script><script src="supabase.js"></script><script src="flux-auth.js?v=checks1"></script><script src="game.js?v=menu1"></script></body></html>
 
 <!-- FluxGrid | Third-party notices
 The MIT License

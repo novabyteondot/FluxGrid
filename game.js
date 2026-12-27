@@ -16792,7 +16792,7 @@ void main() {
     }
     requestAnimationFrame(frame);return;
   }
-  var te = (r) => document.getElementById(r), Yn = te("board"), ji = te("modal"), FS = te("sky"), In = typeof document.createElement == "function" ? Im(Yn) : null, Gg = In ? Lm(FS) : null, Oo = vi, Lo = (r, t) => canRoute(ae,r,t), OS = ["#32eaff", "#ff9c37"], Rn = (r) => r.slice(-1), si = typeof location < "u" && location.hash === "#replay", ae = 0, cl, li, wi = "", Ar = "", Nr = "", ci = "", Fr = "", fl = 0, ve = ["", ""], Pn = false, Ai = false, bs = false, ye = -1, en = false, Ts = [], Wh = "", Rr = [], Hg = "", Ei = 0;
+  var te = (r) => document.getElementById(r), Yn = te("board"), ji = te("modal"), FS = te("sky"), In = null, Gg = null, Oo = vi, Lo = (r, t) => canRoute(ae,r,t), OS = ["#32eaff", "#ff9c37"], Rn = (r) => r.slice(-1), si = typeof location < "u" && location.hash === "#replay", ae = 0, cl, li, wi = "", Ar = "", Nr = "", ci = "", Fr = "", fl = 0, ve = ["", ""], Pn = false, Ai = false, bs = false, ye = -1, en = false, Ts = [], Wh = "", Rr = [], Hg = "", Ei = 0;
   try {
     Rr = JSON.parse(localStorage.getItem("flux.v1") || "[]");
   } catch {
@@ -16870,13 +16870,35 @@ void main() {
   const privateSite=location.hostname?.endsWith(".chatgpt.site");
   const account=window.fluxAccount;
   let signedIn=false,restoreFailed=false;
-  try{
-    if(account&&localStorage.getItem("flux.supabase")==="on"){
-      signedIn=await account.restore();
-      restoreFailed=!signedIn;
+  async function loadCampaign(){
+    restoreFailed=false;
+    try{
+      if(account&&localStorage.getItem("flux.supabase")==="on"){
+        signedIn=await account.restore();
+        restoreFailed=!signedIn;
+      }
+    }catch{restoreFailed=true;return false}
+    const hosted=signedIn||privateSite;
+    if(hosted&&!si){
+      try{
+        const mode=localStorage.getItem("flux.saveMode");
+        if(signedIn||mode==="cloud"||(!mode&&!Rr.some(Boolean)&&!skipped.size&&balance===0)){
+          const saved=await cloudRequest("pilot");
+          if(!Array.isArray(saved.best)||!Array.isArray(saved.skips)||!Number.isSafeInteger(saved.balance))throw Error();
+          pilot=saved;
+          Rr=saved.best;skipped=new Set(saved.skips);
+          if(signedIn&&saved.paidReady&&saved.paidWallet)balance=saved.balance;
+          else {saved.active=null;saved.balance=0}
+          if(!signedIn)localStorage.setItem("flux.saveMode","cloud");
+        }
+      }catch{restoreFailed=true;return false}
     }
-  }catch{restoreFailed=true}
-  const hosted=signedIn||privateSite;
+    return true;
+  }
+  const campaignReady=loadCampaign();
+  if(typeof document.createElement==="function"){
+    In=Im(Yn);Gg=Lm(FS);
+  }
   async function cloudRequest(path,body){
     if(signedIn)return account.request(path,body);
     const response=await fetch("/api/"+path,{cache:"no-store",signal:AbortSignal.timeout(9000),
@@ -17420,22 +17442,17 @@ void main() {
     te("hubAction").textContent=playing?"Resume":restart?"Start again":cleared||skipped.size?"Continue":"Start game";
     te("hubFee").textContent=playing?"In progress":"Entry · "+fmt(rate.entry)+" Credit";
     te("hubPlay").onclick=()=>chooseMission(id);
-    const colors=["#63efff","#a7a1ff","#57ffd3","#ff9273","#f288ff","#77b9ff","#bb8aff","#ffca6c"];
-    const emblems=[
-      "M18 3v14 M11 8a13 13 0 1 0 14 0",
-      "M18 16a2 2 0 1 0 .01 0 M11 10a10 10 0 0 0 0 16 M25 10a10 10 0 0 1 0 16 M7 5a16 16 0 0 0 0 26 M29 5a16 16 0 0 1 0 26",
-      "M3 23h30 M7 11v18 M29 11v18 M3 17l4-6q11 17 22 0l4 6 M13 17v6 M23 17v6",
-      "M18 3 31 8v9q0 10-13 16Q5 27 5 17V8Z M6 14h24 M7 21h22 M18 8v6m-6 0v7m12-7v7m-6 0v7",
-      "M18 2 32 16 18 34 4 16z M4 16h28 M18 2l-6 14 6 18 6-18Z",
-      "M21 2 6 21h11l-2 13 15-20H19z",
-      "M17 18c2-6 11-2 10 5-2 11-20 10-23-1 M18 18c-6 1-7-9 0-12 10-4 18 10 13 19 M18 18c4 5-4 11-9 6C0 16 8 3 19 3",
-      "M18 2 32 10v16l-14 8-14-8V10Z M4 10l14 8 14-8 M18 18v16 M11 14l7-4 7 4v8l-7 4-7-4Z"
-    ];
-    te("sectorList").innerHTML=sectors.map((name,i)=>{
-      const ids=campaign.slice(i*20,i*20+20),done=ids.filter(k=>Rr[k]>0).length;
-      return '<button style="--tone:'+colors[i]+'" class="sectorTile '+(i===rate.sector?'current':'')+'"><span>SECTOR '+two(i+1)+'</span><b>'+name+'</b><small>'+done+' / 20</small><i style="--done:'+done*5+'%"></i>'+'<svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="'+emblems[i]+'"/></svg>'+'</button>';
-    }).join("");
-    te("sectorList").querySelectorAll("button").forEach((el,i)=>el.onclick=()=>openSector(i));
+    te("sectorList").querySelectorAll(".sectorTile").forEach((el,i)=>{
+      const done=campaign.slice(i*20,i*20+20).filter(k=>Rr[k]>0).length;
+      el.classList.toggle("current",i===rate.sector);
+      el.querySelector("small").textContent=done+" / 20";
+      el.querySelector("i").style.setProperty("--done",done*5+"%");
+      el.onclick=()=>openSector(i);
+    });
+    if(hub.hasAttribute("aria-busy")){
+      hub.removeAttribute("aria-busy");
+      for(const button of hub.querySelectorAll("#hubPlay, .sectorTile, #showRanks, #showWallet"))button.disabled=false;
+    }
     te("sectorDetail").hidden=true;te("overview").hidden=false;
     te("hubSettings").onclick=()=>te("preferences").showModal();
     hub.oncancel=event=>{
@@ -17651,7 +17668,7 @@ void main() {
     }
     jh();
   }
-  window.onresize=syncOrientation;
+  window.onresize=()=>{if(li)syncOrientation()};
   // Browsers may require fullscreen for a native lock. CSS also gates portrait.
   if(window.screen?.orientation?.lock){
     document.addEventListener("click",()=>{
@@ -17853,32 +17870,38 @@ void main() {
   }
   function launch(id){portraitSince=null;Ci(id);if(!si)offer(id);syncOrientation()}
 
+  const campaignLoaded=await campaignReady;
   In && (te("play").onclick = () => {
     si = false, window.history.replaceState(null, "", "#data-bridge"), launch(3);
   });
   In && (window.onhashchange = () => {
     si = location.hash === "#replay", launch(si || location.hash === "#data-bridge" ? 3 : 0);
   });
-  if(hosted&&!si){
-    try{
-      const mode=localStorage.getItem("flux.saveMode");
-      if(signedIn||mode==="cloud"||(!mode&&!Rr.some(Boolean)&&!skipped.size&&balance===0)){
-        const saved=await cloudRequest("pilot");
-        if(!Array.isArray(saved.best)||!Array.isArray(saved.skips)||!Number.isSafeInteger(saved.balance))throw Error();
-        pilot=saved;
-        Rr=saved.best;skipped=new Set(saved.skips);
-        if(signedIn&&saved.paidReady&&saved.paidWallet)balance=saved.balance;
-        else {saved.active=null;saved.balance=0}
-        if(!signedIn)localStorage.setItem("flux.saveMode","cloud");
-      }
-    }catch{restoreFailed=true;te("saveMode").title="Cloud unavailable. Reconnect to play."}
-  }
   if(In)te("saveMode").textContent="Credit";
-  if(location.hash==="#data-bridge"||si)launch(3);
-  else if(pilot&&pilot.active!==null){
-    Ci(pilot.active);playing=true;hintPaid=pilot.hint;syncOrientation();openCampaign();
+  function showInitialCampaign(loaded){
+    if(!loaded&&hub.open){
+      // Never present an unavailable save as a fresh game with zero Credit.
+      const retry=te("hubPlay");
+      hub.removeAttribute("aria-busy");
+      te("hubLevel").textContent="Couldn’t load progress.";
+      te("hubAction").textContent="Retry";
+      te("showWallet").disabled=retry.disabled=false;
+      te("showWallet").onclick=()=>pilotPanel("wallet");
+      retry.onclick=async()=>{
+        retry.disabled=te("showWallet").disabled=true;
+        hub.setAttribute("aria-busy","true");
+        te("hubLevel").textContent="Loading progress…";
+        showInitialCampaign(await loadCampaign());
+      };
+      return;
+    }
+    if(pilot&&pilot.active!==null){
+      Ci(pilot.active);playing=true;hintPaid=pilot.hint;
+    }else Ci(nextMission());
+    syncOrientation();openCampaign();
   }
-  else {Ci(nextMission());syncOrientation();openCampaign()}
+  if(location.hash==="#data-bridge"||si)launch(3);
+  else showInitialCampaign(campaignLoaded);
   function restoreMobileWallet(){
     if(!mobile||connecting||walletProvider&&walletProvider!==mobile.provider)return;
     walletProvider=mobile.provider;
