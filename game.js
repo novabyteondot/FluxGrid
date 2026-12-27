@@ -16906,15 +16906,18 @@ void main() {
     if(!response.ok)throw Error(String(response.status));
     return response.json();
   }
-  async function saveMove(move,done){
+  async function saveMove(move,done,onStatus){
     const request={...move,economy:"paid-v1",key:crypto.randomUUID(),version:pilot.version};
     async function send(){
-      vd("<small>CAMPAIGN</small><h2>Saving…</h2>");
+      if(onStatus)onStatus("Saving…");
+      else vd("<small>CAMPAIGN</small><h2>Saving…</h2>");
       let saved;
       try{saved=await cloudRequest("pilot",request)}
       catch(error){
         const stale=error.message==="409";
-        vd("<h2>"+(stale?"Save changed on another device":"Couldn’t sync progress")+"</h2>"+
+        const message=stale?"Save changed on another device":"Couldn’t sync progress";
+        if(onStatus)return onStatus(message,stale?null:send);
+        vd("<h2>"+message+"</h2>"+
           (stale?"":'<button id="retrySave">Retry</button>')+'<button id="loadSave">Reload campaign</button>');
         if(!stale)te("retrySave").onclick=send;
         te("loadSave").onclick=()=>location.reload();
@@ -16924,7 +16927,7 @@ void main() {
       Rr=saved.best;
       skipped=new Set(saved.skips);
       setBalance(saved.balance);
-      ji.close();
+      if(!onStatus)ji.close();
       done();
     }
     await send();
@@ -17252,7 +17255,7 @@ void main() {
     let r=busy; document.body.classList.toggle("routing",ae===3||bs||!!Ei||ye>=0||wrong||r);
     const verifyMode = true;
     te("relay").classList.toggle("verify", verifyMode), te("relayText").textContent = trap ? "Beam absorbed" : r ? "Scanning…" : "Connect Cores";
-    for (let e of ["help", "levels", "hint"]) te(e).disabled = r || en;
+    for (let e of ["help", "levels", "hint", "reset"]) te(e).disabled = r || en;
     te("moves").innerHTML = qh() + "<em>/" + fl + "</em>", te("shards").innerHTML = dl() + "<em>/" + wi.length + "</em>", te("stars").textContent = "\u2605".repeat(Rr[ae] || 0) + "\u2606".repeat(3 - (Rr[ae] || 0)), te("undo").disabled = r || en || !Ts.length, te("relay").disabled = r || en, te("relay").classList.toggle("on", Pn), te("hint").classList.toggle("active", bs), te("tip").textContent = trap ? "Beam absorbed by the vortex" : en ? "Both cores verified" : r ? "Flux is verifying both routes" : Do() ? "Tap Connect Cores to send Flux" : performance.now() < Ei ? Hg : bs ? "Follow the dotted routes \u2022 Tap Hint to hide" : ci && !Pn ? "Use Flux Relay to bridge the broken tile" : Fr && !Ai ? "Tap the striped plate to slide it into place" : Pr(0) || Pr(1) ? "One link left \u2022 Connect the remaining crystals" : ae === 0 ? "Tap a crystal, then tap or drag across tiles to its twin" : tierPlans[ae] ? "Use the lit ramps to connect across tiers" : wells[ae] ? "Avoid the vortex · It absorbs your beam" : Ar ? "Connect matching crystals \u2022 Cross at the bridge" : "Drag between matching crystals";
   }
   // Board IDs are stable keys for saved stars, geometry, and replay links.
@@ -17483,7 +17486,7 @@ void main() {
     if(!playing||id!==ae)offer(id,Rr[id]?"Replay":"Enter");
   }
   function Ci(r) {
-    playing=hintPaid=false;te("credits").textContent=fmt(balance);
+    resultSequence=null;playing=hintPaid=false;te("credits").textContent=fmt(balance);
     In?.resetPose();trap=null;wrong=false;checkingUntil=0;inspection=null;lastRoute=0;
     window.fluxTheme?.("opening",si);
     track.pause(); track.currentTime=0;
@@ -17576,32 +17579,69 @@ void main() {
   }
   te("relay").onclick=te("fluxCheck").onclick=VS;
   te("assist").onclick=()=>{if(!checkingUntil&&Lr<0&&!en&&!ai.size)qg()};
+  // The local solve starts the celebration. Only the server can confirm Credit.
+  let resultSequence=null;
   function HS() {
     if(!playing||en||si||!kS())return;
     playing=false;
-    if(pilot)return saveMove({action:"finish",id:ae,paths:[...ve],relay:Pn,slide:Ai},finishLevel);
-    finishLevel();
-  }
-  function finishLevel(){
-    track.paused && zS(), en = true, bd = performance.now();
-    let r = 1 + +(dl() === wi.length) + +(qh() <= fl);
-    const bonus=price(ae).bonus[r];
-    
-    Rr[ae] = Math.max(r, Rr[ae] || 0);
-    try {
-      if(!pilot)localStorage.setItem("flux.v1", JSON.stringify(Rr));
-    } catch {
+    en=true;
+    bd=performance.now();
+    if(track.paused)zS();
+    const id=ae,nextBoard=campaign[levelNumber(id)];
+    const stars=1+Number(dl()===wi.length)+Number(qh()<=fl);
+    const bonus=price(id).bonus[stars];
+    if(!pilot){
+      Rr[id]=Math.max(stars,Rr[id]||0);
+      try{localStorage.setItem("flux.v1",JSON.stringify(Rr))}catch{}
     }
-    Ln(), In?.burst("", "#ffcd46", 100);
-    const t=ae, nextBoard=campaign[levelNumber(ae)];
-    const showResult=()=>{
-      !en || t !== ae || ji.open || (vd("<small>" + cl[0].toUpperCase() + "</small><h2>" + (nextBoard === undefined ? "Campaign Complete" : "Level Completed") + '</h2><div id="rating">' + "\u2605".repeat(r) + "\u2606".repeat(3 - r) + "</div><p>" + qh() + " moves \xB7 Par " + fl + " \xB7 " + dl() + "/" + wi.length + ' shards</p><div class="winCredits">+'+fmt(bonus)+' Credit · Balance '+fmt(balance)+'</div><button id="again">Replay</button> <button id="next">' + (nextBoard === undefined ? "All levels" : "Next level") + "</button>"), te("again").onclick = () => offer(ae,"Replay"), te("next").onclick = () => {
-        ji.close(), nextBoard === undefined ? Xg() : offer(nextBoard);
-      });
-    };
-    setTimeout(()=>{
-      if(en&&t===ae&&!ji.open)afterVerifiedLevel(t,showResult);
-    },3570);
+    Ln();
+    In?.burst("", "#ffcd46", 100);
+
+    const summary='<small>'+cl[0].toUpperCase()+'</small><h2>'+
+      (nextBoard===undefined?"Campaign Complete":"Level Completed")+
+      '</h2><div id="rating">'+"★".repeat(stars)+"☆".repeat(3-stars)+
+      '</div><p>'+qh()+' moves · Par '+fl+' · '+dl()+'/'+wi.length+
+      ' shards</p><div class="winCredits" id="resultStatus" role="status"></div>';
+    const sequence=resultSequence={celebrating:true,reveal};
+    let confirmed=!pilot,notice="Saving…",retry;
+    const current=()=>resultSequence===sequence&&en&&ae===id;
+    function showCard(){
+      if(!current())return;
+      if(!ji.open)vd(summary+'<button id="again">Replay</button> <button id="next">'+
+        (nextBoard===undefined?"All levels":"Next level")+'</button>');
+      const status=te("resultStatus");
+      if(!status)return;
+      status.textContent=confirmed?'+'+fmt(bonus)+' Credit · Balance '+fmt(balance):notice;
+      const again=te("again"),next=te("next");
+      const failed=!confirmed&&retry!==undefined;
+      again.textContent=failed?"Retry":"Replay";
+      next.textContent=failed?"Reload campaign":nextBoard===undefined?"All levels":"Next level";
+      again.style.display=failed&&!retry?"none":"";
+      again.disabled=next.disabled=!confirmed&&!failed;
+      again.onclick=confirmed?()=>offer(id,"Replay"):retry||null;
+      next.onclick=failed?()=>location.reload():()=>{
+        if(!confirmed)return;
+        ji.close();
+        if(nextBoard===undefined)Xg();else offer(nextBoard);
+      };
+    }
+    function reveal(){
+      if(!current()||sequence.celebrating)return;
+      if(!confirmed)return showCard();
+      // A slow save may already have opened the summary. Keep its stars
+      // in place, except when a sector ending needs the full screen.
+      if(levelNumber(id)%20===0&&te("resultStatus"))ji.close();
+      afterVerifiedLevel(id,showCard);
+    }
+    if(pilot)saveMove({action:"finish",id,paths:[...ve],relay:Pn,slide:Ai},()=>{
+      if(!current())return;
+      confirmed=true;
+      Ln();
+      reveal();
+    },(message,tryAgain)=>{
+      notice=message;retry=tryAgain;
+      reveal();
+    });
   }
   ji.oncancel = (event) => {
     if(trap||!playing)event.preventDefault();
@@ -17840,7 +17880,11 @@ void main() {
       let o = Math.min(1, (r - Ur) / 4800), a = Math.sin(Math.PI * o) ** 2;
       Ki = 1 + 0.09 * a, Dr = -Ze * 0.038 * a, ws();
     }
-    let t = r / 1e3, e = Math.max(0, (r - e0) / 1e3), n = GS(r), i = si ? (track.paused ? e % 10 : track.currentTime) : e, s = si ? i - 6.4 : en ? Math.max(0, !track.paused && track.currentTime>=6.4 ? track.currentTime-6.4 : (r - bd) / 1e3) : -1;
+    let t = r / 1e3, e = Math.max(0, (r - e0) / 1e3), n = GS(r), i = si ? (track.paused ? e % 10 : track.currentTime) : e, s = si ? i - 6.4 : en ? Math.max(0,(r-bd)/1e3) : -1;
+    if(resultSequence?.celebrating&&s>=3.6){
+      resultSequence.celebrating=false;
+      resultSequence.reveal();
+    }
     if(si && track.ended) {e0=r;startMix() }
     if(si && In)te("play").classList.toggle("present",i>9.25);
     if(!si&&!inspection&&ae===3&&n>=0&&Math.abs(Uo)<.01&&Math.abs(No-.504)<.01&&Math.abs(Fo)<1&&Math.abs(Dr)<Ze*.05&&Math.abs(Ki-1)<.11){
