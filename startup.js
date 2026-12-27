@@ -96,6 +96,16 @@ window.fluxReady = new Promise(resolve => {
     if(phase==='game')return;
     phase='title';generation++;
     movie.pause();movie.onended=null;movie.onerror=null;
+    // Only touch browsers should request portrait. The CSS handles unsupported locks.
+    const orientation=window.screen?.orientation;
+    if(orientation?.lock&&matchMedia('(pointer:coarse)').matches){
+      try{
+        orientation.lock('portrait').then(()=>{
+          if(phase!=='title')orientation.unlock();
+          else play.addEventListener('click',()=>orientation.unlock(),{once:true});
+        }).catch(()=>{});
+      }catch{}
+    }
     layer.classList.add('portraitArt');
     title.hidden=false;
     movie.muted=true;movie.loop=true;

@@ -1,0 +1,7 @@
+<resources>
+    <style name="GameTheme" parent="BaseGameTheme">
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:windowSplashScreenBackground">@color/navy</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+    </style>
+</resources>

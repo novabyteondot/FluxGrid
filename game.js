@@ -17283,11 +17283,16 @@ void main() {
     function canPlay(id){
       const index=campaign.indexOf(id);
       if(index<0)return false;
-      if(index<sector*20)return true;
+      if(index<sector*20||Rr[id]>0)return true;
       return id===next||pending.includes(id)&&skipped.has(id)&&index<campaign.indexOf(next);
     }
     const canSkip=playing&&ae===next&&!skipped.has(ae)&&pending.some(id=>id!==ae&&!skipped.has(id));
     return {complete:false,sector,next,canPlay,canSkip};
+  }
+  // Old saves can include a cleared board beyond a gap in campaign order.
+  function visitedSector(i,progress){
+    return i>=0&&i<sectors.length&&(i<=progress.sector||
+      campaign.slice(i*20,i*20+20).some(id=>Rr[id]>0||(playing&&id===ae)));
   }
   function nextMission(){
     return playing?ae:progression().next;
@@ -17461,7 +17466,7 @@ void main() {
     te("closePilot").onclick=()=>panel.close();
     panel.showModal();
   }
-  function openCampaign(replayMode=false){
+  function openCampaign(){
     te("showRanks").onclick=()=>pilotPanel("leaderboard");
     te("showWallet").onclick=()=>pilotPanel("wallet");
     ji.close();
@@ -17478,21 +17483,23 @@ void main() {
     te("hubAction").textContent=playing?"Resume":progress.complete?"Replay":cleared||skipped.size?"Continue":"Start game";
     te("hubFee").textContent=playing?"In progress":"Entry · "+fmt(rate.entry)+" Credit";
     te("hubPlay").onclick=()=>chooseMission(id);
-    const list=te("sectorList"),past=te("pastSectors");
-    const browsing=replayMode===true&&!progress.complete&&progress.sector>0;
-    te("sectorHeading").textContent=progress.complete?"Replay any level":browsing?"Completed sectors":"Current sector";
-    past.hidden=progress.complete||progress.sector===0;
-    past.textContent=browsing?"Back to current sector":progress.sector===1?"Replay Sector 01":"Replay completed sectors";
-    past.onclick=()=>progress.sector===1?openSector(0):openCampaign(!browsing);
-    list.classList.toggle("single",!progress.complete&&!browsing);
+    const list=te("sectorList");
+    te("sectorHeading").textContent=progress.complete?"Replay any level":"Current sector";
+    let replays=0;
     list.querySelectorAll(".sectorTile").forEach((el,i)=>{
-      el.hidden=!progress.complete&&(browsing?i>=progress.sector:i!==progress.sector);
-      const done=campaign.slice(i*20,i*20+20).filter(k=>Rr[k]>0).length;
-      el.classList.toggle("current",i===(progress.complete?rate.sector:progress.sector));
-      el.querySelector("small").textContent=done+" / 20 cleared";
+      const visible=visitedSector(i,progress),current=i===progress.sector;
+      el.hidden=!visible;
+      el.classList.toggle("current",current);
+      if(!visible)return;
+      if(!current)replays++;
+      const ids=campaign.slice(i*20,i*20+20);
+      const done=ids.filter(k=>Rr[k]>0).length;
+      const stars=ids.reduce((sum,k)=>sum+(Rr[k]||0),0);
+      el.querySelector("small").textContent=done+" / 20 cleared"+(current?"":" · ★ "+stars+"/60");
       el.querySelector("i").style.setProperty("--done",done*5+"%");
-      el.onclick=()=>openSector(i,browsing);
+      el.onclick=()=>openSector(i);
     });
+    te("replayHeading").hidden=progress.complete||!replays;
     list.hidden=false;
     if(hub.hasAttribute("aria-busy")){
       hub.removeAttribute("aria-busy");
@@ -17503,20 +17510,19 @@ void main() {
     hub.oncancel=event=>{
       event.preventDefault();
       if(!te("sectorDetail").hidden)te("hubBack").click();
-      else if(browsing)openCampaign();
       else if(playing)chooseMission(ae);
     };
     if(!hub.open)hub.showModal();
     hub.scrollTop=0;
   }
-  function openSector(i,fromReplays=false){
+  function openSector(i){
     const progress=progression();
-    if(i<0||i>=sectors.length||i>progress.sector)return;
+    if(!visitedSector(i,progress))return;
     const ids=campaign.slice(i*20,i*20+20);
     te("overview").hidden=true;te("sectorDetail").hidden=false;
-    te("hubBack").onclick=()=>openCampaign(fromReplays);
+    te("hubBack").onclick=openCampaign;
     te("watchIntro").onclick=()=>sectorIntro(i,()=>{},true);
-    te("sectorName").textContent=(i<progress.sector?"Replay · ":"")+two(i+1)+" · "+sectors[i];
+    te("sectorName").textContent=(i!==progress.sector?"Replay · ":"")+two(i+1)+" · "+sectors[i];
     te("missionGrid").innerHTML=ids.map(k=>{
       const {attrs,label}=levelCard(k,progress);
       return '<button '+attrs+'><span>LVL '+two(levelNumber(k))+'</span>'+boardIcon(k)+'<b>'+qa[k][0]+'</b><small>'+label+'</small></button>';
@@ -17559,14 +17565,15 @@ void main() {
     }).join("")+"</svg>";
   }
   function Xg(page) {
-    const progress=progression(),first=0;
-    const last=Math.min(chapters.length-1,progress.sector*2+1);
+    const progress=progression();
+    const pages=chapters.map((_,i)=>i).filter(i=>visitedSector(Math.floor(i/2),progress));
+    const first=pages[0],last=pages[pages.length-1];
     const focus=playing?ae:progress.next;
     if(!Number.isInteger(page))page=Math.floor((levelNumber(focus)-1)/10);
-    page=Math.max(first,Math.min(last,page));
+    if(!pages.includes(page))page=Math.min(last,progress.sector*2);
     const offset=page*10,ids=campaign.slice(offset,offset+10);
     const stars=ids.reduce((v,id)=>v+(Rr[id]||0),0);
-    const choices=chapters.map((name,i)=>i<first||i>last?'':'<option value="'+i+'" '+(page===i?'selected':'')+'>'+ (i*10+1)+'–'+(i*10+10)+' · '+name+'</option>').join('');
+    const choices=chapters.map((name,i)=> !pages.includes(i)?'':'<option value="'+i+'" '+(page===i?'selected':'')+'>'+ (i*10+1)+'–'+(i*10+10)+' · '+name+'</option>').join('');
     const nav='<nav id="chapter"><button id="prior" aria-label="Previous chapter" '+(page===first?'disabled':'')+'>‹</button><select aria-label="Choose chapter" id="chapterSelect">'+choices+'</select><button id="later" aria-label="Next chapter" '+(page===last?'disabled':'')+'>›</button></nav>';
     const grid=ids.map((t,i)=>{
       const {attrs,label}=levelCard(t,progress);
@@ -17575,8 +17582,8 @@ void main() {
     vd('<div id="mapTitle"><h2>Select level</h2><span>'+fmt(balance)+' Credit · ★ '+stars+' / 30</span></div>'+nav+'<section id="grid">'+grid+'</section><button id="toMenu">Main menu</button><button id="back">'+(playing?"Resume":progress.complete?"Replay":"Continue")+'</button>'+(progress.canSkip?'<button id="skip">Skip '+levelNumber(ae)+' · '+fmt(price(ae).skip)+' Credit</button>':''));
     if(progress.canSkip)te("skip").onclick=()=>offer(ae,"Skip");
     te("toMenu").onclick=openCampaign;
-    te("prior").onclick=()=>{if(page>first)Xg(page-1)};
-    te("later").onclick=()=>{if(page<last)Xg(page+1)};
+    te("prior").onclick=()=>{if(page>first)Xg(pages[pages.indexOf(page)-1])};
+    te("later").onclick=()=>{if(page<last)Xg(pages[pages.indexOf(page)+1])};
     te("chapterSelect").onchange=event=>Xg(Number(event.target.value));
     te("grid").querySelectorAll("button").forEach((card,i)=>{
       if(!card.disabled)card.onclick=()=>playing&&ae===ids[i]?ji.close():offer(ids[i],Rr[ids[i]]?"Replay":"Enter");
@@ -17646,7 +17653,7 @@ void main() {
     if(track.paused)zS();
     const id=ae,before=progression();
     const finishedSector=price(id).sector;
-    const replaying=finishedSector<before.sector;
+    const replaying=Rr[id]>0;
     const stars=1+Number(dl()===wi.length)+Number(qh()<=fl);
     const bonus=price(id).bonus[stars];
     if(!pilot){
@@ -17778,12 +17785,6 @@ void main() {
     jh();
   }
   window.onresize=()=>{if(li)syncOrientation()};
-  // Browsers may require fullscreen for a native lock. CSS also gates portrait.
-  if(window.screen?.orientation?.lock){
-    document.addEventListener("click",()=>{
-      if(innerWidth>innerHeight)try{window.screen.orientation.lock("landscape").catch(()=>{})}catch{}
-    },{once:true,capture:true});
-  }
   function $h(r) {
     let t = (r.clientX - Bo) / oi, e = (r.clientY - zo) / oi, n = 1.1, i = "";
     if (ae === 3 && ye >= 0) {

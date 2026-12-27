@@ -1,0 +1,36 @@
+.class public final synthetic Lio/github/novabyteondot/fluxgrid/GameActivity$$ExternalSyntheticLambda0;
+.super Ljava/lang/Object;
+.source "D8$$SyntheticClass"
+
+# interfaces
+.implements Landroid/content/DialogInterface$OnClickListener;
+
+
+# instance fields
+.field public final synthetic f$0:Lio/github/novabyteondot/fluxgrid/GameActivity;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lio/github/novabyteondot/fluxgrid/GameActivity;)V
+    .registers 2
+
+    .line 0
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lio/github/novabyteondot/fluxgrid/GameActivity$$ExternalSyntheticLambda0;->f$0:Lio/github/novabyteondot/fluxgrid/GameActivity;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final onClick(Landroid/content/DialogInterface;I)V
+    .registers 4
+
+    .line 0
+    iget-object v0, p0, Lio/github/novabyteondot/fluxgrid/GameActivity$$ExternalSyntheticLambda0;->f$0:Lio/github/novabyteondot/fluxgrid/GameActivity;
+
+    invoke-virtual {v0, p1, p2}, Lio/github/novabyteondot/fluxgrid/GameActivity;->lambda$problem$0$io-github-novabyteondot-fluxgrid-GameActivity(Landroid/content/DialogInterface;I)V
+
+    return-void
+.end method

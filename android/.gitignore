@@ -1,0 +1,16 @@
+/build/
+/output/
+/local.properties
+/private/
+/tools/
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+*.apk
+*.aab
+*.idsig
+*.zip
+.env*
+__pycache__/

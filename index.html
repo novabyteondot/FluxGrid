@@ -280,7 +280,7 @@ body.scanning #relay svg{animation:rotate 2s linear infinite}
 #grid small{grid-column:1/3;font:600 14px/1.2 raj;letter-spacing:0}
 body.opening> :not(#opening){display:none!important}
 #opening{position:fixed;inset:0;background:#000;z-index:1000}
-#cinema{display:block;width:100%;height:100%;object-fit:contain}
+#cinema{display:block;width:100%;height:100%;object-fit:cover}
 #filmButtons{position:absolute;bottom:max(4vh,env(safe-area-inset-bottom));right:max(3vw,env(safe-area-inset-right));display:flex;gap:10px}
 #filmButtons button{background:#030c16b8;border:1px solid #bfedff59;border-radius:7px;min-height:42px;padding:8px 16px;font:600 clamp(14px,2.4vh,18px) raj}
 #filmButtons svg{width:15px;height:15px;fill:currentColor;stroke:none}
@@ -386,7 +386,7 @@ body.opening> :not(#opening){display:none!important}
 .depositNotice{font:600 16px/1.4 raj;color:#ffd68b;margin:12px 0}
 #storyPlayer{margin:0;inset:0;height:100dvh;width:100vw;max-height:none;max-width:none;border:0;border-radius:0;padding:0;background:black;overflow:hidden}
 #storyPlayer::backdrop{background:black;backdrop-filter:none}
-#storyFilm{width:100%;height:100%;object-fit:contain;display:block}
+#storyFilm{width:100%;height:100%;object-fit:cover;display:block}
 #storyControls{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));right:max(16px,env(safe-area-inset-right));display:flex;gap:10px}
 #storyPlayer button,#campaignHub #watchIntro{padding:10px 15px;font:600 16px raj;border-radius:8px;background:#061629cf;border-color:#8ddfeeaa}
 #storyPlayer button[hidden]{display:none}
@@ -499,26 +499,69 @@ body.opening> :not(#opening){display:none!important}
     bottom:max(14px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-bottom))
   }
 }
+/* Keep the title and both tap targets together, including while Android rotates. */
+#opening.portraitArt{display:block;overflow:hidden}
 #opening.portraitArt #cinema,#opening.portraitArt #startTitle{
-  width:min(100vw,56.25dvh);height:min(177.77778vw,100dvh);
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:100%;height:100%;aspect-ratio:auto;
+}
+#opening.portraitArt #cinema{object-fit:cover;object-position:50% 50%}
+#opening.portraitArt #startTitle{width:min(100%,56.25dvmax)}
+#opening.portraitArt #playNow{width:min(75dvmin,33.2dvmax)}
+#opening.portraitArt #options{width:min(59dvmin,25.9dvmax)}
+@media (orientation:landscape){
+  #opening.portraitArt{inset:50% auto auto 50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
+}
+/* Keep the logo and controls on screen on wider portrait tablets. */
+@media (min-aspect-ratio:9/16) and (max-aspect-ratio:16/9){
+  #opening.portraitArt #cinema{object-fit:fill}
+}
+#storyFilm,#cinema{object-fit:cover;object-position:center}
+#storyPlayer{overflow:hidden}
+body:has(#campaignHub[open],#storyPlayer[open],#pilotPanel[open]) #turnDevice{display:none}
+#campaignHub{width:100%;height:100dvh;overflow:auto}
+#campaignHub .hubBody{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+@media (orientation:portrait){
+ .hubBody{width:min(92%,850px)}
+ .pilotBar{flex-wrap:wrap}
+ .missionCopy{padding:0 5% 5%}
+ .sectorHero{padding-top:40%}
+ .pilotBar .creditTotal,.pilotBar .starTotal{white-space:nowrap}
+ #campaignHub .pilotActions{min-width:0}
+ #hubPlay{flex-wrap:wrap;row-gap:8px}
 }
 /* Keep the character switch and zoom controls in the preview's flex row. */
 .studio footer{right:auto;width:max-content}
 .studio footer button{position:static;min-height:44px;min-width:72px}
-/* Before the last clear, one sector fills the campaign row. */
-#sectorList[hidden],#campaignHub .sectorTile[hidden]{display:none}
-#overview .hubHeading{flex-wrap:wrap;gap:10px 18px}
+#sectorList[hidden],#campaignHub .sectorTile[hidden],#replayHeading[hidden]{display:none}
+#overview .hubHeading{flex-wrap:wrap;gap:9px 16px}
 #hubCleared{margin-left:auto}
-#campaignHub #pastSectors{font:700 16px raj;color:#8ef7ff;padding:10px 15px;border:1px solid #40768d;border-radius:8px}
-#pastSectors[hidden]{display:none}
-#sectorList.single{grid-template-columns:1fr}
-#sectorList.single .sectorEmblem{right:clamp(14px,2vw,25px);top:16%}
-#sectorList.single .sectorTile:after{content:"View levels  ›";position:absolute;right:clamp(14px,2vw,25px);bottom:32%;color:var(--tone);font:700 16px raj}
+#sectorList{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}
+#sectorList .sectorTile.current{grid-column:1/-1;order:-2}
+#sectorList .current .sectorEmblem{right:clamp(14px,2vw,25px);top:16%}
+#sectorList .current:after{content:"View levels  ›";position:absolute;right:clamp(14px,2vw,25px);bottom:32%;color:var(--tone);font:700 16px raj}
+#replayHeading{grid-column:1/-1;order:-1;margin:9px 0 0;font:700 clamp(17px,1.9vw,22px) orbit}
+#sectorList .sectorTile small{letter-spacing:.02em}
+@media(max-width:560px){
+ #sectorList{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #overview .hubHeading h2{font-size:16px}
+ #hubCleared{font-size:14px}
+ #sectorList .sectorTile:not(.current) .sectorEmblem{width:17px;right:9px}
+ #sectorList .sectorTile:not(.current) small{font-size:13px}
+}
+@media(max-width:345px){#sectorList{grid-template-columns:1fr}}
 #missionGrid button.current{border-color:#69f5ff;box-shadow:inset 0 0 20px #36cde52b}
 #missionGrid button:disabled,#grid button:disabled{cursor:default;box-shadow:none;border-color:#29435f}
 #missionGrid button.locked small,#grid button.locked small{color:#c7d9ef}
 #missionGrid button.locked .map,#grid button.locked .map{opacity:.38}
 #missionGrid button.cleared,#grid button.cleared{opacity:.88}
+/* Desktop browsers keep the portrait title upright on a wide display. */
+@media (orientation:landscape) and (hover:hover) and (pointer:fine){
+  #opening.portraitArt{inset:0;transform:none;width:100%;height:100%}
+  #opening.portraitArt #cinema,#opening.portraitArt #startTitle{width:56.25dvh;height:100dvh}
+  #opening.portraitArt #playNow{width:59%}
+  #opening.portraitArt #options{width:46%}
+}
 </style></head><body class="opening"><section id="opening" aria-label="FluxGrid">
 <video id="cinema" playsinline preload="auto" aria-label="Opening cinematic"></video>
 <div id="filmButtons"><button id="skipFilm">Skip video <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2v16l12-8zM15 2h3v16h-3z"/></svg></button></div>
@@ -582,8 +625,9 @@ body.opening> :not(#opening){display:none!important}
 <div id="hubLevel"></div>
 <button id="hubPlay"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg><b id="hubAction"></b><span id="hubFee"></span></button>
 </div></div>
-<div class="hubHeading"><h2 id="sectorHeading">Current sector</h2><span id="hubCleared"></span><button id="pastSectors" hidden></button></div>
+<div class="hubHeading"><h2 id="sectorHeading">Current sector</h2><span id="hubCleared"></span></div>
 <div id="sectorList" hidden>
+<h3 id="replayHeading" hidden>Replay sectors</h3>
 <button class="sectorTile" style="--tone:#63efff"><span>SECTOR 01</span><b>Boot Sequence</b><small>— / 20</small><i style="--done:0%"></i><svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3v14 M11 8a13 13 0 1 0 14 0"/></svg></button>
 <button class="sectorTile" style="--tone:#a7a1ff"><span>SECTOR 02</span><b>Signal Relay</b><small>— / 20</small><i style="--done:0%"></i><svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 16a2 2 0 1 0 .01 0 M11 10a10 10 0 0 0 0 16 M25 10a10 10 0 0 1 0 16 M7 5a16 16 0 0 0 0 26 M29 5a16 16 0 0 1 0 26"/></svg></button>
 <button class="sectorTile" style="--tone:#57ffd3"><span>SECTOR 03</span><b>Data Bridge</b><small>— / 20</small><i style="--done:0%"></i><svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M3 23h30 M7 11v18 M29 11v18 M3 17l4-6q11 17 22 0l4 6 M13 17v6 M23 17v6"/></svg></button>
@@ -633,7 +677,7 @@ body.opening> :not(#opening){display:none!important}
 <p>Checking balances shares your public address with FluxGrid and its Solana RPC providers.</p>
 </section>
 </dialog>
-<dialog id="modal"></dialog><script src="offline.js?v=generator1"></script><script src="phantom-mobile.js?v=link1"></script><script src="startup.js?v=menu1"></script><script src="supabase.js"></script><script src="flux-auth.js?v=checks1"></script><script src="game.js?v=sectorplay1"></script></body></html>
+<dialog id="modal"></dialog><script src="offline.js?v=generator1"></script><script src="phantom-mobile.js?v=link1"></script><script src="startup.js?v=menu2"></script><script src="supabase.js"></script><script src="flux-auth.js?v=checks1"></script><script src="game.js?v=sectorplay2"></script></body></html>
 
 <!-- FluxGrid | Third-party notices
 The MIT License
