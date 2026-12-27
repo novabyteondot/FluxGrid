@@ -407,6 +407,32 @@ body.opening> :not(#opening){display:none!important}
 #pilotPanel th{color:#8edefe}
 #pilotPanel td:last-child{color:#ffdb8a}
 #pilotPanel :is(th,td):nth-child(n+3){text-align:right}
+#pilotPanel:has(#pilotRanks:not([hidden])){width:min(94vw,510px);padding:clamp(14px,4vw,22px)}
+#pilotPanel:has(#pilotRanks:not([hidden])) h2{font-size:clamp(16px,4.6vw,22px)}
+#pilotPanel:has(#pilotRanks:not([hidden])) #closePilot{flex-shrink:0;margin-left:6px}
+#pilotRanks{font:600 17px/1.3 raj;font-variant-numeric:tabular-nums}
+#pilotRanks .rankTools,#rankPager,#myRank{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#pilotPanel #rankNote{margin:0}
+#pilotRanks .rankTools{margin:14px 0 12px}
+#pilotRanks button{font:700 16px raj;letter-spacing:0;color:#a0f5ff;min-height:40px;padding:7px 14px;border-radius:8px}
+#pilotRanks #rankWallet{width:100%;background:#79edff;color:#062234}
+#pilotRanks #myRank{background:linear-gradient(120deg,#11415b,#112846);border:1px solid #3daabd;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+#myRank span,#myRank small{color:#c6e8f0;letter-spacing:0;font:600 15px raj}
+#myRank strong{font:700 clamp(18px,4.8vw,22px) raj;color:#85fff7;display:block}
+#myRank div:last-child{text-align:right}
+#pilotPanel #rankTable{table-layout:fixed}
+#pilotPanel #rankTable th{font-size:15px;color:#a5c6de}
+#pilotPanel #rankTable :is(td,th){padding:10px 6px;overflow-wrap:anywhere}
+#rankTable :is(td,th):first-child{width:17%;text-align:center}
+#rankTable :is(td,th):last-child{width:34%}
+#rankTable td:first-child{color:#b7d3ed}
+#rankTable td:nth-child(2){font-family:ui-monospace,monospace;font-size:14px;letter-spacing:0}
+#rankTable tr[data-top] td:first-child{font-weight:700;color:#ffd47d}
+#rankTable tr[aria-current]{background:#1a6b803d}
+#pilotPanel #rankTable tr[aria-current] td{color:#80fbff}
+#rankTable .rankYou{font:700 14px raj;display:inline-block;margin-left:6px}
+#rankPager{margin-top:14px;font-size:15px;color:#b8d4eb}
+@media(max-width:375px){#pilotPanel #rankTable :is(td,th){padding:9px 2px}#rankTable td:nth-child(2){font-size:13px}#pilotRanks button{padding:6px 9px}}
 .testCard{margin:18px 0;background:linear-gradient(120deg,#103c50,#192846);padding:15px;display:grid;gap:3px;border-radius:11px}
 .testCard strong{font:800 32px orbit;color:#70f6ff}
 .testCard small{color:#bfdaed}
@@ -542,10 +568,19 @@ body.opening> :not(#opening){display:none!important}
 <div class="pilotTitle"><h2 id="pilotHeading"></h2><button id="closePilot" aria-label="Close">×</button></div>
 <p id="cloudIdentity"></p>
 <section id="pilotRanks" hidden>
-<div id="globalRank" hidden><p id="rankNote" role="status"></p>
-<table><thead><tr><th>#</th><th>Pilot</th><th>Cleared</th><th>Stars</th></tr></thead><tbody id="globalRows"></tbody></table></div>
-<p>Your sector records</p>
-<table><thead><tr><th>#</th><th>Sector</th><th>Cleared</th><th>Stars</th></tr></thead><tbody id="rankRows"></tbody></table>
+<div class="rankTools"><p id="rankNote" role="status"></p><button id="rankRefresh" hidden>Refresh</button></div>
+<button id="rankWallet" hidden>Open wallet</button>
+<div id="myRank" hidden>
+  <div><span>Your rank</span><strong id="myPosition"></strong></div>
+  <div><small id="myRankAddress"></small><strong id="myRankCredit"></strong></div>
+</div>
+<table id="rankTable" hidden aria-label="Global Credit leaderboard">
+  <thead><tr><th scope="col">Rank</th><th scope="col">Wallet</th><th scope="col" aria-sort="descending">Credit</th></tr></thead>
+  <tbody id="globalRows"></tbody>
+</table>
+<nav id="rankPager" aria-label="Leaderboard pages" hidden>
+  <button id="rankPrev">Previous</button><span id="rankPage"></span><button id="rankNext">Next</button>
+</nav>
 </section>
 <section id="pilotWallet" hidden>
 <div class="testCard"><span>Credit balance</span><strong id="testFunds"></strong><small id="saveInfo">1,000 Credit = 1 CYFUR.</small></div>
@@ -561,7 +596,7 @@ body.opening> :not(#opening){display:none!important}
 <p>Checking balances shares your public address with FluxGrid and its Solana RPC providers.</p>
 </section>
 </dialog>
-<dialog id="modal"></dialog><script src="offline.js?v=credit1"></script><script src="phantom-mobile.js?v=link1"></script><script src="startup.js?v=phantom1"></script><script src="supabase.js"></script><script src="flux-auth.js?v=link1"></script><script src="game.js?v=credit1"></script></body></html>
+<dialog id="modal"></dialog><script src="offline.js?v=credit1"></script><script src="phantom-mobile.js?v=link1"></script><script src="startup.js?v=phantom1"></script><script src="supabase.js"></script><script src="flux-auth.js?v=ranks1"></script><script src="game.js?v=ranks1"></script></body></html>
 
 <!-- FluxGrid | Third-party notices
 The MIT License

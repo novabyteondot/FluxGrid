@@ -16795,18 +16795,69 @@ void main() {
     }
     await send();
   }
-  async function loadRanks(){
-    const label=te("rankNote"),body=te("globalRows");
-    label.textContent="Loading rankings…";
+  let rankRequest=0;
+  async function loadRanks(page=1){
+    const request=++rankRequest;
+    const panel=te("pilotPanel"),label=te("rankNote"),body=te("globalRows");
+    const refresh=te("rankRefresh"),pager=te("rankPager"),table=te("rankTable"),mine=te("myRank");
+    const current=()=>request===rankRequest&&!te("pilotRanks").hidden;
+    panel.scrollTop=0;
     body.replaceChildren();
+    table.hidden=mine.hidden=pager.hidden=true;
+    te("rankWallet").hidden=signedIn;
+    refresh.hidden=!signedIn;
+    te("rankWallet").onclick=()=>{panel.close();pilotPanel("wallet")};
+    if(!signedIn){
+      label.textContent="Connect your wallet and sign in with Solana to see the global Credit rankings.";
+      return;
+    }
+    label.textContent="Loading rankings…";
+    refresh.disabled=true;
+    refresh.onclick=()=>loadRanks(page);
     try{
-      const rows=await cloudRequest("ranks");
-      label.textContent=rows.length?"Top pilots · Best stars per level":"No ranked clears yet. Complete a cloud level to rank.";
-      rows.forEach((row,i)=>{
+      const data=await account.request("credit-leaderboard",{p_page:page});
+      if(!current())return;
+      const valid=row=>row&&Number.isSafeInteger(row.rank)&&row.rank>0&&
+        Number.isSafeInteger(row.credit)&&row.credit>=0&&typeof row.self==="boolean"&&
+        /^[1-9A-HJ-NP-Za-km-z]{4}…[1-9A-HJ-NP-Za-km-z]{4}$/.test(row.wallet);
+      if(!Array.isArray(data?.rows)||!data.rows.every(valid)||!Number.isSafeInteger(data.total)||
+        !Number.isSafeInteger(data.page)||!Number.isSafeInteger(data.pages)||
+        data.page<1||data.page>data.pages||(data.mine&&(!valid(data.mine)||!data.mine.self)))throw Error();
+      label.textContent=data.total?fmt(data.total)+(data.total===1?" player":" players")+" · Highest Credit first":"No players yet.";
+      if(data.mine){
+        te("myPosition").textContent="#"+fmt(data.mine.rank);
+        te("myRankAddress").textContent=data.mine.wallet;
+        te("myRankCredit").textContent=fmt(data.mine.credit)+" Credit";
+        mine.hidden=false;
+      }
+      for(const row of data.rows){
         const tr=body.insertRow();
-        for(const value of [i+1,row.alias+(pilot?.alias===row.alias?" · You":""),row.cleared+"/160",row.stars+" ★"])tr.insertCell().textContent=value;
-      });
-    }catch{label.textContent="Rankings unavailable. Reopen to retry."}
+        if(row.rank<=3)tr.dataset.top=String(row.rank);
+        tr.insertCell().textContent=fmt(row.rank);
+        const wallet=tr.insertCell();
+        wallet.textContent=row.wallet;
+        if(row.self){
+          tr.setAttribute("aria-current","true");
+          const you=document.createElement("span");
+          you.className="rankYou";you.textContent="You";wallet.append(you);
+        }
+        tr.insertCell().textContent=fmt(row.credit);
+      }
+      table.hidden=!data.rows.length;
+      pager.hidden=data.pages<=1;
+      te("rankPage").textContent=fmt(data.page)+" / "+fmt(data.pages);
+      te("rankPrev").disabled=data.page<=1;
+      te("rankNext").disabled=data.page>=data.pages;
+      te("rankPrev").onclick=()=>loadRanks(data.page-1);
+      te("rankNext").onclick=()=>loadRanks(data.page+1);
+    }catch(error){
+      if(!current())return;
+      label.textContent=error.message==="401"?"Sign in again to view the leaderboard.":
+        error.message==="404"?"Global Credit rankings are not active yet.":"Global rankings unavailable. Try refreshing.";
+      te("rankWallet").hidden=error.message!=="401";
+    }finally{
+      if(current())refresh.disabled=false;
+    }
   }
   function setBalance(amount){
     balance=amount;
@@ -17246,7 +17297,8 @@ void main() {
   }
   function pilotPanel(kind){
     const ranks=kind==="leaderboard",panel=te("pilotPanel");
-    te("pilotHeading").textContent=ranks?"Leaderboard":"Wallet";
+    te("pilotHeading").textContent=ranks?"Global leaderboard":"Wallet";
+    te("cloudIdentity").hidden=ranks;
     te("pilotRanks").hidden=!ranks;te("pilotWallet").hidden=ranks;
     te("cloudIdentity").textContent=pilot?pilot.alias+" · Cloud save":"Sign in to play";
     te("switchSave").hidden=!privateSite||signedIn||playing;
@@ -17255,7 +17307,7 @@ void main() {
     login.textContent=signedIn?"Sign out of Supabase":"Sign in with Solana";
     info.textContent=restoreFailed?"Cloud save unavailable. Reload to retry.":signedIn?
       "Signed in · Disconnecting the wallet does not sign you out.":
-      "Connect your wallet, then sign in for separate cloud progress. Switching saves closes your current board.";
+      "Sign in with Solana to save progress. Other players will see your shortened wallet address and available game Credit on the leaderboard.";
     login.onclick=async()=>{
       if(!signedIn&&!walletAddress){
         if(mobilePhantom())return openPhantom();
@@ -17277,13 +17329,7 @@ void main() {
     te("switchSave").onclick=()=>{localStorage.setItem("flux.saveMode",pilot?"device":"cloud");location.reload()};
     te("saveInfo").textContent=!signedIn?"Sign in with Solana to access your Credit balance.":!pilot?.paidReady?"Paid play is offline. Do not send tokens.":pilot.paidWallet?"Your Credit balance includes star bonuses.":"Connect your depositing wallet to start.";
     if(ranks){
-      te("globalRank").hidden=!hosted;
-      if(hosted)loadRanks();
-      const best=sectors.map((name,i)=>{
-        const ids=campaign.slice(i*20,i*20+20);
-        return {name,stars:ids.reduce((n,k)=>n+(Rr[k]||0),0),cleared:ids.filter(k=>Rr[k]>0).length};
-      }).sort((a,b)=>b.stars-a.stars||b.cleared-a.cleared);
-      te("rankRows").innerHTML=best.map((row,i)=>'<tr><td>'+(row.stars?i+1:"–")+'</td><td>'+row.name+'</td><td>'+row.cleared+'/20</td><td>'+row.stars+' ★</td></tr>').join("");
+      loadRanks();
     }else{
       te("walletStatus").textContent="";
       drawWallet();te("linkWallet").onclick=linkWallet;
