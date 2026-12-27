@@ -592,6 +592,142 @@ aMSAqQFIcOEeNULMrHHnr5kksLW/lOpeRfzd/4KPfs2eJfG+neCfiz4RsrAt4ejm8IePLq512Sxmt9A1
         M(y(leaf,0,1,0),14,2,3.6,led,true);
       }
     }
+    // One instance follows the cable terminal through level changes. Keep it
+    // outside the board batch, which merges all metals and discards their UVs.
+    const generator=new de(),powerClock={value:0};
+    generator.name="Crystal generator";
+    n.add(generator);
+    const coldFeed=0x44cdff,hotFeed=0xff984e;
+    const radiance=[-1,1].map(sign=>halo(generator,sign*.29,.16,0,2.35,sign>0?0x16bfff:0xff751e,.4));
+    const throat=halo(generator,0,-.16,0,1.66,0x9cf5ff,.3);
+    const motes=Array.from({length:10},(_,k)=>halo(generator,0,0,0,.12,k%2?0x84faff:0xffce75,0));
+    const core=new Kt(new hr(.43),new Ve({color:0x74f6ff}));
+    core.scale.y=2;core.userData.staticLayer=true;generator.add(core);
+    let generatorRequested=false;
+    async function loadGenerator(){
+      if(generatorRequested)return;
+      generatorRequested=true;
+      try{
+        const response=await fetch("generator.bin");
+        if(!response.ok)throw Error("Generator mesh unavailable");
+        // Quantized positions, UVs, indices, normals and the GLB's albedo.
+        const data=await response.arrayBuffer(),[vertices,count]=new Uint32Array(data,0,2);
+        const end=8+13*vertices+2*count;
+        if(!vertices||vertices>65535||!count||end>=data.byteLength)throw Error("Invalid generator mesh");
+        const url=URL.createObjectURL(new Blob([data.slice(end)],{type:"image/webp"}));
+        const image=new Image();
+        try{image.src=url;await image.decode()}finally{URL.revokeObjectURL(url)}
+        const geometry=new Ce();
+        geometry.setAttribute("position",new Ne(new Int16Array(data,8,vertices*3),3,true));
+        geometry.setAttribute("uv",new Ne(new Uint16Array(data,8+6*vertices,vertices*2),2,true));
+        geometry.setIndex(new Ne(new Uint16Array(data,8+10*vertices,count),1));
+        geometry.setAttribute("normal",new Ne(new Int8Array(data,end-3*vertices,vertices*3),3,true));
+        const material=Wa(new Ot(0xffffff),.29,.4,!t);
+        material.side=2;
+        if(t){
+          const map=new ga(image);
+          map.flipY=false;map.colorSpace="srgb";map.anisotropy=4;material.map=map;
+          // Light the crystal facets from inside. The painted housing stays
+          // opaque and receives a narrow band of reflected light at its lip.
+          finish(material,"crystal-generator",`
+            float h=skinPoint.y;
+            float glass=smoothstep(-.30,-.15,h)*smoothstep(.028,.17,diffuseColor.b);
+            float side=smoothstep(-.17,.17,skinPoint.x);
+            vec3 beam=mix(vec3(1.,.245,.023),vec3(.008,.55,1.),side);
+            float vein=dot(diffuseColor.rgb,vec3(.21,.67,.12));
+            float edge=pow(1.-min(1.,abs(dot(normalize(vViewPosition),normal))),2.);
+            float surge=pow(.5+.5*cos(h*6.4-generatorTime*3.3),5.);
+            float bright=.54+1.36*vein+.45*edge+.58*surge;
+            vec3 emission=beam*bright*(.42+vein)+vec3(.95,1.,1.)*(vein*vein*.91+.15*edge);
+            float spill=pow(smoothstep(-.67,-.19,h),3.)*.31;
+            outgoingLight=mix(outgoingLight*1.28+beam*spill,emission+outgoingLight*.1,glass);
+          `);
+          const compile=material.onBeforeCompile;
+          material.onBeforeCompile=(shader,renderer)=>{
+            compile(shader,renderer);
+            shader.uniforms.generatorTime=powerClock;
+            shader.fragmentShader="uniform float generatorTime;\n"+shader.fragmentShader;
+          };
+        }else{
+          // Bake the two light colours once for the cached canvas renderer.
+          const cv=document.createElement("canvas"),size=cv.width=cv.height=512;
+          const ctx=cv.getContext("2d");ctx.drawImage(image,0,0,size,size);
+          const pixels=ctx.getImageData(0,0,size,size).data;
+          const {position,uv}=geometry.attributes,colors=new Float32Array(vertices*3);
+          const pigment=new Ot(),cyan=new Ot(coldFeed),orange=new Ot(hotFeed);
+          for(let k=0;k<vertices;k++){
+            const offset=4*(Math.floor(uv.getY(k)*size)*size+Math.floor(uv.getX(k)*size));
+            pigment.setRGB(pixels[offset]/255,pixels[offset+1]/255,pixels[offset+2]/255).convertSRGBToLinear();
+            if(position.getY(k)>-.24&&pigment.b>.05){
+              const light=pigment.g;
+              pigment.copy(orange).lerp(cyan,Wi.smoothstep(position.getX(k),-.14,.14))
+                .multiplyScalar(.48+1.3*light).addScalar(light*light*.82);
+            }
+            pigment.toArray(colors,k*3);
+          }
+          geometry.setAttribute("color",new Ne(colors,3));
+        }
+        const mesh=new Kt(geometry,material);
+        mesh.userData.staticLayer=mesh.userData.portrait=true;
+        generator.add(mesh);
+        generator.remove(core);core.geometry.dispose();core.material.dispose();
+      }catch(error){
+        // A closed, illuminated terminal remains in place. Retry next level.
+        generatorRequested=false;console.warn("Using reserve power core",error);
+      }
+    }
+    function pulseGenerator(clock){
+      const time=powerClock.value=motionOff?0:clock;
+      const power=.5+.5*Math.sin(3.3*time);
+      throat.material.opacity=.21+.24*power;
+      for(const flare of radiance)flare.material.opacity=.46+.17*power;
+      for(let k=0;k<motes.length;k++){
+        const spark=motes[k],u=(time*.32+k*.38197)%1;
+        const a=k*2.4+u*1.65,r=.47+.16*u;
+        spark.position.set((k%2?1:-1)*(.36+.21*Math.sin(a)),u*1.05-.14,r*Math.cos(a));
+        spark.material.opacity=.92*Math.sin(u*Math.PI)**2;
+      }
+    }
+    function powerFeed(level,gap,slide){
+      const bridge=level===3,wide=bridge||boardWidth(level)===7;
+      // Anchor both jacks to a permanent tile, never a movable plate.
+      const port=bridge?F("H"):[...Ya(level)].filter(k=>k!==gap&&!slide.includes(k)&&k!==wells[level])
+        .map(k=>F(k)).sort((a,b)=>b.x-a.x||Math.abs(a.z)-Math.abs(b.z)||b.z-a.z)[0];
+      const socket=y(port,47,bridge?-22:-26,0);
+      const scale=level===0?69:wide?100:88,radius=scale*.94;
+      const bend=socket.x+(bridge?103:112);
+      const base=new pe(bend-(bridge?156:level===0?26:58),wide?-238:-202,level===0?605:wide?888:732);
+      generator.position.copy(y(base,0,18+.862*scale,0));
+      generator.scale.setScalar(scale);
+      loadGenerator();
+      // Stepped steel skirt and a luminous split bus beneath the model.
+      p(new bn(radius,radius*.85,13,32),y(base,0,-6.5,0),0x1e354e);
+      p(new bn(radius*.96,radius,5,32),y(base,0,2,0),0x7591a8);
+      p(new bn(radius*1.02,radius*.97,11,32),y(base,0,13,0),0x34465d);
+      M(socket,12,29,68,0x192a39);
+      M(y(socket,6,0,0),5,24,63,0x647e94);
+      M(y(base,0,5,-radius+3),62,33,26,0x17273a);
+      for(const sign of [-1,1]){
+        const color=sign>0?coldFeed:hotFeed;
+        p(new bn(radius*.98,radius*.98,4,16,1,true,sign>0?0:Math.PI,Math.PI),y(base,0,6,0),color,true);
+        const jack=y(socket,10,0,-sign*13);
+        M(jack,11,24,24,0x182435);
+        M(y(jack,5,0,0),4,19,21,color,true);
+        const outlet=y(base,sign*13,0,-radius-9);
+        for(const [offset,r,length,metal] of [[0,13,21,0x536984],[-7,13.1,4,color],[-11,12.4,5,0x152336]]){
+          p(new bn(r,r,length,16),y(outlet,0,5,offset),metal,metal===color).rotation.x=Math.PI/2;
+        }
+        m(y(outlet,0,11,-10),color,46,.38);
+        // Start the plasma at the generator. The housing and the charge
+        // follow one curve so they also line up when viewed from below.
+        const elbow=new pe(bend+sign*13,socket.y-5,socket.z+51);
+        const channel=[outlet,y(outlet,0,0,-46),outlet.clone().lerp(elbow,.55),
+          y(elbow,0,-5,65),elbow,y(socket,88+sign*9,-2,14-sign*5),
+          y(socket,55,0,-sign*13),y(socket,12,0,-sign*13)];
+        const path=A(channel.map(pt=>y(pt,0,10,0)),color,true,.79);
+        p(new zi(path,96,10.6,16,false).translate(0,-10,0),new pe(),0x162b41);
+      }
+    }
     function _t(V, G, q, Q, at) {
       spinWell=null;pathCache.clear();routes.length=0, h.length = 0, P(i), P(J), P(Y), g = Y, O = V === 3, je.set(O ? 82 : V === 0 ? 28 : 42, 0, O ? 581 : V === 0 ? 323 : boardWidth(V)===7 ? 550 : 442), l.body.position.copy(je), l.body.rotation.y = 1.37, l.body.scale.setScalar(V === 0 ? 0.155 : O || boardWidth(V)===7 ? 0.251 : 0.211), R(je, "", true);
       for (let T = 0; T < 4; T++) {
@@ -671,12 +807,6 @@ aMSAqQFIcOEeNULMrHHnr5kksLW/lOpeRfzd/4KPfs2eJfG+neCfiz4RsrAt4ejm8IePLq512Sxmt9A1
           const pad=F(key);
           for(const radius of [13,18])p(new ur(radius,1.65,6,36),y(pad,0,9,0),0xabeaff,true,.65).rotation.x=Math.PI/2;
         }
-        for (let $ of [-1, 1]) {
-          let H = [[440, -22, 0], [505, -22, 0], [541, -25, 16], [550, -31, 64], [550, -38, 250], [550, -100, 560], [550, -235, 1070]].map(([st, xt, ct]) => new pe(st + $ * 13, xt, ct - $ * 13));
-          w(H, 10.6, 1452865, 1, false);
-          let mt = H.map((st) => y(st, 0, 11, 0));
-          A(mt,$===1?0x44cdff:0xff984e,true,.79);
-        }
         for (let [$, H] of ["fa", "nc", "Rj", "ol", "yA"]) {
           let mt = F($), st = F(H), xt = mt.lerp(st, 0.5), ct = $ === "n" || $ === "o";
           M(y(xt, 0, 4, 0), ct ? 51 : 20, 7, ct ? 20 : 51, 5267570), M(y(xt, 0, 8, 0), ct ? 48 : 14, 1, ct ? 14 : 48, 10136247);
@@ -693,6 +823,8 @@ aMSAqQFIcOEeNULMrHHnr5kksLW/lOpeRfzd/4KPfs2eJfG+neCfiz4RsrAt4ejm8IePLq512Sxmt9A1
           }
         }
       }
+      generator.visible=O;
+      if(O)powerFeed(V,Q,at);
       for (let [T, N] of G.entries()) for (let W of [N[0], N.at(-1)]) S(F(W), O&&W==="o"&&si?0xc178ff:T ? hs : De);
       if(wells[V])socket(F(wells[V]));
       if (I(i), wells[V]) {
@@ -897,7 +1029,7 @@ aMSAqQFIcOEeNULMrHHnr5kksLW/lOpeRfzd/4KPfs2eJfG+neCfiz4RsrAt4ejm8IePLq512Sxmt9A1
       ot.children.length && (kr > 0.62 ? P(ot) : ot.children.forEach((Nt, Jt) => {
         let E = (Jt % 7 + 3) * kr * (ot.children.length > 30 ? 50 : 18);
         Nt.position.set(Math.cos(Jt * 2.4) * E, 18 + kr * (190 + 15 * (Jt % 9) - 350 * kr), Math.sin(Jt * 2.4) * E), Nt.scale.setScalar(1 - kr / 0.62);
-      })), energize(G,V), e.render(n, V), a(V, G, tt, ht, c.body, c.engines.visible, Q.flatMap((Nt) => [F(Nt[0]), F(Nt.at(-1))]), O, yt, Lt.visible ? Lt.position : null, z, wt);
+      })), pulseGenerator(G), energize(G,V), e.render(n, V), a(V, G, tt, ht, c.body, c.engines.visible, Q.flatMap((Nt) => [F(Nt[0]), F(Nt.at(-1))]), O, yt, Lt.visible ? Lt.position : null, z, wt);
     } };
   }
   function Lm(r) {
