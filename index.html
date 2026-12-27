@@ -505,6 +505,20 @@ body.opening> :not(#opening){display:none!important}
 /* Keep the character switch and zoom controls in the preview's flex row. */
 .studio footer{right:auto;width:max-content}
 .studio footer button{position:static;min-height:44px;min-width:72px}
+/* Before the last clear, one sector fills the campaign row. */
+#sectorList[hidden],#campaignHub .sectorTile[hidden]{display:none}
+#overview .hubHeading{flex-wrap:wrap;gap:10px 18px}
+#hubCleared{margin-left:auto}
+#campaignHub #pastSectors{font:700 16px raj;color:#8ef7ff;padding:10px 15px;border:1px solid #40768d;border-radius:8px}
+#pastSectors[hidden]{display:none}
+#sectorList.single{grid-template-columns:1fr}
+#sectorList.single .sectorEmblem{right:clamp(14px,2vw,25px);top:16%}
+#sectorList.single .sectorTile:after{content:"View levels  ›";position:absolute;right:clamp(14px,2vw,25px);bottom:32%;color:var(--tone);font:700 16px raj}
+#missionGrid button.current{border-color:#69f5ff;box-shadow:inset 0 0 20px #36cde52b}
+#missionGrid button:disabled,#grid button:disabled{cursor:default;box-shadow:none;border-color:#29435f}
+#missionGrid button.locked small,#grid button.locked small{color:#c7d9ef}
+#missionGrid button.locked .map,#grid button.locked .map{opacity:.38}
+#missionGrid button.cleared,#grid button.cleared{opacity:.88}
 </style></head><body class="opening"><section id="opening" aria-label="FluxGrid">
 <video id="cinema" playsinline preload="auto" aria-label="Opening cinematic"></video>
 <div id="filmButtons"><button id="skipFilm">Skip video <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2v16l12-8zM15 2h3v16h-3z"/></svg></button></div>
@@ -568,8 +582,8 @@ body.opening> :not(#opening){display:none!important}
 <div id="hubLevel"></div>
 <button id="hubPlay"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg><b id="hubAction"></b><span id="hubFee"></span></button>
 </div></div>
-<div class="hubHeading"><h2>Sector select</h2><span id="hubCleared"></span></div>
-<div id="sectorList">
+<div class="hubHeading"><h2 id="sectorHeading">Current sector</h2><span id="hubCleared"></span><button id="pastSectors" hidden></button></div>
+<div id="sectorList" hidden>
 <button class="sectorTile" style="--tone:#63efff"><span>SECTOR 01</span><b>Boot Sequence</b><small>— / 20</small><i style="--done:0%"></i><svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3v14 M11 8a13 13 0 1 0 14 0"/></svg></button>
 <button class="sectorTile" style="--tone:#a7a1ff"><span>SECTOR 02</span><b>Signal Relay</b><small>— / 20</small><i style="--done:0%"></i><svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 16a2 2 0 1 0 .01 0 M11 10a10 10 0 0 0 0 16 M25 10a10 10 0 0 1 0 16 M7 5a16 16 0 0 0 0 26 M29 5a16 16 0 0 1 0 26"/></svg></button>
 <button class="sectorTile" style="--tone:#57ffd3"><span>SECTOR 03</span><b>Data Bridge</b><small>— / 20</small><i style="--done:0%"></i><svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M3 23h30 M7 11v18 M29 11v18 M3 17l4-6q11 17 22 0l4 6 M13 17v6 M23 17v6"/></svg></button>
@@ -619,7 +633,7 @@ body.opening> :not(#opening){display:none!important}
 <p>Checking balances shares your public address with FluxGrid and its Solana RPC providers.</p>
 </section>
 </dialog>
-<dialog id="modal"></dialog><script src="offline.js?v=generator1"></script><script src="phantom-mobile.js?v=link1"></script><script src="startup.js?v=menu1"></script><script src="supabase.js"></script><script src="flux-auth.js?v=checks1"></script><script src="game.js?v=result1"></script></body></html>
+<dialog id="modal"></dialog><script src="offline.js?v=generator1"></script><script src="phantom-mobile.js?v=link1"></script><script src="startup.js?v=menu1"></script><script src="supabase.js"></script><script src="flux-auth.js?v=checks1"></script><script src="game.js?v=sectorplay1"></script></body></html>
 
 <!-- FluxGrid | Third-party notices
 The MIT License
