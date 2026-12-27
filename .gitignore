@@ -1,11 +1,18 @@
+# Environment variables
 .env
 .env.*
 !.env.example
+
+# Dependencies
+node_modules/
+
+# Supabase CLI temporary files
+supabase/.temp/
+
+# Secrets and private keys
 secrets/
+*.pem
+*.key
 **/*keypair*.json
 **/private-key.json
 **/wallet.json
-*.pem
-*.key
-node_modules/
-.supabase/
