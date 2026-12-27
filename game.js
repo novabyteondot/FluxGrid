@@ -13596,11 +13596,18 @@ void main() {
   Xa.set("Y", new L(200, 0, 0));
   for (let r of ["bI", "JK", "KT", "UM", "TA", "Pl", "ms", "uS", "pA", "xG", "VF", "CV", "YG", "MY", "TU", "Ok", "OS"]) wm(r[0], r[1]);
   var bf = ["The Data Bridge", "fabIJKTUMNOPlo", "ncmstuSjR", "IMsu", "", "eVH", "", ""];
-  function yh(r, t, width=boardWidth(ae)) {
+  function yh(r, t, width=boardWidth(ae),level=ae) {
     if (t) return Xa.get(r).clone();
     let e = vi.indexOf(r);
     const mid=(width-1)/2;
-    return new L((e % width - mid) * 100, 0, (Math.floor(e / width) - mid) * 100);
+    const point=new L((e % width - mid) * 100, 0, (Math.floor(e / width) - mid) * 100);
+    const plan=tierPlans[level];
+    if(plan){
+      const height=tierIndex(level,r);
+      point[plan[0]]-=height*56;
+      point.y=height*36;
+    }
+    return point;
   }
   var qa = [["First Light", "glqrs", "hin", "qi", "", "", "", ""], ["Twin Signal", "abcdin", "pqrsto", "cis", "", "hm", "", ""], ["Overpass", "klmno", "chmrw", "ln", "m", "giqs", "", ""], bf, ["Red Sector", "afglqvw", "edinsxy", "gqis", "", "chmr", "", ""], ["Air Gap", "abglmnots", "ihmrwvu", "gobv", "m", "fkqy", "n", ""], ["Pulse Shift", "pkfgbc", "wvqlmnoje", "kglnj", "", "ahst", "", "mr"], ["Firewall Run", "uvqlmnoje", "abchmrst", "vnjb", "m", "gikw", "l", ""], ["Phase Circuit", "afklmnsty", "dchmrwv", "ksfw", "m", "gioe", "n", "lq"], ["Nexus", "upklmnoje", "fghmrwxy", "pkjx", "m", "bqsd", "l", "ni"]], e1 = ["m", "eglq", "bfjptx", "", "bkfot", "cdpsx", "dimtu", "dfnxy", "bjpx", "acerv"];
   // Name, two verified paths, shards, overpass, walls, relay, slide,
@@ -13773,12 +13780,27 @@ void main() {
     const e=vi.indexOf(r),n=vi.indexOf(t);
     return Math.abs(e%width-n%width)+Math.abs(Math.floor(e/width)-Math.floor(n/width))===1;
   }
+  // Each boundary separates a crystal pair. Only the listed ramps carry power across it.
+  const tierPlans=[null,null,null,null,null,null,null,null,null,null,["z",[1],["fk","jo"]],["z",[1],["fk","hm"]],["z",[1],["fk","jo"]],["z",[1],["hm","jo"]],["z",[0],["bg","di"]],["z",[2],["ot","kp"]],["z",[1],["hm","jo"]],["z",[1],["jo"]],["z",[2],["kp","mr","ot"]],["z",[1],["in","jo"]],["z",[1],["fk","in"]],["z",[1],["gl","jo"]],["z",[0],["af","ch","ej"]],["z",[1],["gl","jo"]],["z",[1],["fk","gl","in"]],["z",[0],["af","di"]],["z",[2],["kp","ot"]],["z",[2],["ns","mr"]],["x",[1],["gh","qr"]],["z",[1],["fk","hm","jo"]],["z",[2],["lq","ns"]],["z",[1],["fk","gl","in"]],["x",[1],["gh","vw"]],["z",[1],["fk","in","jo"]],["z",[1],["gl","in","jo"]],["z",[1],["jo","in"]],["z",[1],["fk","gl","jo"]],["z",[1],["fk","in"]],["z",[1],["fk","in"]],["z",[1],["fk","gl","in"]],["z",[0,3],["cj","fm","gn","BI"]],["z",[1,3],["ho","wD","xE"]],["z",[1,5],["jq","nu","LS","MT"]],["z",[1,3],["ip","jq","vC","xE"]],["z",[1,4],["mt","nu","GN","HO"]],["z",[1,3],["ip","xE"]],["z",[1,3],["ho","wD","zG","BI"]],["z",[1,5],["mt","jq","LS","MT"]],["z",[1,4],["kr","nu","CJ","FM"]],["z",[1,3],["ip","mt","vC","zG"]],["z",[1,3],["jq","ls","mt","zG"]],["z",[1,3],["kr","nu","zG","AH"]],["z",[0,3],["gn","bi","AH","BI"]],["z",[1,3],["ls","ho","zG","xE"]],["z",[1,4],["jq","ls","HO","GN"]],["z",[1,3],["kr","xE","zG"]],["z",[1,3],["nu","jq","zG","vC"]],["z",[0,3],["gn","el","zG","xE"]],["z",[2,4],["ry","sz","HO"]],["z",[1,4],["ip","jq","ls","FM","GN"]],["z",[0,3],["cj","yF","zG"]],["z",[2,4],["ov","pw","CJ"]],["z",[2,4],["sz","tA","IP"]],["z",[1,3],["jq","kr","wD","AH"]],["z",[1,4],["jq","kr","CJ","HO"]],["z",[1,4],["kr","mt","EL","CJ"]],["z",[1,3],["kr","nu","vC","zG"]],["z",[1,3],["kr","jq","AH","zG"]],["z",[0,3],["gn","zG","AH"]],["z",[1,3],["ho","jq","nu","wD","vC"]],["z",[1,3],["mt","AH"]],["z",[1,5],["nu","mt","KR","NU","PW"]],["z",[1,5],["ls","ho","PW","OV"]],["z",[1,3],["ho","jq","mt","vC","wD"]],["z",[2,4],["tA","pw","IP"]],["z",[1,4],["ho","jq","HO"]],["z",[2,4],["sz","uB","IP","GN"]],["z",[1,4],["ho","mt","IP","GN"]],["z",[0,3],["gn","el","zG","AH"]],["z",[3,5],["vC","xE","AH","OV","JQ"]],["z",[1,3],["kr","BI","AH"]],["z",[1,3],["ip","ls","xE","BI"]],["z",[1,3],["kr","mt","wD","xE","zG"]],["z",[0,3],["gn","fm","wD","vC"]],["z",[0,3],["cj","dk","fm","xE"]],["z",[0,3],["el","gn","vC","zG"]],["z",[1,3],["nu","mt","xE","BI"]],["z",[1,3],["ho","mt","xE","zG"]],["z",[1,5],["ho","mt","JQ","LS","OV"]],["z",[1,5],["ho","ip","LS","MT"]],["z",[1,3],["ip","jq","vC"]],["z",[3,4],["BI","yF","IP"]],["z",[1,4],["ho","kr","DK","IP"]],["z",[0,3],["ah","dk","wD","AH"]],["z",[1,5],["ho","mt","JQ","MT"]],["z",[1,3],["mt","kr","yF","AH","BI"]],["z",[1,3],["jq","nu","wD","xE","BI"]],["z",[1,4],["ho","ip","HO","GN"]],["z",[3,5],["wD","yF","JQ","LS","NU"]],["z",[1,4],["ho","ip","kr","DK"]],["z",[2,4],["pw","uB","DK","CJ"]],["z",[2,5],["qx","pw","KR","MT"]],["z",[1,5],["kr","ls","JQ","LS","OV"]],["z",[2,4],["pw","uB","EL","HO"]],["z",[1,4],["nu","mt","FM","GN"]],["z",[0,1],["bi","gn","ip","ls","nu"]],["z",[1,5],["mt","nu","PW"]],["z",[1,4],["ho","ip","CJ","DK"]],["z",[1,5],["mt","LS","NU","PW"]],["z",[1,3],["ip","ls","vC","xE","zG"]],["z",[2,4],["uB","ov","CJ","EL","IP"]],["z",[0,3],["ah","cj","el","gn","vC","wD"]],["x",[0,2],["vw","xy","EF"]],["z",[1,3],["jq","ls","vC","BI"]],["z",[1,3],["kr","xE","zG"]],["z",[1,5],["ho","ip","JQ","LS","NU"]],["z",[0,3],["ah","dk","wD","xE","zG"]],["z",[3,4],["zG","BI","EL","IP"]],["z",[0,3],["el","fm","wD","zG"]],["z",[1,3],["ip","nu","xE","zG"]],["z",[1,3],["nu","mt","vC","zG"]],["z",[2,4],["qx","sz","CJ","HO"]],["x",[0,2],["ab","hi","EF","ST"]],["z",[1,3],["jq","mt","nu","vC","zG"]],["z",[0,3],["bi","el","gn","BI"]],["x",[0,2],["CD","QR","LM","ST"]],["z",[1,5],["nu","mt","OV","NU"]],["z",[1,3],["ip","ls","nu","xE","AH"]],["z",[2,4],["qx","ry","tA","GN","IP"]],["z",[1,3],["ho","nu","xE","AH"]],["z",[1,3],["ho","jq","nu","vC","zG"]],["z",[1,3],["jq","nu","yF","AH","BI"]],["z",[4,5],["GN","IP","NU","PW"]],["z",[1,3],["ho","jq","nu","wD","zG","AH"]],["z",[0,3],["dk","fm","gn","yF","BI"]],["z",[1,4],["jq","kr","nu","IP"]],["z",[2,4],["ov","sz","FM","HO"]],["z",[0,3],["ah","cj","wD","yF"]],["z",[1,5],["kr","nu","JQ","NU"]],["z",[0,3],["el","fm","wD","AH"]],["z",[2,4],["uB","tA","CJ","HO"]],["z",[2,4],["ov","CJ"]],["z",[1,5],["mt","kr","JQ","PW"]],["z",[1,3],["ho","jq","ls","wD","zG","BI"]],["z",[2,4],["sz","tA","GN","HO"]],["z",[0,1],["bi","ah","ho","jq"]],["z",[1,4],["ho","ip","ls","CJ","FM"]],["z",[1,5],["ip","ls","LS","NU","PW"]],["z",[1,3],["ip","kr","vC","xE","zG"]],["z",[3,5],["zG","AH","BI","MT","KR"]],["z",[1,3],["kr","ls","vC","AH"]],["z",[1,3],["ls","nu","zG","AH"]],["z",[1,3],["jq","ls","nu","xE","AH"]],["z",[0,1],["bi","dk","gn","ip","kr","mt"]],["z",[1,5],["nu","jq","JQ","MT"]],["z",[1,3],["ip","vC","xE"]],["z",[2,4],["pw","sz","CJ","HO"]],["z",[1,3],["ip","ls","wD","BI"]],["z",[5],["NU","MT"]],["z",[2,4],["qx","tA","CJ","GN"]]];
+  function tierIndex(level,key){
+    const plan=tierPlans[level];
+    if(!plan)return 0;
+    const width=boardWidth(level),n=vi.indexOf(key);
+    const band=plan[0]==='x'?n%width:Math.floor(n/width);
+    return plan[1].reduce((h,cut)=>h+Number(band<=cut),0);
+  }
+  function canRoute(level,a,b){
+    if(level===3)return yo.has(a+b);
+    if(!Tf(a,b,boardWidth(level)))return false;
+    const plan=tierPlans[level];
+    return !plan||tierIndex(level,a)===tierIndex(level,b)||plan[2].includes(a+b)||plan[2].includes(b+a);
+  }
   function Em() {
     for (const [id,[r,t,e,n,i,s,o,a]] of qa.entries()) {
       if(wells[id] && (t+e+n+i+s+o+a).includes(wells[id]))throw Error(r+" unsafe vortex");
       let c = t[0] + t.at(-1) + e[0] + e.at(-1) + n + s + i + o + a;
       if (new Set(c).size !== c.length) throw Error(r + " overlapping objectives");
-      for (let l of [t, e]) if (new Set(l).size !== l.length || [...l].some((h, u) => s.includes(h) || u && !(r === bf[0] ? yo.has(l[u - 1] + h) : Tf(l[u - 1], h,boardWidth(id))))) throw Error(r + " path");
+      for (let l of [t, e]) if (new Set(l).size !== l.length || [...l].some((h, u) => s.includes(h) || u && !(canRoute(id,l[u-1],h)))) throw Error(r + " path");
       if ([...t].filter((l) => e.includes(l)).join("") !== i || [...n + o].some((l) => !(t + e).includes(l)) || a && (!(t + e).includes(a[0]) || (t + e).includes(a[1]))) throw Error(r + " layout");
     }
   }
@@ -14723,8 +14745,63 @@ void main() {
         if(a&&a.x===center.x&&b.x===center.x&&(a.z===center.z||b.z===center.z)){
           for(let j=1;j<12;j++){
             const v=a.clone().lerp(b,j/12);
-            v.y=12+bridgeRise(v.z-center.z);
+            v.y=center.y+12+bridgeRise(v.z-center.z);
             route.push(v);
+          }
+        }
+        route.push(b);
+      }
+      return route;
+    }
+    function powerFeed(level,gap,slide){
+      // Socket sits on the outer wall of a permanent tile, never a movable plate.
+      const port=[...Ya(level)].filter(k=>k!==gap&&!slide.includes(k)&&k!==wells[level])
+        .map(k=>F(k)).sort((a,b)=>b.x-a.x||Math.abs(a.z)-Math.abs(b.z)||b.z-a.z)[0];
+      const socket=y(port,47,-26,0);
+      M(socket,12,29,68,0x192a39);
+      M(y(socket,6,0,0),5,24,63,0x647e94);
+      for(const side of [-1,1]){
+        const color=side>0?0xff984e:0x44cdff;
+        const jack=y(socket,10,0,side*14);
+        M(jack,11,21,24,0x182435);
+        M(y(jack,5,0,0),4,16,19,color,true);
+        const channel=[[12,0,0],[59,0,0],[93,-2,12],[110,-4,43],[112,-9,153],[112,-58,436],[112,-210,1000]]
+          .map(([dx,dy,dz])=>y(socket,dx-side*13*Math.min(1,dz/43),dy,dz+side*13*(1-Math.min(1,dz/43))));
+        w(channel,10.6,0x162b41,1,false);
+        A(channel.map(pt=>y(pt,0,10,0)),color,true,.79);
+      }
+    }
+    // Use the same easing for the ramp surface, rails, hint dots and plasma.
+    function tierY(a,b,u){
+      return a.y+(b.y-a.y)*Wi.smoothstep(u,47/156,109/156);
+    }
+    function tierRamp(a,b,axis){
+      const alongX=axis==='x';
+      function band(offset,width,bottom,top,color,lit=false){
+        const geo=new mi(width,1,72,1,1,24),pos=geo.attributes.position;
+        for(let j=0;j<pos.count;j++){
+          const z=pos.getZ(j),u=(z+78)/156;
+          pos.setY(j,tierY(a,b,u)-a.y+(pos.getY(j)>0?top:bottom));
+        }
+        geo.computeVertexNormals();
+        if(alongX)geo.rotateY(Math.PI/2);
+        p(geo,y(a,alongX?78:offset,0,alongX?offset:78),color,lit);
+      }
+      band(0,45,-8,1.8,0x43566a);
+      for(const sign of [-1,1]){
+        band(21*sign,3.6,1.6,4.6,0x91afbe);
+        band(18*sign,1.55,1.9,2.4,0x8ff3ff,true);
+      }
+    }
+    function routedPoints(points){
+      if(!tierPlans[ae])return points;
+      const route=[points[0]];
+      for(let n=1;n<points.length;n++){
+        const a=points[n-1],b=points[n];
+        if(Math.abs(a.y-b.y)===36){
+          for(let j=1;j<16;j++){
+            const v=a.clone().lerp(b,j/16);
+            v.y=tierY(a,b,j/16);route.push(v);
           }
         }
         route.push(b);
@@ -14821,7 +14898,12 @@ void main() {
           M(y(xt, 0, 4, 0), ct ? 51 : 20, 7, ct ? 20 : 51, 5267570), M(y(xt, 0, 8, 0), ct ? 48 : 14, 1, ct ? 14 : 48, 10136247);
           for (let tt of [-1, 1]) M(y(xt, ct ? tt * 16 : 0, 9, ct ? 0 : tt * 16), ct ? 3 : 18, 2, ct ? 18 : 3, 3623516);
         }
-      } else if (q) overpass(F(q));
+      } else {
+        powerFeed(V,Q,at);
+        if(q)overpass(F(q));
+        const plan=tierPlans[V];
+        if(plan)for(const [a,b] of plan[2])tierRamp(F(a),F(b),plan[0]);
+      }
       for (let [T, N] of G.entries()) for (let W of [N[0], N.at(-1)]) S(F(W), O&&W==="o"&&si?0xc178ff:T ? hs : De);
       if(wells[V])socket(F(wells[V]));
       if (I(i), wells[V]) {
@@ -14907,7 +14989,7 @@ void main() {
             if(!entry){
               const group=new de();
               g=group;
-              const path=A(bridgeRoute(wt[Nt],at?F(at):null),Nt?hs:De,true);
+              const path=A(routedPoints(bridgeRoute(wt[Nt],at?F(at):null)),Nt?hs:De,true);
               entry={key:Jt,group,path,route:routes.at(-1)};
               pathCache.set(Nt,entry);
               g=s;
@@ -14924,7 +15006,8 @@ void main() {
             for (let Z = 1; Z < k.length; Z++) for (let K = 1; K <= 5; K++) {
               const point=k[Z-1].clone().lerp(k[Z],K/5);
               if(center&&k[Z-1].x===center.x&&k[Z].x===center.x&&Math.abs(point.z-center.z)<=100)
-                point.y=12+bridgeRise(point.z-center.z);
+                point.y=center.y+12+bridgeRise(point.z-center.z);
+              if(tierPlans[q]&&Math.abs(k[Z].y-k[Z-1].y)===36)point.y=tierY(k[Z-1],k[Z],K/5);
               p(new He(3,5,3),point,Nt?hs:De,true);
             }
           }
@@ -16597,7 +16680,7 @@ void main() {
     }
     requestAnimationFrame(frame);return;
   }
-  var te = (r) => document.getElementById(r), Yn = te("board"), ji = te("modal"), FS = te("sky"), In = typeof document.createElement == "function" ? Im(Yn) : null, Gg = In ? Lm(FS) : null, Oo = vi, Lo = (r, t) => ae === 3 ? yo.has(r + t) : Tf(r, t), OS = ["#32eaff", "#ff9c37"], Rn = (r) => r.slice(-1), si = typeof location < "u" && location.hash === "#replay", ae = 0, cl, li, wi = "", Ar = "", Nr = "", ci = "", Fr = "", fl = 0, ve = ["", ""], Pn = false, Ai = false, bs = false, ye = -1, en = false, Ts = [], Wh = "", Rr = [], Hg = "", Ei = 0;
+  var te = (r) => document.getElementById(r), Yn = te("board"), ji = te("modal"), FS = te("sky"), In = typeof document.createElement == "function" ? Im(Yn) : null, Gg = In ? Lm(FS) : null, Oo = vi, Lo = (r, t) => canRoute(ae,r,t), OS = ["#32eaff", "#ff9c37"], Rn = (r) => r.slice(-1), si = typeof location < "u" && location.hash === "#replay", ae = 0, cl, li, wi = "", Ar = "", Nr = "", ci = "", Fr = "", fl = 0, ve = ["", ""], Pn = false, Ai = false, bs = false, ye = -1, en = false, Ts = [], Wh = "", Rr = [], Hg = "", Ei = 0;
   try {
     Rr = JSON.parse(localStorage.getItem("flux.v1") || "[]");
   } catch {
@@ -16927,7 +17010,7 @@ void main() {
       inspection.hold=r+1350;
       track.pause();track.currentTime=0;
       checkingUntil=0;wrong=true;ping(147,.36);
-      Ir(Pr(0)&&Pr(1)?"Wrong • Check both routes":Pr(0)?"Wrong • Complete the amber route":Pr(1)?"Wrong • Complete the cyan route":"Wrong • Connect both crystal pairs");
+      Ir(Pr(0)&&Pr(1)?"Try again • Check both routes":Pr(0)?"Try again • Complete the amber route":Pr(1)?"Try again • Complete the cyan route":"Try again • Connect both crystal pairs");
     }
     if (Lr < 0) return -1;
     let t = (track.paused===false && track.currentTime>0 && Math.abs(track.currentTime-(r-Lr)/1000)<.55 ? track.currentTime : (r-Lr)/1000)/6.4;
@@ -16961,7 +17044,7 @@ void main() {
     if(In){
       te("fluxCheck").disabled=busy||en;
       te("fluxCheck").hidden=si||en;
-      te("verdict").textContent=wrong?"WRONG":"";
+      te("verdict").textContent=wrong?"TRY AGAIN":"";
       document.body.classList.toggle("wrong",wrong);
       document.body.classList.toggle("checking",!!checkingUntil);
       for(const [idx,id] of ["cyanLink","amberLink"].entries()){
@@ -16977,7 +17060,7 @@ void main() {
     const verifyMode = true;
     te("relay").classList.toggle("verify", verifyMode), te("relayText").textContent = trap ? "Beam absorbed" : r ? "Scanning…" : "Connect Cores";
     for (let e of ["help", "levels", "hint"]) te(e).disabled = r || en;
-    te("moves").innerHTML = qh() + "<em>/" + fl + "</em>", te("shards").innerHTML = dl() + "<em>/" + wi.length + "</em>", te("stars").textContent = "\u2605".repeat(Rr[ae] || 0) + "\u2606".repeat(3 - (Rr[ae] || 0)), te("undo").disabled = r || en || !Ts.length, te("relay").disabled = r || en, te("relay").classList.toggle("on", Pn), te("hint").classList.toggle("active", bs), te("tip").textContent = trap ? "Beam absorbed by the vortex" : en ? "Both cores verified" : r ? "Flux is verifying both routes" : Do() ? "Tap Connect Cores to send Flux" : performance.now() < Ei ? Hg : bs ? "Follow the dotted routes \u2022 Tap Hint to hide" : ci && !Pn ? "Use Flux Relay to bridge the broken tile" : Fr && !Ai ? "Tap the striped plate to slide it into place" : Pr(0) || Pr(1) ? "One link left \u2022 Connect the remaining crystals" : ae === 0 ? "Tap a crystal, then tap or drag across tiles to its twin" : wells[ae] ? "Avoid the vortex · It absorbs your beam" : Ar ? "Connect matching crystals \u2022 Cross at the bridge" : "Drag between matching crystals";
+    te("moves").innerHTML = qh() + "<em>/" + fl + "</em>", te("shards").innerHTML = dl() + "<em>/" + wi.length + "</em>", te("stars").textContent = "\u2605".repeat(Rr[ae] || 0) + "\u2606".repeat(3 - (Rr[ae] || 0)), te("undo").disabled = r || en || !Ts.length, te("relay").disabled = r || en, te("relay").classList.toggle("on", Pn), te("hint").classList.toggle("active", bs), te("tip").textContent = trap ? "Beam absorbed by the vortex" : en ? "Both cores verified" : r ? "Flux is verifying both routes" : Do() ? "Tap Connect Cores to send Flux" : performance.now() < Ei ? Hg : bs ? "Follow the dotted routes \u2022 Tap Hint to hide" : ci && !Pn ? "Use Flux Relay to bridge the broken tile" : Fr && !Ai ? "Tap the striped plate to slide it into place" : Pr(0) || Pr(1) ? "One link left \u2022 Connect the remaining crystals" : ae === 0 ? "Tap a crystal, then tap or drag across tiles to its twin" : tierPlans[ae] ? "Use the lit ramps to connect across tiers" : wells[ae] ? "Avoid the vortex · It absorbs your beam" : Ar ? "Connect matching crystals \u2022 Cross at the bridge" : "Drag between matching crystals";
   }
   // Board IDs are stable keys for saved stars, geometry, and replay links.
   const campaign=[0,1,2,4,5,6,7,8,9,3,...qa.slice(10).map((_,i)=>10+i)];
@@ -17251,7 +17334,7 @@ void main() {
   function boardIcon(level){
     const paths=qa[level].slice(1,3);
     const tiles=[...Ya(level)].map(c=>{
-      const p=yh(c,level===3,boardWidth(level));
+      const p=yh(c,level===3,boardWidth(level),level);
       return [c,(p.x-p.z)/100,(p.x+p.z)/200-p.y/100];
     }).sort((a,b)=>a[2]-b[2]);
     const xs=tiles.map(t=>t[1]),ys=tiles.map(t=>t[2]);
@@ -17295,7 +17378,7 @@ void main() {
   }
   te("levels").onclick = Xg;
   te("help").onclick = () => {
-    vd("<small>FIELD GUIDE</small><h2>How to play</h2><p><strong>01 · Link both pairs</strong>Tap a crystal, then tap adjacent tiles or drag to its twin. Lift to pause and continue from the glowing tip. Trace backwards to erase. Tap Flux or Connect Cores anytime to check your routes. Flux shows WRONG until both pairs are linked. Check again to finish.</p><p><strong>02 · Camera</strong>Drag empty space to rotate and tilt. Pinch to zoom or slide two fingers to pan. With a mouse, scroll to zoom or right-drag to pan. Tap the crosshair to restore the view.</p><p><strong>03 · Obstacles</strong>Cross straight through a raised bridge. Red walls block entry. Use Flux Relay to fill a broken tile or absorb one firewall. Tap a striped plate to slide it.</p><p><strong>04 · Three stars</strong>Earn one star for linking both pairs, one for all purple shards and one for meeting par. Each step, relay or slide costs one move. The Data Bridge has four free ramps. Open the level menu for Flux Relay.</p><p><strong>05 · Credits</strong>Every attempt costs credits, including retries. One star pays zero. Two or three stars return part of your fee. Hints cost 25% of entry and skipping costs 150%, rounded to whole credits. A vortex absorbs only the beam that hits it. A deposit of 1 CYFUR adds 1,000 credits. Remaining paid credits and star bonuses share a single balance.</p>" + (location.protocol.startsWith("http") ? '<p><a style="color:#64ebff" href="FluxGrid.html" download>Save offline game</a></p>' : "") + '<button id="back">Got it</button>'), te("back").onclick = () => playing ? ji.close() : offer(ae);
+    vd("<small>FIELD GUIDE</small><h2>How to play</h2><p><strong>01 · Link both pairs</strong>Tap a crystal, then tap adjacent tiles or drag to its twin. Lift to pause and continue from the glowing tip. Trace backwards to erase. Tap Flux or Connect Cores anytime to check your routes. Flux says “Try again” until both pairs are linked. Check again to finish.</p><p><strong>02 · Camera</strong>Drag empty space to rotate and tilt. Pinch to zoom or slide two fingers to pan. With a mouse, scroll to zoom or right-drag to pan. Tap the crosshair to restore the view.</p><p><strong>03 · Obstacles</strong>Follow the lit ramps between tiers. Cross straight through a raised bridge. Red walls block entry. Use Flux Relay to fill a broken tile or absorb one firewall. Tap a striped plate to slide it.</p><p><strong>04 · Three stars</strong>Earn one star for linking both pairs, one for all purple shards and one for meeting par. Each step, relay or slide costs one move. The Data Bridge has four free ramps. Open the level menu for Flux Relay.</p><p><strong>05 · Credits</strong>Every attempt costs credits, including retries. One star pays zero. Two or three stars return part of your fee. Hints cost 25% of entry and skipping costs 150%, rounded to whole credits. A vortex absorbs only the beam that hits it. A deposit of 1 CYFUR adds 1,000 credits. Remaining paid credits and star bonuses share a single balance.</p>" + (location.protocol.startsWith("http") ? '<p><a style="color:#64ebff" href="FluxGrid.html" download>Save offline game</a></p>' : "") + '<button id="back">Got it</button>'), te("back").onclick = () => playing ? ji.close() : offer(ae);
     if(ae===3){
       const replay=document.createElement("button"); replay.textContent="Watch replay";
       replay.onclick=()=>{window.history.replaceState(null,"","#replay");si=true;Ci(3);};ji.append(replay);
@@ -17391,7 +17474,9 @@ void main() {
     let r = Xn / Ze >= 1.24, t = r ? Ze * 0.207 : Math.min(182, Ze * 0.22), e = r ? Ze * 0.032 : Math.min(Ze * 0.16, 120);
     Yn.style.clipPath = "inset(" + (r ? 0 : t - 12) + "px 0 " + (r ? 0 : e) + "px 0)", Yn.style.maskImage = r ? "none" : "linear-gradient(to bottom,black calc(100% - " + (e + 48) + "px),transparent calc(100% - " + e + "px))";
     let n = ae === 3 ? 1254 : ae === 0 ? 691 : boardWidth(ae)===7 ? 1250 : 959, i = ae === 3 ? 522 : ae === 0 ? 380 : boardWidth(ae)===7 ? 650 : 494;
-    Jg = Math.max(0.05, Math.min(Xn / n, (Ze - t - e) / i)), Zg = Xn / 2, kh = r ? Ze * (ae === 3 ? 0.531 : 0.519) : t + (Ze - t - e) * 0.49, ws();
+    const boundaries=tierPlans[ae]?.[1].length||0;
+    n+=40*boundaries;i+=59*boundaries;
+    Jg = Math.max(0.05, Math.min(Xn / n, (Ze - t - e) / i)), Zg = Xn / 2, kh = r ? Ze * (ae === 3 ? 0.531 : 0.519) : t + (Ze - t - e) * 0.49, kh+=boundaries*Jg*46, ws();
   }
   // Keep the current attempt and all open dialogs intact while the board is hidden.
   let portraitSince=null,resumeAudio=false;
@@ -17506,7 +17591,10 @@ void main() {
         t = ve[ye], n = Rn(t);
       }
     }
-    if (!r || r === n || !Lo(n, r)) return;
+    if (!r || r === n || !Lo(n, r)){
+      if(r&&n&&tierPlans[ae]&&Tf(n,r)&&tierIndex(ae,n)!==tierIndex(ae,r))Ir("Cross between tiers on a lit ramp");
+      return;
+    }
     if (t.at(-2) === r) {
       ve[ye] = t.slice(0, -1), Ln();
       return;

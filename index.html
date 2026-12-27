@@ -229,7 +229,7 @@ body.scanning #relay svg{animation:rotate 2s linear infinite}
 #fluxCheck,#fluxCheck:enabled:hover{position:absolute;left:0;top:0;z-index:2;width:40px;height:40px;border-radius:50%;padding:0;background:none;border:none;box-shadow:none;touch-action:none}
 #fluxCheck[hidden],#assist[hidden],#verdict:empty{display:none}
 #fluxCheck:disabled{opacity:1}
-#verdict{display:flex;gap:6px;align-items:center;position:absolute;bottom:calc(50% + var(--offset));left:calc(50% + var(--shift));transform:translateX(-50%);padding:4px 10px;border:1px solid #6afaff;border-radius:6px;background:#041d30ed;font:700 clamp(12px,1.25vw,18px) raj;color:#baffff;letter-spacing:.07em;text-transform:uppercase;pointer-events:none}
+#verdict{white-space:nowrap;display:flex;gap:6px;align-items:center;position:absolute;bottom:calc(50% + var(--offset));left:calc(50% + var(--shift));transform:translateX(-50%);padding:4px 10px;border:1px solid #6afaff;border-radius:6px;background:#041d30ed;font:700 clamp(12px,1.25vw,18px) raj;color:#baffff;letter-spacing:.07em;text-transform:uppercase;pointer-events:none}
 .wrong #verdict{color:#fff2ee;background:#390917f5;border-color:#ff6473;box-shadow:0 0 14px #f8234f70,inset 0 0 10px #ff35552b}
 .wrong #verdict:after{content:"";position:absolute;top:100%;left:50%;border:5px solid transparent;border-top-color:#ff6473;transform:translateX(-50%)}
 .wrong #tip{color:#ffc4c9}
@@ -545,7 +545,7 @@ body.opening> :not(#opening){display:none!important}
 <p>Checking balances shares your public address with FluxGrid and its Solana RPC providers.</p>
 </section>
 </dialog>
-<dialog id="modal"></dialog><script src="offline.js"></script><script src="startup.js?v=volume1"></script><script src="supabase.js"></script><script src="flux-auth.js?v=paid5"></script><script src="game.js?v=overpass1"></script></body></html>
+<dialog id="modal"></dialog><script src="offline.js"></script><script src="startup.js?v=volume1"></script><script src="supabase.js"></script><script src="flux-auth.js?v=paid5"></script><script src="game.js?v=tiers1"></script></body></html>
 
 <!-- FluxGrid | Third-party notices
 The MIT License
