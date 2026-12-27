@@ -10,9 +10,7 @@
     if(error)throw error;
     return data.session;
   }
-  const paymentsReleased=false
   async function request(path,body,signal){
-    if(!paymentsReleased && (path==="flux-deposits" || path.startsWith("payments/") || (path==="pilot" && body)))throw Error("403");
     const current=await session();
     if(!current||current.user.id!==userId)throw Error("401");
     const res=await fetch(url+"/functions/v1/"+(path==="flux-deposits"?path:"fluxgrid/"+path),{
@@ -22,7 +20,6 @@
     });
     if(!res.ok)throw Error(String(res.status));
     const result=await res.json();
-    if(!paymentsReleased && path==="pilot")return {...result,paidReady:false};
     return result;
   }
   window.fluxAccount={

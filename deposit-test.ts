@@ -20,10 +20,15 @@ for(const change of [(x:any)=>x.meta.err='fail',(x:any)=>x.meta.postTokenBalance
 }
 console.log('Direct deposit checks passed')
 
-// Stale project configuration must never unlock the unpublished economy.
+// The release follows project settings and defaults to off.
 const {env}=await import('./supabase/functions/_shared/release.ts')
 for (const mode of ['PAYMENTS_MODE','DEPOSITS_MODE','PAID_GAMEPLAY']){
-  Deno.env.set(mode,mode==='PAID_GAMEPLAY'?'on':'mainnet')
+  Deno.env.delete(mode)
+  assert.equal(env(mode),'off')
+  const enabled=mode==='PAID_GAMEPLAY'?'on':'mainnet'
+  Deno.env.set(mode,enabled)
+  assert.equal(env(mode),enabled)
+  Deno.env.set(mode,'off')
   assert.equal(env(mode),'off')
 }
 const outbound=structuredClone(tx)

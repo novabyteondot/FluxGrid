@@ -2,9 +2,15 @@
 
 These are the workspace sources for the existing Supabase project. Deployment state and migration history have not been verified against production. Pushing to GitHub Pages does not install SQL or Edge Functions.
 
-## Payment hold
+## Runtime settings
 
-Both flux-auth.js and functions/_shared/release.ts lock this build. Keep DEPOSITS_MODE, PAYMENTS_MODE and PAID_GAMEPLAY off in the project too. Existing remote functions can still run their previous code until updated. Check outstanding orders before changing a running service.
+The browser uses server status. Missing modes default to off. Check for existing settings before deployment because an existing enabled mode takes effect immediately. Keep all modes off through staging and credential rotation.
+
+- PAID_GAMEPLAY=on enables paid moves.
+- DEPOSITS_MODE=mainnet requires HELIUS_API_KEY and a valid DEPOSIT_START_UNIX.
+- PAYMENTS_MODE=mainnet requires the signer, RPC and approved withdrawal limits below. The economy PDF does not define limits. Do not invent values.
+
+ Existing remote functions can still run their previous code until updated. Check outstanding orders before changing a running service.
 
 Use Supabase Edge Function Secrets for HELIUS_API_KEY and any signer material. The functions read SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY from the Supabase runtime. Never commit their secret values or put them in the browser. Rotate previously exposed keys before operating the service. Only the publishable key and project URL belong in flux-auth.js.
 
@@ -18,7 +24,7 @@ Back up the existing project and compare its schema, grants, constraints and app
 2. 20261226000200 adds payout staging and limits.
 3. 20261226000300 adds the gameplay ledger, updates balances and implements flux_move. Starting balance is zero.
 
-From the repository root, after reviewing the schema, deploy both locked functions to a staging project using the Supabase CLI.
+From the repository root, after reviewing the schema, deploy both functions to a staging project using the Supabase CLI.
 
     supabase functions deploy fluxgrid --project-ref "$STAGING_REF"
     supabase functions deploy flux-deposits --project-ref "$STAGING_REF"
@@ -46,4 +52,4 @@ These use fixtures, ephemeral keys and an in-memory database. Before any release
 
 ### Optional shared treasury
 
-PAYOUT_ADDRESS can equal the configured deposit treasury only with ALLOW_TREASURY_PAYOUTS=true and a matching signer. This flag alone never enables payments. Keep the release lock in place through staging. Reject self-transfers and keep the existing payout limits. A shared signer exposes all treasury funds if compromised. Rotate exposed credentials and review project access before provisioning any signer.
+PAYOUT_ADDRESS can equal the configured deposit treasury only with ALLOW_TREASURY_PAYOUTS=true and a matching signer. This flag alone never enables payments. Keep the modes off on production through staging. Reject self-transfers and keep the existing payout limits. A shared signer exposes all treasury funds if compromised. Rotate exposed credentials and review project access before provisioning any signer.
