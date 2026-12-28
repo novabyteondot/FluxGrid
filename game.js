@@ -17363,8 +17363,9 @@ void main() {
     te("linkWallet").disabled=connecting;
     const cash=te("cash");
     cash.hidden=true;
-    if(signedIn&&walletAddress&&!connecting)import("./payments.js?v=checks1")
-      .then(m=>m.openWallet(cash,account,walletProvider,walletAddress,pilot,setBalance))
+    if(signedIn&&walletAddress&&!connecting)import("./payments.js?v=sector2")
+      .then(m=>m.openWallet(cash,account,walletProvider,walletAddress,
+        pilot&&{...pilot,withdrawUnlocked:progression().sector>=1},setBalance))
       .catch(()=>{cash.hidden=false;cash.textContent="Transfers offline."});
   }
   function accountChanged(key){
@@ -17424,16 +17425,53 @@ void main() {
     }catch{status.textContent="Connection cancelled or unavailable."}
     finally{connecting=false;drawWallet()}
   }
+  let checkingUsername=null;
+  function showUsername(){
+    const name=signedIn?account?.username:"";
+    const badge=te("hubUsername");
+    badge.hidden=!signedIn;
+    badge.textContent=name||"Set username";
+    badge.title=name||"";
+    te("cloudIdentity").textContent=name?name+" · Cloud save":pilot?pilot.alias+" · Cloud save":"Sign in to play";
+    te("usernameForm").hidden=!signedIn||!!name;
+  }
+  function refreshUsername(){
+    showUsername();
+    if(!signedIn||!account?.readUsername||account.username||checkingUsername)return;
+    checkingUsername=account.readUsername().then(showUsername).catch(()=>{}).finally(()=>{checkingUsername=null});
+  }
   function pilotPanel(kind){
     const ranks=kind==="leaderboard",panel=te("pilotPanel");
     te("pilotHeading").textContent=ranks?"Global leaderboard":"Wallet";
     te("cloudIdentity").hidden=ranks;
     te("pilotRanks").hidden=!ranks;te("pilotWallet").hidden=ranks;
-    te("cloudIdentity").textContent=pilot?pilot.alias+" · Cloud save":"Sign in to play";
+    refreshUsername();
+    te("usernameForm").onsubmit=async event=>{
+      event.preventDefault();
+      const input=te("usernameInput"),button=te("saveUsername"),note=te("usernameNote");
+      if(!signedIn||button.disabled||account.username)return;
+      const name=input.value.trim();
+      if(name.length>20||!/^[\p{L}\p{N}][\p{L}\p{M}\p{N}_. -]*$/u.test(name)){
+        note.textContent="Start with a letter or number. You can also use spaces, dots, hyphens and underscores.";
+        return;
+      }
+      if(!confirm("Save “"+name+"” as your username? You can only choose once."))return;
+      input.disabled=button.disabled=true;
+      note.textContent="Saving username…";
+      try{
+        await account.saveUsername(name);
+        input.value="";
+        showUsername();
+      }catch{
+        note.textContent="Couldn’t confirm your username. Check your connection and try again.";
+      }finally{
+        input.disabled=button.disabled=false;
+      }
+    };
     te("switchSave").hidden=!privateSite||signedIn||playing;
     const login=te("accountAction"),info=te("accountInfo");
     login.hidden=info.hidden=!account;
-    login.textContent=signedIn?"Sign out of Supabase":"Sign in with Solana";
+    login.textContent=signedIn?"Sign out of account":"Sign in with Solana";
     info.textContent=restoreFailed?"Cloud save unavailable. Reload to retry.":signedIn?
       "Signed in · Disconnecting the wallet does not sign you out.":
       "Sign in with Solana to save progress. Other players will see your shortened wallet address and available game Credit on the leaderboard.";
@@ -17467,6 +17505,7 @@ void main() {
     panel.showModal();
   }
   function openCampaign(){
+    refreshUsername();
     te("showRanks").onclick=()=>pilotPanel("leaderboard");
     te("showWallet").onclick=()=>pilotPanel("wallet");
     ji.close();

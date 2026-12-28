@@ -37,10 +37,14 @@ const account={userId:'test',async request(path,body){
   throw Error(path)
 }}
 const el=new Element('section')
-async function render(){
-  await openWallet(el,account,provider,wallet,{paidReady:true,paidWallet:wallet},()=>{})
+async function render(withdrawUnlocked=true){
+  await openWallet(el,account,provider,wallet,{paidReady:true,paidWallet:wallet,withdrawUnlocked},()=>{})
   return el.children.find(node=>node.className==='withdrawal')
 }
+assert.equal(await render(false),undefined)
+assert.match(el.textContent,/Copy treasury address/)
+assert.match(el.textContent,/Refresh transfers/)
+assert.doesNotMatch(el.textContent,/Withdraw CYFUR/)
 const box=await render()
 assert.match(el.textContent,/Withdrawal · 500 Credit = 0.5 CYFUR · paid/)
 const button=box.children.find(node=>node.tag==='button')

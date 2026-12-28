@@ -99,7 +99,9 @@ async function openWallet(el,account,provider,wallet,pilot,setBalance){
     const direct=await account.request('flux-deposits').catch(()=>null)
     if(!current())return
     const accepts=direct?.enabled&&direct.treasury===vault.toString()&&direct.assetVerified===true
-    if(!live)el.append(accepts?' · Withdrawals offline.':' · Transfers offline. Do not send tokens.')
+    const showWithdrawal=pilot.withdrawUnlocked===true
+    if(!live&&!accepts)el.append(' · Transfers offline. Do not send tokens.')
+    else if(!live&&showWithdrawal)el.append(' · Withdrawals offline.')
     const note=document.createElement('p')
     note.setAttribute('role','status')
     function action(label,fn,parent=el){
@@ -113,7 +115,7 @@ async function openWallet(el,account,provider,wallet,pilot,setBalance){
       }
       return b
     }
-    if(live)withdrawalForm(el,status,available,action,withdraw)
+    if(live&&showWithdrawal)withdrawalForm(el,status,available,action,withdraw)
     el.append(note)
     if(!pilot.paidWallet&&record?.available>0)action('Use this wallet for gameplay',async()=>{
       if(!confirm('Start a paid campaign using this wallet? This replaces your cloud test progress.'))return

@@ -4,7 +4,32 @@
   const url="https://feldjydtilxlcpzzcfyd.supabase.co";
   const key="sb_publishable_kuR9tdrOQtUnOFLdetwSLw_A4lFBlRf";
   const {auth}=window.supabase.createClient(url,key,{auth:{detectSessionInUrl:false}});
-  let userId;
+  let userId,username="";
+  // User metadata is presentation only. It never authorizes account actions.
+  function profileName(value){
+    return typeof value==="string" && value.length<=20 && /^[\p{L}\p{N}][\p{L}\p{M}\p{N}_. -]*$/u.test(value)?value.trim():"";
+  }
+  async function readUsername(){
+    const id=userId;
+    if(!id)throw Error("401");
+    const {data,error}=await auth.getUser();
+    if(error||id!==userId||data?.user?.id!==id)throw Error("401");
+    username=profileName(data.user?.user_metadata?.fluxgrid_username)||username;
+    return username;
+  }
+  async function saveUsername(name){
+    const id=userId;
+    if(!id||!name||profileName(name)!==name)throw Error("Invalid username");
+    // Re-read before saving in case this account chose a name on another device.
+    const saved=await readUsername();
+    if(saved)return saved;
+    const current=await session();
+    if(current?.user?.id!==id||userId!==id)throw Error("401");
+    const {data,error}=await auth.updateUser({data:{fluxgrid_username:name}});
+    if(error||userId!==id||data?.user?.id!==id||profileName(data.user?.user_metadata?.fluxgrid_username)!==name)throw Error("Name not saved");
+    username=name;
+    return name;
+  }
   async function session(){
     const {data,error}=await auth.getSession();
     if(error)throw error;
@@ -57,9 +82,13 @@
   }
   window.fluxAccount={
     get userId(){return userId},
+    get username(){return username},
+    readUsername,saveUsername,
     request,
     async restore(){
-      userId=(await session())?.user.id;
+      const user=(await session())?.user;
+      userId=user?.id;
+      username=profileName(user?.user_metadata?.fluxgrid_username);
       return !!userId;
     },
     async signIn(provider,connectedAddress,approval){
@@ -93,6 +122,7 @@
         if(error)throw error;
         if(!data?.session)throw Error();
         userId=data.session.user.id;
+        username=profileName(data.session.user.user_metadata?.fluxgrid_username);
         stage="profile";
         const pilot=await request("pilot");
         if(!Array.isArray(pilot.best)||!Array.isArray(pilot.skips)||!Number.isSafeInteger(pilot.balance))throw Error();
@@ -111,7 +141,7 @@
       const {error}=await auth.signOut({scope:"local"});
       if(error)throw error;
       localStorage.removeItem("flux.supabase");
-      userId=null;
+      userId=null;username="";
       location.reload();
     }
   };
