@@ -1,4 +1,4 @@
-# FluxGrid for Android 1.2.6
+# FluxGrid for Android 1.2.7
 
 The Android app bundles the game in this repository and serves its assets locally in a WebView. The account, leaderboard and wallet features still use the network. The app targets Android 15 and supports Android 8.0 and later.
 
@@ -12,7 +12,7 @@ bash android/build.sh
 
 The unsigned package is written to `android/output/FluxGrid-unsigned.apk`. To generate an installable package, set `FLUXGRID_KEYSTORE` to the absolute path of your private signing keystore and run the same command. The alias defaults to `fluxgrid`. Set `FLUXGRID_KEY_ALIAS` if needed. The signer prompts for the password and writes `android/output/FluxGrid.apk`. Keep the signing material outside the repository. Use the original signing key for upgrades.
 
-Version 1.2.6 updates the 1.2.5 Player package (`io.github.novabyteondot.fluxgrid.player`). Use the Player key for this package. The earlier `.mobile` package remains a separate installation.
+Version 1.2.7 updates the 1.2.5 and 1.2.6 Player package (`io.github.novabyteondot.fluxgrid.player`). Use the Player key for this package. The earlier `.mobile` package remains a separate installation.
 
 ## Source layout
 

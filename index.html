@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head>
-<link rel="modulepreload" href="supabase/functions/fluxgrid/circuits.js"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>FluxGrid · Puzzle Adventure</title>
+<link rel="modulepreload" href="supabase/functions/fluxgrid/circuits.js?v=compact127"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>FluxGrid · Puzzle Adventure</title>
 <link rel="preload" href="flight.webp" as="image">
 <link rel="preload" href="ui.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="title.woff2" as="font" type="font/woff2" crossorigin>
@@ -591,6 +591,23 @@ body:has(#campaignHub[open],#storyPlayer[open],#pilotPanel[open]) #turnDevice{di
 #cloudIdentity{white-space:pre-wrap}
 @media(max-width:980px){#hubUsername:not([hidden]){max-width:100px}}
 @media(max-width:820px){#hubUsername:not([hidden]){max-width:min(27vw,160px)}}
+/* A fixed-width, non-interactive HUD leaves the camera controls free. */
+#levelTimer{
+ --clock:#86f6ff;--left:1;
+ position:fixed;top:max(3.2vh,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+ display:flex;align-items:center;justify-content:center;gap:.51em;pointer-events:none;
+ color:var(--clock);z-index:4;overflow:hidden;min-width:6.25em;padding:.34em .62em .44em;
+ font:700 clamp(14px,min(2.1vw,4.1vh),31px)/1.05 orbit,monospace;letter-spacing:.035em;
+ background:linear-gradient(115deg,#112d44f7,#071324f7);border:1px solid #5496ac;border-radius:.43em;
+ box-shadow:inset 0 0 .8em #21597370,0 .13em .62em #0006;
+}
+#levelTimer[hidden],body.replay #levelTimer{display:none}
+#levelTimer svg{width:1.04em;height:1.04em}
+#levelTimer::after{content:"";position:absolute;bottom:0;left:0;width:100%;height:.15em;
+ background:var(--clock);transform-origin:left;transform:scaleX(var(--left))}
+#levelTimer.urgent{--clock:#ffb28b;border-color:#f78661;background:linear-gradient(115deg,#412131f7,#210e19f7)}
+.clockTerms{font-size:clamp(14px,1.6vw,19px);color:#a8f5ff;line-height:1.25;margin:.5em 0}
+@media(orientation:portrait){#levelTimer{display:none}}
 /* Desktop browsers keep the portrait title upright on a wide display. */
 @media (orientation:landscape) and (hover:hover) and (pointer:fine){
   #opening.portraitArt{inset:0;transform:none;width:100%;height:100%}
@@ -634,6 +651,10 @@ body:has(#campaignHub[open],#storyPlayer[open],#pilotPanel[open]) #turnDevice{di
 <button id="doneOptions">Back</button>
 </dialog></section>
 <audio id="thunder" preload="auto" src="thunder.mp3"></audio><canvas id="sky"></canvas><canvas id="board"></canvas>
+<div id="levelTimer" role="timer" aria-label="Time remaining" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="8.5"/><path d="M10 1.7h4m-2 0V5m6.5 2L20 5m-8 4v5l3 1.5"/></svg>
+  <span id="clockValue">00:30</span>
+</div>
 <header><button id="levels" aria-label="Choose level"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span><small id="num"></small><span id="title"></span></span></button><section id="logo"><img src="mark.png" alt="FluxGrid · Puzzle Adventure"></section><output id="score" aria-live="polite" aria-label="Credit balance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="m12 7 4 5-4 5-4-5z"/></svg><b id="credits">0</b> Credit</output><section id="stats"><span id="stars"></span><div><svg viewBox="0 0 24 24"><path d="M14 1 4 14h7l-1 9 10-14h-7z"/></svg><span><small>MOVES</small><strong id="moves"></strong></span></div><div><svg viewBox="0 0 24 24"><path d="m12 1 8 10-8 12-8-12zM4 11l8 3 8-3M12 1v22"/></svg><span><small>SHARDS</small><strong id="shards"></strong></span></div></section><div><button id="home" aria-label="Reset camera" title="Reset view · Drag empty space to rotate"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg></button><button aria-label="Restart level" id="reset"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button><button id="help" aria-label="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3v.2"/></svg></button></div></header>
 
 <button id="fluxCheck" aria-label="Check routes with Flux"><span role="status" id="verdict"></span></button><div id="tip"></div><footer><div id="links" aria-live="polite"><i id="cyanLink">Cyan</i><button hidden id="assist">Flux Relay</button><i id="amberLink">Amber</i></div><button id="undo"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v2"/></svg>Undo</button><button id="relay"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20" stroke-width="3"/><path fill="currentColor" d="M1 1h6v6H1zm16 0h6v6h-6zM1 17h6v6H1zm16 0h6v6h-6z"/></svg><span id="relayText">Flux</span></button><button id="hint"><svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4"/></svg>Hint</button></footer><button id="play">Play level 10</button><aside id="turnDevice" role="status">
@@ -718,7 +739,7 @@ body:has(#campaignHub[open],#storyPlayer[open],#pilotPanel[open]) #turnDevice{di
 <p>Checking balances shares your public address with FluxGrid and its Solana RPC providers.</p>
 </section>
 </dialog>
-<dialog id="modal"></dialog><script src="offline.js?v=generator1"></script><script src="phantom-mobile.js?v=link1"></script><script src="startup.js?v=theme126"></script><script src="supabase.js"></script><script src="flux-auth.js?v=ranknames1"></script><script src="game.js?v=spectrum126"></script></body></html>
+<dialog id="modal"></dialog><script src="offline.js?v=generator1"></script><script src="phantom-mobile.js?v=link1"></script><script src="startup.js?v=theme126"></script><script src="supabase.js"></script><script src="flux-auth.js?v=timed127"></script><script src="game.js?v=compact127"></script></body></html>
 
 <!-- FluxGrid | Third-party notices
 The MIT License

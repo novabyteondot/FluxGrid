@@ -51,7 +51,8 @@
   async function request(path,body,signal){
     const current=await session();
     if(!current||current.user.id!==userId)throw Error("401");
-    const route=path==="credit-leaderboard"?"/rest/v1/rpc/flux_credit_leaderboard":
+    const route=path==="timed-play"?"/rest/v1/rpc/flux_timed_play":
+      path==="credit-leaderboard"?"/rest/v1/rpc/flux_credit_leaderboard":
       "/functions/v1/"+(path==="flux-deposits"?path:"fluxgrid/"+path);
     const res=await fetch(url+route,{
       method:body?"POST":"GET",cache:"no-store",redirect:"error",signal:signal||AbortSignal.timeout(10000),

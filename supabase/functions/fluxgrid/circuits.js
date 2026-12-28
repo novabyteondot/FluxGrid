@@ -159,11 +159,136 @@ const extensions = [
 ]
 
 const keys='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789αβγδεζηθικλμνξοπρστυφχψω'
-export function extraTier(id){
-  const entry=extensions[id-10]
+// Compact stages keep the two base routes on a five by five grid. Each
+// row adds the spare cells, traps, tier cuts, two more pairs and rail gaps.
+export const compactBoards=[
+  [["chijotsxy","edinmrwvu","vtdm","i","gqp","",""],"lb","",["z",[1],["in","jo"]],[-2,"bA","bAzE","IDCBGF"],["ty"]],
+  [["kfghcdej","bglqrwxyt","xdwr","g","io","h",""],"avsm","",["z",[2],["lq"]],[3,"vA","vAzEJKLGHC","DINM"],[]],
+  [["upqrmni","lqvwxyto","vymt","q","kj","","pg"],"shd","",["z",[1],["in"]],[-3,"dC","dCDINML","KJEzABGH"],[]],
+  [["ytsnojed","qpkfgbchi","thgs","","vml","",""],"ux","r",["z",[2],["kp","ns"]],[3,"xCuz","xCDINMLKJE","uzABGH"],[]],
+  [["rmnojedcb","hinstyx","tsmi","n","qw","y",""],"la","g",["z",[2],["mr","ns"]],[-2,"az","azABCDI","HGFE"],["sx"]],
+  [["qrmnojedc","instyxwv","reyj","n","u","","xb"],"hl","p",["z",[1],["in","jo"]],[3,"vA","CDINMLGF","BAzEJK"],[]],
+  [["abghmnoje","kpqvwxst","nvjo","","cr","",""],"yl","fu",["x",[1],["gh","vw"]],[3,"yD","yDIHMLK","zEFGBC"],[]],
+  [["lmrsty","onsxwvqpkfgb","tfqp","s","ca","k",""],"jhui","",["z",[1],["fk"]],[3,"uz","uzAFGHCD","INMLKJE"],[]],
+  [["lmrsty","onsxwvupkfgb","npxk","s","ah","","wc"],"ij","",["z",[1],["fk"]],[-2,"bA","BAFE","GHCD"],["af","mn"]],
+  [["hcbgfa","lkpuvwrsnij","cupn","","mqt","w","vo"],"ed","x",["x",[2],["rs"]],[3,"ez","ezEJKLMNIDC","ABGH"],[]],
+  [["wrsnojed","qvupkfg","rnkv","","tam","",""],"hc","l",["z",[1],["fk","jo"]],[-3,"cB","cBCDINMLKJEz","AFGH"],["ot","pq"]],
+  [["abghinot","pklmrsxy","skmg","","cuw","r",""],"dq","j",["z",[2],["kp","mr","ot"]],[-3,"dC","dCDINMLKFEz","HGBA"],[]],
+  [["rmnije","upklghcd","cljh","","vf","","po"],"wq","bs",["z",[2],["kp","mr"]],[2,"wB","wBAFE","DCHG"],["pq"]],
+  [["uvwxsnije","abghmrq","wnsr","","ly","",""],"dpof","c",["z",[1],["hm","in"]],[-3,"dC","dCBGFEJ","DIHMLK"],[]],
+  [["bghidejo","chmnsty","ngti","h","rl","s",""],"xf","",["z",[2],["ns"]],[3,"xC","xCDINMLKFE","zABGH"],["ij"]],
+  [["afglmrwxy","bcdijots","wrxd","","vn","","ok"],"eq","h",["x",[2],["cd","wx"]],[3,"ez","ezAFGHCD","NMLKJE"],[]],
+  [["klqrwxy","abghmnsto","sxtr","","pf","",""],"vi","j",["z",[1],["hm"]],[2,"vA","vAzE","FGBCDI"],[]],
+  [["gfklqrwx","ytonihcba","htfr","","psj","i",""],"dv","m",["z",[2],["lq","ot"]],[3,"vA","vABGHID","zEFKLMN"],[]],
+  [["rstojed","mnsxwvqpkf","pqxv","s","ay","","tc"],"guhl","",["z",[2],["kp","ns","ot"]],[3,"uz","uzABCHIN","MLGFEJ"],[]],
+  [["rmlgfk","abchinot","ignh","","qj","c","lp"],"sd","yw",["z",[1],["fk","gl","in"]],[-3,"dC","dCDINMLKFEz","ABGH"],["kl","ns"]],
+  [["uvqrmnot","lgbchinsxy","xhsmq","n","akw","","if"],"djp","",["z",[1],["gl","in"]],[-2,"dC","dCHI","zEFGB"],[]],
+  [["hijotyx","edinmlqpu","qmdot","i","vrk","j","nc"],"gsw","",["x",[1],["lm"]],[3,"yD","IDCBAzE","JKFGHMN"],["st"]],
+  [["mrstoj","nsxwvqpkf","okpwx","s","liu","","vh"],"yea","g",["x",[1],["vw"]],[3,"yDez","yDINMLKJE","ezAFGHC"],["kl"]],
+  [["glmrsxwvu","bchinoty","rwtim","","dqj","","lk"],"af","p",["z",[2],["mr","ot"]],[-3,"az","azEFKLMNIDC","ABGH"],[]],
+  [["klmhcdejo","glqpuvwx","duhec","l","rt","q","py"],"bfsn","",["z",[1],["gl","hm","jo"]],[-2,"bA","bAFE","GBCDI"],["mn","qv"]],
+  [["fglmnoty","hmrqvup","glrvn","m","aws","","qk"],"jix","",["z",[1],["gl","hm"]],[3,"xC","xCDINMLGF","KJEzAB"],[]],
+  [["hcdijo","bafglmrs","iadcl","","xqt","","fn"],"ew","k",["x",[2],["cd","rs"]],[3,"ez","ezEJKLGH","BCDINM"],[]],
+  [["fghmnotyx","bglkpuvw","olhtv","g","rjq","u","ks"],"ia","c",["z",[2],["kp","ot"]],[-3,"az","azABCHIN","JEFGLM"],[]],
+  [["mnotyx","hinsrwvup","isrvo","n","jk","","ug"],"qlc","",["z",[2],["ns","ot"]],[-2,"cB","cBCDI","HGFAz"],[]],
+  [["rsnojed","qpkfgbc","kjpns","","va","g","om"],"wilx","ut",["z",[1],["fk","jo"]],[3,"xCwB","xCDINMLGF","wBAzEJK"],["ij","kl"]],
+  [["jedihmlq","wxston","ihesd","","kc","",""],"gyvp","",["z",[2],["lq","ot"]],[3,"vAyD","vAzEJKLMHI","yDCBGF"],[]],
+  [["ghijotsxw","cdinmrqvu","ojdnm","i","fl","t",""],"yb","",["z",[1],["in","jo"]],[-3,"bA","bAzEJKL","FGBCDINM"],["ty"]],
+  [["qlmnidej","hmrsxyto","syxer","m","cv","","nk"],"wgp","",["z",[1],["hm","in"]],[2,"wB","wBAzE","DCHGF"],["ij","st"]],
+  [["xytojidcbg","uvqrsn","rojti","","ehm","",""],"fp","w",["x",[2],["cd","rs"]],[-3,"fApC","fAzEJKLMNID","pCBGF"],[]],
+  [["lmnstyxw","dihmrqvu","snytx","m","og","v",""],"pk","c",["x",[2],["hi","mn","wx"]],[-3,"pCkB","pCDINMLKJEzA","kBGF"],[]],
+  [["rmnojedcb","instyxw","eojts","n","lh","","ya"],"vq","",["z",[1],["in","jo"]],[3,"vA","vAzEJKLMHID","FGBC"],[]],
+  [["fghmnojed","instyxw","esxtg","n","kr","",""],"blv","c",["z",[1],["hm","in","jo"]],[-2,"bA","bAzE","FGBCDI"],[]],
+  [["lqrsnojid","mrwxyt","xwnsy","r","gk","q",""],"hp","",["z",[2],["lq","mr","ns"]],[3,"xC","IDCBGF","HMLKJEzA"],["in"]],
+  [["rstojidc","nsxwvup","oudiv","s","my","","wk"],"he","qb",["x",[2],["cd","rs","wx"]],[3,"ez","ezEFKLMNIDC","ABGH"],[]],
+  [["lqrsxytoj","inmrwvupk","xvmtq","r","d","y","ph"],"gf","e",["z",[1],["in","jo"]],[3,"xC","NIHCBAzE","GFKJ"],["ns","st"]],
+  [["snmhgba","klqrwxytoj","hrbxn","","pef","t",""],"cv","i",["z",[1],["hm","jo"]],[2,"vA","vAzE","FGBCDI"],["bc"]],
+  [["tsnmhgba","rwvupkl","gkmnp","","xi","h",""],"yoc","qf",["z",[1],["hm"]],[-3,"cB","cBGFEz","DIHMLKJ"],[]],
+  [["ihcbafkpq","glmrsxy","rabhx","","jnu","l","kt"],"dw","v",["z",[2],["kp","mr"]],[3,"wB","wBCHIN","zAFGLM"],["cd"]],
+  [["nihmlqvu","gbcdejot","qhbdi","","wsk","",""],"ry","f",["z",[2],["lq","ot"]],[3,"yD","yDIHMLKJEzA","FGBC"],[]],
+  [["chijotyxw","dinmrqvu","mthjx","i","gb","v",""],"pl","es",["x",[2],["hi","mn","wx"]],[-2,"pC","pCDI","HGBAzE"],["lm"]],
+  [["bchije","dinotyxwvqp","nhvxq","i","la","","yr"],"kusg","m",["x",[1],["bc","vw"]],[-3,"uDkB","uDCHGLK","kBAFEJ"],[]],
+  [["lmnstyx","afghmrwvup","trvus","m","ik","n",""],"boc","q",["x",[1],["gh","lm","vw"]],[3,"oB","oBCHIN","zAFGLM"],[]],
+  [["yxstojid","hcbafkl","jfbxk","","nge","i",""],"qmp","rw",["z",[2],["ot"]],[3,"yD","AFGHCD","INMLKJEz"],[]],
+  [["glmnije","hmrqvupkfa","liqru","m","sbd","j","nw"],"oc","",["z",[2],["kp","mr"]],[-2,"cB","cBAFE","GHCD"],["jo","pq"]],
+  [["chijots","dinmrqvu","jhnqr","i","gpe","o","vb"],"ylw","x",["z",[1],["in","jo"]],[3,"wByD","wBAzEJKLMNI","yDCHGF"],[]],
+  [["lmnijed","pqvwxsto","qmews","","ryh","t",""],"kg","u",["z",[2],["ot"]],[3,"vA","MNIDCBA","HGLKJEz"],[]],
+  [["afglmnsty","edihmrqvu","iqdfn","m","bpc","v","hw"],"xok","",["z",[2],["mr","ns"]],[3,"xC","xCDINMLGFA","KJEz"],["fk"]],
+  [["qrsnojidc","lmrwvup","jvdoi","r","hbt","s","mg"],"kx","",["z",[2],["mr","ns"]],[2,"xC","xCDI","EzABGH"],[]],
+  [["jotsxwrml","bgfkpqvu","sqxow","","ai","p","fn"],"ey","ch",["z",[2],["kp","mr","ot"]],[3,"yD","yDIHMLKJ","BGFEz"],[]],
+  [["qrmnojedc","hinsty","sdreo","n","lg","m",""],"xw","",["x",[2],["cd","hi","mn"]],[3,"yD","AFGHCD","EJKLMNI"],[]],
+  [["rstojedcb","ghmnsxy","ntxom","s","afw","e","cq"],"il","",["z",[1],["hm","jo"]],[3,"xC","NMLKJEzABC","DIHGF"],["di"]],
+  [["kpqrwxyt","ihmlqvu","mxvph","q","cos","w",""],"dnfj","g",["x",[1],["lm","qr"]],[-2,"fA","fABCDI","zEFGH"],["mn"]],
+  [["bglmnije","hmrsxyto","txgrl","m","qa","i","jf"],"kc","",["z",[1],["gl","hm","in"]],[-3,"cB","cBAzEJKLMNI","FGHCD"],[]],
+  [["pqrwxytonidc","fklqvu","lyxvk","q","hjs","d","tm"],"gaeb","",["z",[1],["fk","in"]],[-3,"bAaz","bABGHIN","azEFKLM"],[]],
+  [["pklmnoty","bafglqrwx","trgqm","l","vih","o","ku"],"cj","s",["z",[2],["kp","lq","ot"]],[-3,"cB","cBAFEJ","DCHGLK"],["bg"]],
+  [["glmnije","hmrwvupk","ujpiw","m","cbs","r",""],"qxo","",["z",[1],["gl","hm","in"]],[2,"xC","xCDI","EzABGH"],["pq","qr"]],
+  [["uvwrsty","abghmnsx","mnhbv","s","lo","r","wq"],"fi","pc",["x",[2],["mn","rs"]],[-3,"fA","fAzEJKLGHC","MNID"],[]],
+  [["kfghcdej","bglmrsxy","lecrh","g","niq","d","mo"],"tp","",["z",[2],["mr"]],[-3,"eD","HCBAzE","DINMLGF"],[]],
+  [["ytsnmrqv","ihglkpu","tphln","","cb","","sd"],"fo","wx",["z",[1],["gl"]],[3,"yD","DIHMLK","CBGFEJ"],["no","rs"]],
+  [["lmnijed","hmrqvupkf","jvque","m","gs","r",""],"ac","",["x",[2],["mn"]],[-2,"az","azEFGHI","ABCD"],[]],
+  [["rmnojed","instyxwv","sojmw","n","ch","","el"],"uq","",["x",[2],["mn","wx"]],[-3,"uD","uDINMLG","JEFABCH"],["sx"]],
+  [["klmhidejo","bglqpu","gpdhm","l","rv","e",""],"ta","c",["z",[1],["gl","hm","jo"]],[-3,"az","azEJKLGHIN","FABCD"],[]],
+  [["kfghcde","bglmrsxy","lcrfh","g","ja","d","mi"],"ntqp","",["x",[2],["cd","rs"]],[-3,"pC","pCDINMLKFEz","HGBA"],[]],
+  [["fghidejot","bglmrsxy","idxmo","g","nq","j","ha"],"wc","k",["x",[2],["hi","rs"]],[2,"tC","GHCD","EFAB"],["ij"]],
+  [["lmnijedc","ghmrqvu","hienv","m","bf","q","js"],"ow","k",["z",[1],["hm","in"]],[3,"wB","wBCHIN","zAFGLM"],["di"]],
+  [["ejotsxw","nmrqvupkf","krsop","","ag","m","xi"],"ydh","",["z",[1],["fk","jo"]],[-3,"dC","dCHGFAz","INMLKJE"],["pq","ty"]],
+  [["mrstojidc","nsxwvqpk","jropd","s","beh","i","wy"],"lu","",["z",[1],["jo"]],[3,"uz","uzAFGHCD","JKLMNI"],[]],
+  [["upqlmhij","edinotsxwv","plsox","i","rg","q","wy"],"kc","",["x",[1],["lm","vw"]],[-2,"kB","kBAzE","DCHGF"],[]],
+  [["onsrwv","jedchglq","nhcwl","","px","","ri"],"kmft","u",["z",[2],["lq","ns"]],[3,"vA","KJEzABCH","NMLGF"],[]],
+  [["pqrsnojidc","glmrwvu","mjvws","r","eht","d","ik"],"bfx","",["z",[2],["mr","ns"]],[3,"xC","xCDINML","HGBAzEJK"],["in"]],
+  [["hmrsty","nsxwvqlkf","vqxmw","s","ci","","la"],"pugo","",["x",[2],["rs","wx"]],[-3,"pCuD","pCBGFEz","uDIHMLKJ"],[]],
+  [["hmnotyx","jinsrwvqpk","tsmpv","n","ue","o","qg"],"lc","fd",["z",[2],["kp","ns","ot"]],[-2,"cB","cBAFE","GHCD"],["lm","qr"]],
+  [["afglmnstyx","chmrqpk","flrnt","m","ub","y","go"],"dv","w",["z",[1],["gl","hm"]],[-3,"dC","dCBAzEJK","FGLMNID"],[]],
+  [["pqrwxyton","fklqvu","tkyvl","q","gm","w","xa"],"ji","s",["z",[2],["lq","ot"]],[3,"yD","zEFGBC","LMHID"],[]],
+  [["lmnojed","bchinstyxw","ymesh","n","r","o","iq"],"gk","av",["z",[1],["in","jo"]],[-3,"cB","BCDINMLKJE","zAFGH"],["gh","sx"]],
+  [["qvwxsto","rmlgfabc","lgtwa","","dhn","f",""],"uy","k",["x",[1],["bc","lm","vw"]],[-2,"uD","uDIHGFE","CBAz"],[]],
+  [["tsnmhgbaf","uvqrwxy","qwgxh","","ck","b","np"],"ol","i",["x",[1],["gh","qr"]],[3,"oB","oBAzEJKL","FGHMN"],[]],
+  [["abglmrsxy","tonihcde","hmgcn","","j","r","bf"],"kw","q",["z",[2],["mr","ot"]],[3,"wB","wBAzEJKLMNID","FGHC"],[]],
+  [["bchmlkf","otsxwvupq","twpsh","","ir","","cy"],"dn","ja",["z",[1],["fk","hm"]],[-3,"dC","dCDINMLGF","BAzEJK"],[]],
+  [["rstojidc","mnsxwvqpk","wjotq","s","bf","i",""],"hl","",["z",[2],["kp","ns","ot"]],[2,"xC","BCHI","GFAz"],[]],
+  [["kpqrwxsnoj","ghmlqvu","hvlpw","q","et","","ni"],"fy","c",["z",[1],["hm","jo"]],[3,"yD","yDINMLKJEzAB","CHGF"],["mr","rs"]],
+  [["qrsnojidc","lmrwvup","insmv","r","xeg","j",""],"bh","kt",["z",[1],["jo"]],[-3,"bA","bABGHMN","zEFKL"],[]],
+  [["klghcba","stojide","cbtgl","","np","i","hr"],"xmqy","f",["x",[1],["bc","gh"]],[3,"yD","yDIHMLKJEzA","CBGF"],[]],
+  [["klmhide","fglqrsxyt","rqmiy","l","wv","s","hb"],"cjan","",["z",[1],["gl","hm"]],[-2,"cBaz","cBCHI","azAFG"],["ij","st"]],
+  [["pqrwxyto","edihmlqvu","xvydl","q","ks","r","mn"],"gc","j",["z",[2],["lq","ot"]],[-3,"cB","cBAzEJK","CDINMLGF"],["gh"]],
+  [["upqlmhide","rwxyton","modqw","","jks","h","yv"],"gc","",["x",[2],["hi","wx"]],[-3,"uD","AzEJKL","FGBCDINM"],["gh"]],
+  [["chijotyx","dinsrwv","jrywn","i","eb","s","om"],"guq","",["z",[1],["in","jo"]],[3,"uz","uzEJKLMNID","CHGFA"],["qr"]],
+  [["qrsxytojid","lmrwvup","smuwt","r","kn","o","xe"],"gh","c",["x",[2],["rs"]],[-2,"pC","ABCHI","GFEz"],[]],
+  [["bgfkpu","styxwvql","qwvfg","","nh","","pr"],"ca","om",["z",[2],["kp","lq"]],[-3,"cBaz","cBCDINMLKJE","azAFGH"],[]],
+  [["rmnojedc","hinstyx","ioeds","n","gw","m","yb"],"lq","",["z",[1],["in","jo"]],[3,"xC","MLGFAz","BCHIN"],["lm","sx"]],
+  [["upqrmnije","lqvwxst","rjixn","q","ykh","","mo"],"dg","",["z",[2],["lq","mr"]],[-3,"dC","dCDINMLGF","KJEzAB"],["xy"]],
+  [["fghmnoj","cbglkpuvw","hnlpu","g","sxi","v","ke"],"qa","t",["z",[1],["gl","hm","jo"]],[-2,"az","azABCDI","HGFE"],[]],
+  [["fklmhide","glqpuvwx","kwiqv","l","sjb","d","hc"],"na","",["z",[1],["fk","gl","hm"]],[-3,"az","azAFGHC","EJKLMNID"],["qv"]],
+  [["ghinotsxwr","dchmlkpu","spclt","h","qfj","i","ov"],"ey","b",["x",[2],["cd","hi","wx"]],[3,"yDez","yDIHGBA","ezEFKLMN"],["ns"]],
+  [["kpqrwxyton","dchmlqvu","vclyp","q","bf","t","wg"],"se","ji",["z",[2],["kp","lq","ot"]],[-3,"eD","eDIHMLK","zEFGBC"],[]],
+  [["fgbchide","puvwrsnoj","ohrbn","","tl","s",""],"kx","",["z",[2],["ns"]],[2,"xC","xCDI","HGBAzE"],[]],
+  [["bchije","dinotyxwrq","hcxtj","i","mas","r","yl"],"gv","p",["z",[1],["in"]],[3,"vA","vAzEJKLMHID","CBGF"],[]],
+  [["lqrsnidej","mrwxyto","ynqts","r","gkc","w","xv"],"hp","",["x",[2],["rs","wx"]],[-3,"pC","pCBAFEJ","KLGHIN"],["ij"]],
+  [["vupklghc","otsxwrq","lwxrs","","dy","g","pm"],"fijb","n",["z",[1],["gl"]],[-3,"bA","bAzEJKLGH","MNIDCB"],[]],
+  [["klqrsxyt","jinmrwv","wmlsq","r","epo","x",""],"dhf","ug",["z",[1],["in"]],[-2,"dC","dCDI","EzABGH"],["lm","st"]],
+  [["pklghijed","bchmnsty","cskni","h","ao","g","lr"],"qx","",["z",[2],["kp","ns"]],[3,"xC","xCDINMLKFEz","HGBA"],[]],
+  [["lmnstyxw","ghmrqvup","vuhqx","m","co","t",""],"kf","ib",["x",[2],["mn","wx"]],[-3,"kBfA","kBCHIN","fAzEJKLG"],["pq","sx"]],
+  [["lmnijedc","hmrqpuv","qrnud","m","kg","j","ib"],"os","",["x",[1],["lm","qr"]],[3,"oB","oBCDINMLKJ","HGFAz"],["di","qv"]],
+  [["qlmnijedc","hmrsxyto","iedyt","m","kp","j","xg"],"bw","v",["z",[1],["hm","in"]],[2,"wB","wBCHI","GFAz"],[]],
+  [["mnojedcbg","insrwxy","exjcs","n","lv","w","bq"],"fat","h",["z",[2],["ns"]],[-3,"az","azABCDINML","HGFKJ"],[]],
+  [["onmhcde","lqrwxyt","qndcx","","vsg","w",""],"kp","bi",["z",[1],["hm"]],[3,"yD","LMNIDC","KJEzABGH"],["kp"]],
+  [["uvwxstoj","kpqlmhide","xqhmw","","cy","o","sg"],"fn","r",["z",[2],["kp","lq","ot"]],[-3,"dC","DCBAzEJ","IHMLKF"],["kl","mn"]],
+  [["ejonsrw","vupklghc","norgp","","fx","u","ld"],"btq","m",["x",[1],["gh"]],[2,"tC","tCBAFE","GHID"],[]],
+  [["pkfgba","hcdejotsxw","oxcgb","","inr","","dl"],"vm","qy",["x",[2],["cd","wx"]],[3,"oB","IDCBGF","HMLKJEzA"],[]],
+  [["klqrsnojedc","hmrwxyt","osxyl","r","ifv","e",""],"bpg","",["x",[2],["cd","rs","wx"]],[-3,"pC","pCBAFEJ","KLGHID"],["bg"]],
+  [["cbglmnije","hmrsxyt","gnrib","m","afk","","jq"],"od","w",["x",[2],["mn","rs"]],[3,"oB","oBAzEJK","FGLMNIDC"],["di","st"]],
+  [["lqrsxyt","inmrwvupkfg","xuspv","r","ohb","w",""],"ad","j",["z",[2],["kp","lq","mr"]],[-2,"azdC","azEFGB","dCHI"],[]],
+  [["qlgfabc","vwrsnoj","olfws","","itd","r","ge"],"phxu","m",["z",[1],["gl","jo"]],[3,"uzxC","uzEFKLMHID","xCBG"],[]],
+  [["fghmnoj","cbglkpuvw","bpnhv","g","req","k","mi"],"sxa","",["z",[1],["gl","hm","jo"]],[-3,"az","azEJKLMHID","CBGF"],["hi"]],
+  [["qlmnijedc","ghmrsxy","xnldj","m","vwf","e","ip"],"ok","tb",["x",[1],["gh","lm"]],[3,"oB","oBAzEJK","CDINMLGF"],["di"]],
+]
+
+export function extraTier(id,compact=false){
+  const entry=compact&&id>=40?compactBoards[id-40][4]:extensions[id-10]
   if(!entry)return null
   const [depth,links,...paths]=entry
-  const size=id<40?5:7, first=size*size
+  const size=compact||id<40?5:7, first=size*size
   const ramps=links.match(/../g)
   const tiles=[...new Set(paths.join(''))].filter(k=>keys.indexOf(k)>=first).join('')
   return {size,depth,ramps,tiles,paths}
@@ -188,8 +313,7 @@ export function tierGrid(tier,axis){
 // The new routes use a separate tier with ramps terminating at the original
 // boundary. The same move total is required by every solution of that tier.
 // This preserves the star calculation of installed two-route clients.
-export function validExtraRoutes(id,paths,base){
-  const tier=extraTier(id)
+export function validExtraRoutes(id,paths,base,tier=extraTier(id)){
   if(!Array.isArray(paths))return false
   if(!tier)return paths.length===0
   const {tiles,ramps,size}=tier

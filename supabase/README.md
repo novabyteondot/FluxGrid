@@ -1,5 +1,12 @@
 # FluxGrid backend
 
+## Timed compact boards in Player 1.2.7
+
+On a project that already runs paid gameplay, apply [the timed boards migration](migrations/20261228000200_timed_boards.sql) in the SQL Editor. The web game and APK use the existing boards until the new RPC becomes available. Reopen the game after applying it. No Edge Function or secret changes are needed.
+
+The existing entry purchase authorizes one timed attempt. The deadline persists through app switches and reloads. A correct submission reaches the server when the player presses Connect Cores, before the scan. A timeout clears the attempt without a ledger debit or a bonus. The next entry uses the existing price. A player still on the previous build can finish an untimed attempt there. Open an already timed attempt in the updated game.
+
+
 These are the workspace sources for the existing Supabase project. Deployment state and migration history have not been verified against production. Pushing to GitHub Pages does not install SQL or Edge Functions.
 
 ## Runtime settings

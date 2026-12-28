@@ -22,7 +22,7 @@ Earn one star for connecting every pair, one for collecting every purple shard a
 
 ## Campaign and credits
 
-The campaign has **160 levels across eight sectors**. Clear all 20 levels in a sector to unlock its replay menu and open the next sector. The boards begin with two crystal pairs. Levels 11, 41, 81 and 121 add a new colour each, up to six pairs. There is no countdown. Each attempt costs credits, including retries. A one-star clear returns zero credits. Two- and three-star clears return a bonus to your balance. Hints cost about 25% of entry and skips cost about 150%, rounded to whole credits.
+The campaign has **160 levels across eight sectors**. Clear all 20 levels in a sector to unlock its replay menu and open the next sector. The boards begin with two crystal pairs. Levels 11–40 use three pairs. Levels 41–160 use four pairs on compact boards. The timer at the top counts down from 30 seconds on Levels 1–40, 40 seconds on Levels 41–120 and 60 seconds on Levels 121–160. Submit your solution with Connect Cores before zero. A timeout ends the attempt with no additional charge. You can pay the usual entry fee to retry. Each attempt costs credits, including retries. A one-star clear returns zero credits. Two- and three-star clears return a bonus to your balance. Hints cost about 25% of entry and skips cost about 150%, rounded to whole credits.
 
 | Sector | Levels | Entry (Credit) | 2 stars (Credit) | 3 stars (Credit) |
 | --- | --- | ---: | ---: | ---: |
