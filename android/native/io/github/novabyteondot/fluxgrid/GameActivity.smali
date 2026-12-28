@@ -9,6 +9,8 @@
 
 .field private game:Landroid/webkit/WebView;
 
+.field private music:Lio/github/novabyteondot/fluxgrid/GameMusic;
+
 .field private paused:Z
 
 .field private phantom:Lio/github/novabyteondot/fluxgrid/PhantomLinks;
@@ -148,6 +150,24 @@
     return-object v0
 .end method
 
+.method private syncMusic()V
+    .locals 2
+    iget-object v0, p0, Lio/github/novabyteondot/fluxgrid/GameActivity;->music:Lio/github/novabyteondot/fluxgrid/GameMusic;
+    if-eqz v0, :done
+    iget-boolean v1, p0, Lio/github/novabyteondot/fluxgrid/GameActivity;->paused:Z
+    if-nez v1, :pause
+    iget-object v1, p0, Lio/github/novabyteondot/fluxgrid/GameActivity;->studio:Landroid/webkit/WebView;
+    if-nez v1, :pause
+    const/4 v1, 0x1
+    goto :apply
+    :pause
+    const/4 v1, 0x0
+    :apply
+    invoke-virtual {v0, v1}, Lio/github/novabyteondot/fluxgrid/GameMusic;->foreground(Z)V
+    :done
+    return-void
+.end method
+
 # Keep the page's music state in sync even when WebView skips visibilitychange.
 .method private static pausePage(Landroid/webkit/WebView;)V
     .locals 2
@@ -184,6 +204,7 @@
     const/4 v0, 0x0
 
     iput-object v0, p0, Lio/github/novabyteondot/fluxgrid/GameActivity;->studio:Landroid/webkit/WebView;
+    invoke-direct {p0}, Lio/github/novabyteondot/fluxgrid/GameActivity;->syncMusic()V
 
     iget-object v0, p0, Lio/github/novabyteondot/fluxgrid/GameActivity;->game:Landroid/webkit/WebView;
 
@@ -279,6 +300,12 @@
 
     invoke-virtual {v0, v1}, Landroid/webkit/WebView;->setWebViewClient(Landroid/webkit/WebViewClient;)V
 
+    if-nez p1, :skipMusic
+    new-instance v1, Lio/github/novabyteondot/fluxgrid/GameMusic;
+    invoke-direct {v1, v0}, Lio/github/novabyteondot/fluxgrid/GameMusic;-><init>(Landroid/webkit/WebView;)V
+    iput-object v1, p0, Lio/github/novabyteondot/fluxgrid/GameActivity;->music:Lio/github/novabyteondot/fluxgrid/GameMusic;
+    invoke-direct {p0}, Lio/github/novabyteondot/fluxgrid/GameActivity;->syncMusic()V
+    :skipMusic
     iget-object p1, p0, Lio/github/novabyteondot/fluxgrid/GameActivity;->container:Landroid/widget/FrameLayout;
 
     new-instance v1, Landroid/widget/FrameLayout$LayoutParams;
@@ -466,6 +493,7 @@
     move-result-object v0
 
     iput-object v0, p0, Lio/github/novabyteondot/fluxgrid/GameActivity;->studio:Landroid/webkit/WebView;
+    invoke-direct {p0}, Lio/github/novabyteondot/fluxgrid/GameActivity;->syncMusic()V
 
     const-string v1, "https://novabyteondot.github.io/FluxGrid/#cyfur"
 
@@ -734,6 +762,10 @@
 
 .method protected onDestroy()V
     .registers 3
+    iget-object v0, p0, Lio/github/novabyteondot/fluxgrid/GameActivity;->music:Lio/github/novabyteondot/fluxgrid/GameMusic;
+    if-eqz v0, :noMusic
+    invoke-virtual {v0}, Lio/github/novabyteondot/fluxgrid/GameMusic;->close()V
+    :noMusic
 
     iget-object v0, p0, Lio/github/novabyteondot/fluxgrid/GameActivity;->studio:Landroid/webkit/WebView;
 
@@ -785,6 +817,7 @@
     const/4 v0, 0x1
 
     iput-boolean v0, p0, Lio/github/novabyteondot/fluxgrid/GameActivity;->paused:Z
+    invoke-direct {p0}, Lio/github/novabyteondot/fluxgrid/GameActivity;->syncMusic()V
 
     iget-object v0, p0, Lio/github/novabyteondot/fluxgrid/GameActivity;->studio:Landroid/webkit/WebView;
 
@@ -814,6 +847,7 @@
     const/4 v0, 0x0
 
     iput-boolean v0, p0, Lio/github/novabyteondot/fluxgrid/GameActivity;->paused:Z
+    invoke-direct {p0}, Lio/github/novabyteondot/fluxgrid/GameActivity;->syncMusic()V
 
     invoke-direct {p0}, Lio/github/novabyteondot/fluxgrid/GameActivity;->immersive()V
 
@@ -843,6 +877,7 @@
     if-eqz p1, :cond_8
 
     invoke-direct {p0}, Lio/github/novabyteondot/fluxgrid/GameActivity;->immersive()V
+    invoke-direct {p0}, Lio/github/novabyteondot/fluxgrid/GameActivity;->syncMusic()V
 
     :cond_8
     return-void

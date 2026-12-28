@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">FluxGrid</string>
+    <string name="app_name">FluxGrid 1.2.6</string>
     <color name="navy">#071528</color>
     <item type="mipmap" name="ic_launcher">@drawable/flux</item>
     <style name="BaseGameTheme" parent="@android:style/Theme.Material.NoActionBar">

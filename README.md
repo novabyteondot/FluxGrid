@@ -8,7 +8,7 @@ Route coloured plasma through a 3D grid of bridges, firewalls and vortex traps. 
 
 1. Select a level and review the entry fee. On mobile, turn your device to landscape for the board.
 2. Tap a crystal and drag across adjacent tiles, or tap each tile in sequence. Resume from the glowing tip or trace backward to erase.
-3. Use lit ramps to change tiers and raised bridges to cross paths. Avoid vortexes that absorb your beam. Where available, use Flux Relay to bridge a gap or absorb a firewall.
+3. Use lit ramps to change tiers and raised bridges to cross paths. On 60 levels, missing ramps and red rails leave one solution. Draw the pairs in any order and from either end. Avoid vortexes that absorb your beam. Where available, use Flux Relay to bridge a gap or absorb a firewall.
 4. Tap **Flux** or **Connect Cores** at any time. If Flux says **Try again**, finish the missing route and scan again.
 
 Earn one star for connecting every pair, one for collecting every purple shard and one for finishing within the move target.

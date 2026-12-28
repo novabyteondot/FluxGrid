@@ -1,9 +1,8 @@
 // One continuous theme across the title, campaign and puzzle board.
 window.fluxTheme=(()=>{
-  const music=new Audio();
-  music.loop=true;
-  music.preload="none";
-  music.src="theme.m4a";
+  // The packaged app owns a native loop. Only its volume goes over the
+  // bridge. Browsers and devices without the native player use HTML audio.
+  let native=window.FluxAudio, music=null, lastTime=0;
   let volume=1;
   try{
     const stored=localStorage.getItem('flux.volume');
@@ -14,7 +13,7 @@ window.fluxTheme=(()=>{
     window.fluxVolume=volume;
     slider.value=Math.round(volume*100);
     document.getElementById('volumeValue').textContent=slider.value+'%';
-    music.volume=volume;music.muted=volume===0;
+    if(music){music.volume=volume;music.muted=volume===0}
     for(const video of document.querySelectorAll('video'))video.volume=volume;
     window.dispatchEvent(new Event('fluxvolume'));
   }
@@ -25,52 +24,97 @@ window.fluxTheme=(()=>{
   };
   apply();
   const holds=new Set(["opening"]);
-  const canPlay=()=>!document.hidden&&!holds.size&&volume>0;
-  // One player and one watchdog. Checking the playhead also catches Android
-  // restoring a WebView with paused=false but no actual media progress.
-  let watchdog=0, previous=null, stalled=0, lastTime=0;
+  let androidPaused=false,pageHidden=false,background=false;
+  let watchdog=0,wake=0,previous=null,stalled=0;
+  const permitted=()=>!holds.size&&volume>0;
+  const canPlay=()=>permitted()&&!background&&!document.hidden;
+  function savePosition(){
+    if(music&&Number.isFinite(music.currentTime)&&music.currentTime>0)
+      lastTime=music.currentTime;
+  }
+  function releasePlayer(){
+    if(!music)return;
+    savePosition();
+    const old=music;music=null;
+    old.pause();old.removeAttribute("src");old.load();
+  }
   function playIfNeeded(){
-    if(canPlay()&&music.paused)music.play().catch(()=>{});
+    if(native||!canPlay())return;
+    if(!music){
+      const audio=music=new Audio();
+      audio.loop=true;audio.volume=volume;
+      if(lastTime>0)audio.addEventListener("loadedmetadata",()=>{
+        if(music===audio&&lastTime<audio.duration){
+          try{audio.currentTime=lastTime}catch{}
+        }
+      },{once:true});
+      audio.src="theme.m4a";
+    }
+    if(music.paused)music.play().catch(()=>{});
   }
   function recover(){
-    if(!canPlay()){syncMusic();return}
-    const now=music.currentTime;
-    if(!music.error&&now>0)lastTime=now;
-    if(music.error||(!music.seeking&&!music.paused&&music.readyState>=2&&now===previous)){
-      if(music.error||++stalled>=2){
-        music.load();
-        if(lastTime>0)music.currentTime=lastTime;
-        stalled=0;
-      }else music.pause();
-    }else stalled=0;
-    previous=now;
+    if(!canPlay()||native)return;
+    // A WebView may leave play() pending indefinitely without an error.
+    const time=music?.currentTime;
+    stalled=music&&time===previous?stalled+1:0;
+    if(music?.error||stalled>=2){
+      releasePlayer();stalled=0;
+    }
+    previous=time;
     playIfNeeded();
   }
   function syncMusic(){
+    if(native){
+      try{
+        // The Activity suspends playback independently of the page. This
+        // preserves the desired volume even if the WebView misses resume.
+        if(native.setLevel(permitted()?Math.round(volume*100):0))return;
+      }catch{}
+      native=null;
+    }
     if(!canPlay()){
-      clearInterval(watchdog);watchdog=0;
+      clearInterval(watchdog);watchdog=0;clearTimeout(wake);
       previous=null;stalled=0;
-      if(music.currentTime>0)lastTime=music.currentTime;
-      music.pause();
+      if(background)releasePlayer();
+      else if(music){savePosition();music.pause()}
       return;
     }
-    if(!watchdog){
-      previous=music.currentTime;
-      watchdog=setInterval(recover,3000);
+    if(!watchdog)watchdog=setInterval(recover,3000);
+    playIfNeeded();
+  }
+  function lifecycle(){
+    const hidden=androidPaused||pageHidden||document.hidden;
+    if(hidden!==background){
+      background=hidden;
+      window.dispatchEvent(new Event(hidden?"fluxsuspend":"fluxresume"));
     }
-    if(music.error)recover();
-    else playIfNeeded();
+    syncMusic();
+    if(!hidden&&!native&&canPlay()){
+      clearTimeout(wake);
+      wake=setTimeout(playIfNeeded,450);
+    }
   }
   function setHold(reason,pause){
+    if(reason==="android"){
+      androidPaused=pause;
+      if(!pause)pageHidden=false;
+      lifecycle();
+      return;
+    }
     if(pause)holds.add(reason);else holds.delete(reason);
     syncMusic();
   }
-  document.addEventListener("visibilitychange",syncMusic);
-  window.addEventListener("pagehide",()=>setHold("page",true));
-  window.addEventListener("pageshow",()=>setHold("page",false));
-  window.addEventListener("focus",syncMusic);
-  document.addEventListener("resume",syncMusic);
-  // A puzzle drag need never produce a click. Capture the gesture before the board.
+  window.addEventListener("fluxaudiofallback",()=>{native=null;syncMusic()});
+  document.addEventListener("visibilitychange",lifecycle);
+  window.addEventListener("pagehide",()=>{pageHidden=true;lifecycle()});
+  document.addEventListener("freeze",()=>{pageHidden=true;lifecycle()});
+  function foreground(){
+    if(!document.hidden)pageHidden=false;
+    lifecycle();
+  }
+  window.addEventListener("pageshow",foreground);
+  window.addEventListener("focus",foreground);
+  document.addEventListener("resume",()=>{pageHidden=false;lifecycle()});
   for(const event of ["pointerdown","pointerup","keydown","click"]){
     document.addEventListener(event,playIfNeeded,true);
   }

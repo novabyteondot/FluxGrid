@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="io.github.novabyteondot.fluxgrid.mobile" android:versionCode="7" android:versionName="1.2.4">
+    package="io.github.novabyteondot.fluxgrid.player" android:versionCode="9" android:versionName="1.2.6">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -19,7 +19,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="io.github.novabyteondot.fluxgrid.mobile" android:host="phantom" android:path="/return" />
+                <data android:scheme="io.github.novabyteondot.fluxgrid.player" android:host="phantom" android:path="/return" />
             </intent-filter>
         </activity>
     </application>
