@@ -83,7 +83,7 @@
   window.fluxAccount={
     get userId(){return userId},
     get username(){return username},
-    readUsername,saveUsername,
+    profileName,readUsername,saveUsername,
     request,
     async restore(){
       const user=(await session())?.user;

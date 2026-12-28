@@ -1,4 +1,4 @@
-# FluxGrid for Android 1.2.2
+# FluxGrid for Android 1.2.3
 
 The Android app bundles the game in this repository and serves its assets locally in a WebView. The account, leaderboard and wallet features still use the network. The app targets Android 15 and supports Android 8.0 and later.
 

@@ -430,7 +430,9 @@ body.opening> :not(#opening){display:none!important}
 #pilotRanks #myRank{background:linear-gradient(120deg,#11415b,#112846);border:1px solid #3daabd;border-radius:12px;padding:12px 14px;margin-bottom:12px}
 #myRank span,#myRank small{color:#c6e8f0;letter-spacing:0;font:600 15px raj}
 #myRank strong{font:700 clamp(18px,4.8vw,22px) raj;color:#85fff7;display:block}
-#myRank div:last-child{text-align:right}
+#myRank div:first-child{flex-shrink:0}
+#myRank div:last-child{text-align:right;min-width:0;overflow-wrap:anywhere}
+#pilotRanks .rankName{font:700 16px/1.2 raj,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:0;text-transform:none}
 #pilotPanel #rankTable{table-layout:fixed}
 #pilotPanel #rankTable th{font-size:15px;color:#a5c6de}
 #pilotPanel #rankTable :is(td,th){padding:10px 6px;overflow-wrap:anywhere}
@@ -664,10 +666,10 @@ body:has(#campaignHub[open],#storyPlayer[open],#pilotPanel[open]) #turnDevice{di
 <button id="rankWallet" hidden>Open wallet</button>
 <div id="myRank" hidden>
   <div><span>Your rank</span><strong id="myPosition"></strong></div>
-  <div><small id="myRankAddress"></small><strong id="myRankCredit"></strong></div>
+  <div><small id="myRankName"></small><strong id="myRankCredit"></strong></div>
 </div>
 <table id="rankTable" hidden aria-label="Global Credit leaderboard">
-  <thead><tr><th scope="col">Rank</th><th scope="col">Wallet</th><th scope="col" aria-sort="descending">Credit</th></tr></thead>
+  <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col" aria-sort="descending">Credit</th></tr></thead>
   <tbody id="globalRows"></tbody>
 </table>
 <nav id="rankPager" aria-label="Leaderboard pages" hidden>
@@ -678,7 +680,7 @@ body:has(#campaignHub[open],#storyPlayer[open],#pilotPanel[open]) #turnDevice{di
 <form id="usernameForm" hidden>
 <label for="usernameInput">Choose your username</label>
 <div><input id="usernameInput" placeholder="Username" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="usernameNote" dir="auto"><button id="saveUsername" type="submit">Save</button></div>
-<small id="usernameNote" role="status">Choose once for this account. Up to 20 characters.</small>
+<small id="usernameNote" role="status">Your username appears on the global leaderboard. Choose once, up to 20 characters.</small>
 </form>
 <div class="testCard"><span>Credit balance</span><strong id="testFunds"></strong><small id="saveInfo">1,000 Credit = 1 CYFUR.</small></div>
 <button id="accountAction" hidden>Sign in with Solana</button>
@@ -693,7 +695,7 @@ body:has(#campaignHub[open],#storyPlayer[open],#pilotPanel[open]) #turnDevice{di
 <p>Checking balances shares your public address with FluxGrid and its Solana RPC providers.</p>
 </section>
 </dialog>
-<dialog id="modal"></dialog><script src="offline.js?v=generator1"></script><script src="phantom-mobile.js?v=link1"></script><script src="startup.js?v=menu2"></script><script src="supabase.js"></script><script src="flux-auth.js?v=profile1"></script><script src="game.js?v=profile1"></script></body></html>
+<dialog id="modal"></dialog><script src="offline.js?v=generator1"></script><script src="phantom-mobile.js?v=link1"></script><script src="startup.js?v=menu2"></script><script src="supabase.js"></script><script src="flux-auth.js?v=ranknames1"></script><script src="game.js?v=ranknames1"></script></body></html>
 
 <!-- FluxGrid | Third-party notices
 The MIT License

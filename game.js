@@ -16961,9 +16961,17 @@ void main() {
         !Number.isSafeInteger(data.page)||!Number.isSafeInteger(data.pages)||
         data.page<1||data.page>data.pages||(data.mine&&(!valid(data.mine)||!data.mine.self)))throw Error();
       label.textContent=data.total?fmt(data.total)+(data.total===1?" player":" players")+" · Highest Credit first":"No players yet.";
+      function showPlayer(target,row){
+        // Older leaderboard responses and players without a name use the masked wallet.
+        const name=account.profileName(row.username);
+        const player=document.createElement("bdi");
+        if(name)player.className="rankName";
+        player.textContent=name||row.wallet;
+        target.replaceChildren(player);
+      }
       if(data.mine){
         te("myPosition").textContent="#"+fmt(data.mine.rank);
-        te("myRankAddress").textContent=data.mine.wallet;
+        showPlayer(te("myRankName"),data.mine);
         te("myRankCredit").textContent=fmt(data.mine.credit)+" Credit";
         mine.hidden=false;
       }
@@ -16971,12 +16979,12 @@ void main() {
         const tr=body.insertRow();
         if(row.rank<=3)tr.dataset.top=String(row.rank);
         tr.insertCell().textContent=fmt(row.rank);
-        const wallet=tr.insertCell();
-        wallet.textContent=row.wallet;
+        const player=tr.insertCell();
+        showPlayer(player,row);
         if(row.self){
           tr.setAttribute("aria-current","true");
           const you=document.createElement("span");
-          you.className="rankYou";you.textContent="You";wallet.append(you);
+          you.className="rankYou";you.textContent="You";player.append(you);
         }
         tr.insertCell().textContent=fmt(row.credit);
       }
@@ -17451,11 +17459,11 @@ void main() {
       const input=te("usernameInput"),button=te("saveUsername"),note=te("usernameNote");
       if(!signedIn||button.disabled||account.username)return;
       const name=input.value.trim();
-      if(name.length>20||!/^[\p{L}\p{N}][\p{L}\p{M}\p{N}_. -]*$/u.test(name)){
+      if(!name||account.profileName(name)!==name){
         note.textContent="Start with a letter or number. You can also use spaces, dots, hyphens and underscores.";
         return;
       }
-      if(!confirm("Save “"+name+"” as your username? You can only choose once."))return;
+      if(!confirm("Show “"+name+"” on the global leaderboard? You can only choose your username once."))return;
       input.disabled=button.disabled=true;
       note.textContent="Saving username…";
       try{
@@ -17474,7 +17482,7 @@ void main() {
     login.textContent=signedIn?"Sign out of account":"Sign in with Solana";
     info.textContent=restoreFailed?"Cloud save unavailable. Reload to retry.":signedIn?
       "Signed in · Disconnecting the wallet does not sign you out.":
-      "Sign in with Solana to save progress. Other players will see your shortened wallet address and available game Credit on the leaderboard.";
+      "Sign in with Solana to save progress. The leaderboard shows your available Credit and your username or shortened wallet address.";
     login.onclick=async()=>{
       if(!signedIn&&!walletAddress){
         if(mobilePhantom())return openPhantom();
