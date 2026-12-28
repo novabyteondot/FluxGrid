@@ -1,0 +1,38 @@
+name: Publish FluxGrid Android 1.2.4
+on:
+  push:
+    branches: [publish-fluxgrid-1.2.4]
+
+permissions:
+  contents: write
+
+concurrency: publish-fluxgrid-android-1-2-4
+
+jobs:
+  release:
+    if: github.repository == 'novabyteondot/FluxGrid' && github.ref == 'refs/heads/publish-fluxgrid-1.2.4'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Restore the signed package from the unchanged game assets and verify its checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch -q --no-tags --depth=2 https://github.com/novabyteondot/FluxGrid.git "$GITHUB_SHA"
+          test "$(git rev-parse FETCH_HEAD^)" = 'dc8e2adef709707a15ddcb34b5d308cdcbea959a'
+          git checkout -q --detach FETCH_HEAD
+          cat android/res/drawable-nodpi/flux.webp city.jpg company.mp4 cyfur.jpg flux-shell.jpg game-intro.mp4 menu.webp sectors/0059.mp4 sectors/0060.mp4 sectors/0061.mp4 sectors/0062.mp4 sectors/0063.mp4 sectors/0064.mp4 sectors/0065.mp4 sectors/0066.mp4 sectors/0067.mp4 sectors/finale.mp4 theme.m4a title.mp4 > "$RUNNER_TEMP/shared-assets"
+          zstd -q --long=27 --patch-from="$RUNNER_TEMP/shared-assets" -dc release-1.2.4/FluxGrid-1.2.4.apk.zst > "$RUNNER_TEMP/FluxGrid-1.2.4.apk"
+          cd "$RUNNER_TEMP"
+          echo '5196eff5d351ab1d3505a28588a4a8c22c80c0b34c24fa90ae04548e2c9c7d95  FluxGrid-1.2.4.apk' | sha256sum --check --strict
+
+      - name: Publish the signed APK on the original game commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create v1.2.4 "$RUNNER_TEMP/FluxGrid-1.2.4.apk" \
+            --repo novabyteondot/FluxGrid --target dc8e2adef709707a15ddcb34b5d308cdcbea959a \
+            --title 'FluxGrid 1.2.4 for Android' --notes-file release-1.2.4/NOTES.md
