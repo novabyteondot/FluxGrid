@@ -25,18 +25,43 @@ window.fluxTheme=(()=>{
   };
   apply();
   const holds=new Set(["opening"]);
-  function syncMusic(){
-    if(holds.size||document.hidden){music.pause();return}
-    if(music.paused)music.play().catch(()=>{}); // Retry on the next user gesture.
+  const canPlay=()=>!document.hidden&&!holds.size&&volume>0;
+  const retryDelays=[200,500,1200];
+  let wakeTimer;
+  function playIfNeeded(){
+    if(canPlay()&&music.paused)music.play().catch(()=>{});
   }
-  document.addEventListener("visibilitychange",syncMusic);
-  document.addEventListener("click",syncMusic);
-  window.addEventListener("pagehide",()=>music.pause());
-  window.addEventListener("pageshow",syncMusic);
-  return (reason,pause)=>{
+  function syncMusic(){
+    clearTimeout(wakeTimer);
+    if(!canPlay()){music.pause();return}
+    const position=music.currentTime;
+    if(music.error){
+      music.load();
+      if(position>0)music.currentTime=position;
+    }
+    // Android can return audio focus after the page becomes visible.
+    function wake(attempt){
+      if(!canPlay())return;
+      // A suspended player can report "playing" with a frozen clock.
+      if(attempt===2&&!music.paused&&!music.seeking&&music.readyState>=2&&music.currentTime===position)music.pause();
+      playIfNeeded();
+      if(attempt<retryDelays.length)wakeTimer=setTimeout(()=>wake(attempt+1),retryDelays[attempt]);
+    }
+    wake(0);
+  }
+  function setHold(reason,pause){
     if(pause)holds.add(reason);else holds.delete(reason);
     syncMusic();
-  };
+  }
+  document.addEventListener("visibilitychange",syncMusic);
+  window.addEventListener("pagehide",()=>setHold("page",true));
+  window.addEventListener("pageshow",()=>setHold("page",false));
+  window.addEventListener("focus",syncMusic);
+  // A puzzle drag need never produce a click. Capture the gesture before the board.
+  for(const event of ["pointerdown","pointerup","keydown","click"]){
+    document.addEventListener(event,playIfNeeded,true);
+  }
+  return setHold;
 })();
 window.fluxReady = new Promise(resolve => {
   const byId = id => document.getElementById(id);

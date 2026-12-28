@@ -148,6 +148,27 @@
     return-object v0
 .end method
 
+# Keep the page's music state in sync even when WebView skips visibilitychange.
+.method private static pausePage(Landroid/webkit/WebView;)V
+    .locals 2
+
+    const-string v0, "window.fluxTheme?.('android',true)"
+    const/4 v1, 0x0
+    invoke-virtual {p0, v0, v1}, Landroid/webkit/WebView;->evaluateJavascript(Ljava/lang/String;Landroid/webkit/ValueCallback;)V
+    invoke-virtual {p0}, Landroid/webkit/WebView;->onPause()V
+    return-void
+.end method
+
+.method private static resumePage(Landroid/webkit/WebView;)V
+    .locals 2
+
+    invoke-virtual {p0}, Landroid/webkit/WebView;->onResume()V
+    const-string v0, "window.fluxTheme?.('android',false)"
+    const/4 v1, 0x0
+    invoke-virtual {p0, v0, v1}, Landroid/webkit/WebView;->evaluateJavascript(Ljava/lang/String;Landroid/webkit/ValueCallback;)V
+    return-void
+.end method
+
 .method private closeStudio()V
     .registers 3
 
@@ -178,7 +199,7 @@
 
     iget-object v0, p0, Lio/github/novabyteondot/fluxgrid/GameActivity;->game:Landroid/webkit/WebView;
 
-    invoke-virtual {v0}, Landroid/webkit/WebView;->onResume()V
+    invoke-static {v0}, Lio/github/novabyteondot/fluxgrid/GameActivity;->resumePage(Landroid/webkit/WebView;)V
 
     :cond_1c
     return-void
@@ -430,7 +451,7 @@
     goto :goto_25
 
     :cond_f
-    invoke-virtual {v0}, Landroid/webkit/WebView;->onPause()V
+    invoke-static {v0}, Lio/github/novabyteondot/fluxgrid/GameActivity;->pausePage(Landroid/webkit/WebView;)V
 
     iget-object v0, p0, Lio/github/novabyteondot/fluxgrid/GameActivity;->game:Landroid/webkit/WebView;
 
@@ -777,7 +798,7 @@
     :goto_a
     if-eqz v0, :cond_f
 
-    invoke-virtual {v0}, Landroid/webkit/WebView;->onPause()V
+    invoke-static {v0}, Lio/github/novabyteondot/fluxgrid/GameActivity;->pausePage(Landroid/webkit/WebView;)V
 
     :cond_f
     invoke-super {p0}, Landroid/app/Activity;->onPause()V
@@ -808,7 +829,7 @@
     :goto_10
     if-eqz v0, :cond_15
 
-    invoke-virtual {v0}, Landroid/webkit/WebView;->onResume()V
+    invoke-static {v0}, Lio/github/novabyteondot/fluxgrid/GameActivity;->resumePage(Landroid/webkit/WebView;)V
 
     :cond_15
     return-void

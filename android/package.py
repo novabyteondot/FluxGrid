@@ -20,7 +20,6 @@ def mobile_source(name, source):
     """Keep navigation and wallet callbacks in the app that opened them."""
     if name == "index.html":
         source = replace_one(source, 'src="offline.js?v=generator1"', 'src="android.js"')
-        source = source.replace("startup.js?v=menu2", "startup.js?v=menu1")
         start = source.index("/* Desktop browsers keep the portrait title")
         return source[:start] + source[source.index("</style>", start):]
     if name == "startup.js":
