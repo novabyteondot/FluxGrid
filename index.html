@@ -1,4 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>FluxGrid · Puzzle Adventure</title>
+<!doctype html><html lang="en"><head>
+<link rel="modulepreload" href="supabase/functions/fluxgrid/circuits.js"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>FluxGrid · Puzzle Adventure</title>
 <link rel="preload" href="flight.webp" as="image">
 <link rel="preload" href="ui.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="title.woff2" as="font" type="font/woff2" crossorigin>
@@ -245,6 +246,15 @@ body.scanning #relay svg{animation:rotate 2s linear infinite}
 }
 @media(max-width:640px) and (min-aspect-ratio:31/25){#links:has(#assist:not([hidden])) i{display:none}}
 @media(max-height:570px) and (max-aspect-ratio:1.23999){#links:has(#assist:not([hidden])){display:flex}#links i{display:none}}
+/* Keep all colours visible next to the relay, even on short phones. */
+#links.multi{gap:clamp(5px,.63vw,10px);flex-wrap:wrap;align-content:center}
+#links.multi i{display:flex;font-size:0;gap:0}
+#links.multi i:before{font-size:clamp(9px,.88vw,13px)}
+#links.multi i:after{display:none}
+#links.multi:has(#assist:not([hidden])) #assist{order:1;flex-basis:68%;padding:.18em .38em}
+@media(min-aspect-ratio:31/25){
+  #links.multi{height:9.5vh;top:12.55vh;row-gap:clamp(3px,1vh,8px)}
+}
 #chapter,#mapTitle{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #mapTitle h2{margin:0;font:700 clamp(16px,3vh,23px) orbit}
 #mapTitle span{font:600 18px raj;color:#ffd277}
@@ -460,7 +470,7 @@ body.opening> :not(#opening){display:none!important}
 #cash [role="status"]:empty{display:none}
 #cash .withdrawal{margin:12px 0 18px;padding:15px;border:1px solid #356180;border-radius:12px;background:linear-gradient(125deg,#103148,#0b1a30)}
 .withdrawHead,.withdrawQuote{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 12px}
-#withdrawLimits,.withdrawRate,.withdrawal small{color:#bed5ed;font:600 15px/1.3 raj}
+.withdrawRate,.withdrawal small{color:#bed5ed;font:600 15px/1.3 raj}
 #cash #withdrawCredit{display:block;width:100%;margin:7px 0 12px;padding:10px 12px;background:#061626;border:1px solid #4a89aa;color:#fff;font:700 22px/1.1 raj}
 #withdrawCredit::placeholder{color:#9eb8ce}
 #cash #withdrawCredit:focus{outline:2px solid #6df0ff;outline-offset:1px}
@@ -708,7 +718,7 @@ body:has(#campaignHub[open],#storyPlayer[open],#pilotPanel[open]) #turnDevice{di
 <p>Checking balances shares your public address with FluxGrid and its Solana RPC providers.</p>
 </section>
 </dialog>
-<dialog id="modal"></dialog><script src="offline.js?v=generator1"></script><script src="phantom-mobile.js?v=link1"></script><script src="startup.js?v=audioresume1"></script><script src="supabase.js"></script><script src="flux-auth.js?v=ranknames1"></script><script src="game.js?v=twinvortices1"></script></body></html>
+<dialog id="modal"></dialog><script src="offline.js?v=generator1"></script><script src="phantom-mobile.js?v=link1"></script><script src="startup.js?v=theme125"></script><script src="supabase.js"></script><script src="flux-auth.js?v=ranknames1"></script><script src="game.js?v=spectrum125"></script></body></html>
 
 <!-- FluxGrid | Third-party notices
 The MIT License

@@ -47,6 +47,7 @@ assert.match(el.textContent,/Refresh transfers/)
 assert.doesNotMatch(el.textContent,/Withdraw CYFUR/)
 const box=await render()
 assert.match(el.textContent,/Withdrawal · 500 Credit = 0.5 CYFUR · paid/)
+assert.doesNotMatch(box.innerHTML,/withdrawLimits|\bmin=|\bmax=/)
 const button=box.children.find(node=>node.tag==='button')
 const input=box.querySelector('input')
 for(const [value,quote,disabled] of [
@@ -58,6 +59,11 @@ for(const [value,quote,disabled] of [
   input.oninput()
   assert.equal(box.querySelector('output').value,quote)
   assert.equal(button.disabled,disabled)
+  if(value==='99'||value==='1001'){
+    assert.equal(box.querySelector('#withdrawHint').textContent,'Fail')
+    await button.onclick()
+    assert.equal(approval,'')
+  }
 }
 input.value='500'
 input.oninput()

@@ -1,6 +1,6 @@
 # FluxGrid · Puzzle Adventure
 
-Route cyan and amber plasma through a 3D grid of bridges, firewalls and vortex traps. Guide both beams to their matching crystals, then send Flux to verify the circuit.
+Route coloured plasma through a 3D grid of bridges, firewalls and vortex traps. Connect every matching pair of crystals, then send Flux to verify the circuit.
 
 **[Open FluxGrid](https://novabyteondot.github.io/FluxGrid/)** · [Run locally](#run-locally) · [Backend setup](supabase/README.md)
 
@@ -11,7 +11,7 @@ Route cyan and amber plasma through a 3D grid of bridges, firewalls and vortex t
 3. Use lit ramps to change tiers and raised bridges to cross paths. Avoid vortexes that absorb your beam. Where available, use Flux Relay to bridge a gap or absorb a firewall.
 4. Tap **Flux** or **Connect Cores** at any time. If Flux says **Try again**, finish the missing route and scan again.
 
-Earn one star for connecting both pairs, one for collecting every purple shard and one for finishing within the move target.
+Earn one star for connecting every pair, one for collecting every purple shard and one for finishing within the move target.
 
 | Camera action | Touch | Mouse |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ Earn one star for connecting both pairs, one for collecting every purple shard a
 
 ## Campaign and credits
 
-The campaign has **160 levels across eight sectors**. Each attempt costs credits, including retries. A one-star clear returns zero credits. Two- and three-star clears return a bonus to your balance. Hints cost about 25% of entry and skips cost about 150%, rounded to whole credits.
+The campaign has **160 levels across eight sectors**. Clear all 20 levels in a sector to unlock its replay menu and open the next sector. The boards begin with two crystal pairs. Levels 11, 41, 81 and 121 add a new colour each, up to six pairs. There is no countdown. Each attempt costs credits, including retries. A one-star clear returns zero credits. Two- and three-star clears return a bonus to your balance. Hints cost about 25% of entry and skips cost about 150%, rounded to whole credits.
 
 | Sector | Levels | Entry (Credit) | 2 stars (Credit) | 3 stars (Credit) |
 | --- | --- | ---: | ---: | ---: |

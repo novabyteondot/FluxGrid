@@ -26,28 +26,40 @@ window.fluxTheme=(()=>{
   apply();
   const holds=new Set(["opening"]);
   const canPlay=()=>!document.hidden&&!holds.size&&volume>0;
-  const retryDelays=[200,500,1200];
-  let wakeTimer;
+  // One player and one watchdog. Checking the playhead also catches Android
+  // restoring a WebView with paused=false but no actual media progress.
+  let watchdog=0, previous=null, stalled=0, lastTime=0;
   function playIfNeeded(){
     if(canPlay()&&music.paused)music.play().catch(()=>{});
   }
+  function recover(){
+    if(!canPlay()){syncMusic();return}
+    const now=music.currentTime;
+    if(!music.error&&now>0)lastTime=now;
+    if(music.error||(!music.seeking&&!music.paused&&music.readyState>=2&&now===previous)){
+      if(music.error||++stalled>=2){
+        music.load();
+        if(lastTime>0)music.currentTime=lastTime;
+        stalled=0;
+      }else music.pause();
+    }else stalled=0;
+    previous=now;
+    playIfNeeded();
+  }
   function syncMusic(){
-    clearTimeout(wakeTimer);
-    if(!canPlay()){music.pause();return}
-    const position=music.currentTime;
-    if(music.error){
-      music.load();
-      if(position>0)music.currentTime=position;
+    if(!canPlay()){
+      clearInterval(watchdog);watchdog=0;
+      previous=null;stalled=0;
+      if(music.currentTime>0)lastTime=music.currentTime;
+      music.pause();
+      return;
     }
-    // Android can return audio focus after the page becomes visible.
-    function wake(attempt){
-      if(!canPlay())return;
-      // A suspended player can report "playing" with a frozen clock.
-      if(attempt===2&&!music.paused&&!music.seeking&&music.readyState>=2&&music.currentTime===position)music.pause();
-      playIfNeeded();
-      if(attempt<retryDelays.length)wakeTimer=setTimeout(()=>wake(attempt+1),retryDelays[attempt]);
+    if(!watchdog){
+      previous=music.currentTime;
+      watchdog=setInterval(recover,3000);
     }
-    wake(0);
+    if(music.error)recover();
+    else playIfNeeded();
   }
   function setHold(reason,pause){
     if(pause)holds.add(reason);else holds.delete(reason);
@@ -57,6 +69,7 @@ window.fluxTheme=(()=>{
   window.addEventListener("pagehide",()=>setHold("page",true));
   window.addEventListener("pageshow",()=>setHold("page",false));
   window.addEventListener("focus",syncMusic);
+  document.addEventListener("resume",syncMusic);
   // A puzzle drag need never produce a click. Capture the gesture before the board.
   for(const event of ["pointerdown","pointerup","keydown","click"]){
     document.addEventListener(event,playIfNeeded,true);

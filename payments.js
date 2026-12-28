@@ -25,10 +25,9 @@ function withdrawalForm(el,status,available,action,submit){
   box.innerHTML=`
     <div class="withdrawHead">
       <label for="withdrawCredit">Credit amount</label>
-      <span id="withdrawLimits"></span>
     </div>
     <input id="withdrawCredit" type="number" inputmode="numeric" step="1" placeholder="0"
-      autocomplete="off" aria-describedby="withdrawLimits withdrawHint">
+      autocomplete="off" aria-describedby="withdrawHint">
     <div class="withdrawQuote">
       <span>You receive</span>
       <output for="withdrawCredit" id="withdrawCyfur" aria-live="polite" aria-atomic="true"></output>
@@ -40,10 +39,6 @@ function withdrawalForm(el,status,available,action,submit){
   const label=box.querySelector('.withdrawQuote span')
   const hint=box.querySelector('#withdrawHint')
   const {min,max}=status
-  const limits=min===max?credit(min):amount.format(min)+'–'+credit(max)
-  input.min=min
-  input.max=max
-  box.querySelector('#withdrawLimits').textContent=limits
   box.querySelector('.withdrawRate').textContent=rate
   const button=action('Withdraw CYFUR',async()=>{
     const credits=preview()
@@ -58,7 +53,7 @@ function withdrawalForm(el,status,available,action,submit){
     const whole=/^\d+$/.test(input.value)&&Number.isSafeInteger(credits)
     const inRange=whole&&credits>=min&&credits<=max
     const error=empty?'':!whole?'Enter a whole number.':
-      !inRange?'Enter '+limits+'.':
+      !inRange?'Fail':
       credits>available?'Only '+credit(available)+' available.':''
     label.textContent=inRange&&error?'Equivalent':'You receive'
     output.value=empty?cyfur(0):inRange?cyfur(credits):'—'
@@ -178,7 +173,15 @@ async function openWallet(el,account,provider,wallet,pilot,setBalance){
       const message=['FluxGrid withdrawal on Solana mainnet',credits+' paid CR to '+wallet,'Account '+account.userId,'Order '+key,'Expires '+expires].join('\n')
       const signed=await provider.signMessage(new TextEncoder().encode(message),'utf8')
       if(!current())return
-      const row=await api('withdraw',{key,wallet,credits,expires,proof:bs58.encode(signed.signature??signed)})
+      let row
+      try{
+        row=await api('withdraw',{key,wallet,credits,expires,proof:bs58.encode(signed.signature??signed)})
+      }catch(error){
+        // A rejected amount can come from a limit changed since the form opened.
+        // Do not describe an ambiguous network or settlement result as a failure.
+        if(error.message==='400'){note.textContent='Fail';return}
+        throw error
+      }
       return watch('settle',{id:row.id})
     }
     action('Refresh transfers',()=>openWallet(el,account,provider,wallet,pilot,setBalance))
