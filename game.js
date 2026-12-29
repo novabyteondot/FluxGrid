@@ -17749,6 +17749,7 @@ void main() {
   const chapters=sectors.flatMap(name=>[name,name]);
   const levelNumber=id=>campaign.indexOf(id)+1;
   const hub=te("campaignHub");
+  te("characters").onclick=()=>window.open(location.pathname+location.search+"#cyfur","_blank","noopener");
   const two=n=>String(n).padStart(2,"0");
   // Use campaign order, not the model IDs. Only a starred result clears a level.
   function progression(){
@@ -18125,10 +18126,6 @@ void main() {
       if(!card.disabled)card.onclick=()=>playing&&ae===ids[i]?ji.close():offer(ids[i],Rr[ids[i]]?"Replay":"Enter");
     });
     te("back").onclick=()=>playing?ji.close():offer(progress.next,progress.complete?"Replay":"Enter");
-    if(In){
-      const studio=document.createElement("button");studio.textContent="Characters";
-      studio.onclick=()=>window.open(location.pathname+location.search+"#cyfur","_blank","noopener");ji.append(studio)
-    }
     if(ae===3){
       const replay=document.createElement("button"); replay.textContent="Watch replay";
       replay.onclick=()=>{window.history.replaceState(null,"","#replay");si=true;Ci(3);};ji.append(replay);

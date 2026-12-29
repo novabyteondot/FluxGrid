@@ -615,6 +615,57 @@ body:has(#campaignHub[open],#storyPlayer[open],#pilotPanel[open]) #turnDevice{di
   #opening.portraitArt #playNow{width:59%}
   #opening.portraitArt #options{width:46%}
 }
+/* The gallery belongs to the campaign art, clear of the character faces. */
+#campaignHub #characters{
+ position:absolute;z-index:1;left:57%;bottom:6.5%;transform:translateX(-50%);
+ display:inline-flex;align-items:center;justify-content:center;gap:.52em;
+ padding:0 .84em;min-height:clamp(38px,3.6vw,48px);
+ font:700 clamp(16px,1.4vw,20px)/1.1 raj;letter-spacing:.015em;white-space:nowrap;
+ border:1px solid #66d9ecbd;border-radius:9px;color:#effeff;
+ background:linear-gradient(112deg,#163d54f5,#08192af5 90%);
+ box-shadow:0 3px 12px #0008,inset 0 1px #d7ffff33,0 0 14px #11cde52b;
+ touch-action:manipulation
+}
+#campaignHub #characters svg{width:1.2em;height:1.2em;stroke:#8ff4ff;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#campaignHub #characters svg:last-child{width:.56em;height:.82em;stroke-width:2.1}
+#campaignHub #characters:is(:focus-visible,:hover){border-color:#9cffff;box-shadow:0 0 18px #3fefff55,inset 0 1px #eaffff35}
+@media(orientation:landscape) and (max-width:900px){
+ #campaignHub #characters{left:clamp(348px,calc(55% - 68px),75%);right:auto;bottom:5%;transform:none;font-size:15px;min-height:36px}
+}
+@media(orientation:landscape) and (max-width:550px){#campaignHub #characters{left:auto;right:3%;top:5%;bottom:auto}}
+@media(orientation:portrait){
+ #campaignHub #characters{left:5%;top:0;bottom:auto;margin-top:39%;transform:translateY(calc(-100% - 4px));
+ min-height:clamp(36px,8.8vw,52px);padding:0 .78em;font-size:clamp(15px,3.75vw,21px)}
+}
+/* Enlarge the two corner groups around their outside edges, without zooming
+   the centered timer, logo, board, or the camera's touch surface. */
+@media(min-aspect-ratio:31/25){
+ body:not(.replay) :is(#levels,#stars,#stats>div,#score,#home,#reset,#help,#links,#hint,#undo,#relay){
+   transform:scale(1.08);transform-origin:top right
+ }
+ body:not(.replay) header :is(#levels,#stars,#stats>div,#score){transform-origin:top left}
+ body:not(.replay) header #stats #stars{top:12.73vh}
+ body:not(.replay) header #stats>div{top:23.4vh}
+ body:not(.replay) header #stats>div:first-of-type{margin-top:6.5664vh}
+ body:not(.replay) #score{top:36.5328vh}
+ body:not(.replay) #hint{right:12.85vw}
+ body:not(.replay) #links{top:13.97vh}
+ body:not(.replay) #links.multi{top:12.94vh}
+ body:not(.replay) #relay.verify{top:22.986vh}
+ body:not(.replay) header>div>button{top:31.14vh}
+ body:not(.replay) #reset{right:calc(3.4vw + 2.808em)}
+ body:not(.replay) #home{right:calc(3.4vw + 5.616em)}
+}
+@media(min-aspect-ratio:31/25) and (max-width:610px){
+ body:not(.replay) header #stats #stars{top:14.55vh}
+ body:not(.replay) header #stats>div{top:25.35vh}
+ body:not(.replay) #score{top:38.4828vh}
+}
+@media(orientation:landscape) and (max-aspect-ratio:1.23999){
+ body:not(.replay) #levels{transform:scale(1.08);transform-origin:top left}
+ body:not(.replay) header>div,body:not(.replay) header #stats,body:not(.replay) #score{transform:scale(1.08);transform-origin:top right}
+}
+
 </style></head><body class="opening"><section id="opening" aria-label="FluxGrid">
 <video id="cinema" playsinline preload="auto" aria-label="Opening cinematic"></video>
 <div id="filmButtons"><button id="skipFilm">Skip video <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2v16l12-8zM15 2h3v16h-3z"/></svg></button></div>
@@ -676,6 +727,7 @@ body:has(#campaignHub[open],#storyPlayer[open],#pilotPanel[open]) #turnDevice{di
 </div>
 <div id="overview">
 <div class="sectorHero">
+<button type="button" id="characters"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2 20v-1.5a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5V20M15.6 4.7a3.6 3.6 0 0 1 0 6.7M18 13.8a5 5 0 0 1 4 4.9V20"/></svg>Characters<svg viewBox="0 0 12 18" aria-hidden="true"><path d="m3 3 6 6-6 6"/></svg></button>
 <div class="missionCopy">
 <div id="hubSector"></div>
 <h1 id="hubMission"></h1>
@@ -739,7 +791,7 @@ body:has(#campaignHub[open],#storyPlayer[open],#pilotPanel[open]) #turnDevice{di
 <p>Checking balances shares your public address with FluxGrid and its Solana RPC providers.</p>
 </section>
 </dialog>
-<dialog id="modal"></dialog><script src="offline.js?v=generator1"></script><script src="phantom-mobile.js?v=link1"></script><script src="startup.js?v=theme126"></script><script src="supabase.js"></script><script src="flux-auth.js?v=timed127"></script><script src="game.js?v=bridge-landings1"></script></body></html>
+<dialog id="modal"></dialog><script src="offline.js?v=generator1"></script><script src="phantom-mobile.js?v=link1"></script><script src="startup.js?v=theme126"></script><script src="supabase.js"></script><script src="flux-auth.js?v=timed127"></script><script src="game.js?v=home-characters1"></script></body></html>
 
 <!-- FluxGrid | Third-party notices
 The MIT License
