@@ -17415,9 +17415,9 @@ void main() {
       message.textContent="";
       skip.hidden=true;
       panel.classList.toggle("white",white);
-      // endDelay holds the fully black frame for ten seconds AFTER the fade.
+      // endDelay holds the fully black frame for seven seconds AFTER the fade.
       fade=video.animate([{opacity:1},{opacity:0}],{
-        duration:1200,easing:"ease-in-out",fill:"forwards",endDelay:white?0:10000
+        duration:1200,easing:"ease-in-out",fill:"forwards",endDelay:white?0:7000
       });
       fade.onfinish=()=>{
         video.hidden=true;
