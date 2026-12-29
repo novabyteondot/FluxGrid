@@ -17352,65 +17352,102 @@ void main() {
   // Rotate by sector so a player gets the same ending across devices.
   const sectorCompleteFilms=["0059","core","life-support"];
   const viewedFilms=new Set();
-  function afterVerifiedLevel(before,showResult){
-    const after=progression();
-    if(after.sector===before.sector)return showResult();
+  function afterVerifiedLevel(id,replaying,showResult){
+    const sector=price(id).sector;
+    // Level 160 can be played directly or replayed, regardless of earlier stars.
+    const final=id===campaign[campaign.length-1];
+    if(!final&&(replaying||!sectorComplete(sector)))return showResult();
+    if(te("resultStatus"))ji.close();
     track.pause();
-    const sector=before.sector;
-    const afterEnding=after.complete
-      ? ()=>playSectorFilm(sector,openCampaign,true,"finale")
-      : showResult;
-    playSectorFilm(sector,afterEnding,true,true);
+    playSectorFilm(sector,final?openCampaign:showResult,true,final?"finale":true);
   }
   function sectorIntro(i,after,manual=false){
     playSectorFilm(i,after,manual,false);
   }
   function playSectorFilm(i,after,manual,ending){
-    const films=ending==="finale" ? ["finale","epilogue"]
-      : [ending ? sectorCompleteFilms[i % sectorCompleteFilms.length] : sectorFilms[i]];
+    const final=ending==="finale";
+    const films=[ending ? sectorCompleteFilms[i % sectorCompleteFilms.length] : sectorFilms[i]];
+    if(final)films.push("finale","epilogue");
     const key="flux.sectorFilm.v2."+(i+1)+"."+films[0];
     const panel=te("storyPlayer");
-    if(!In||!films[0]||!panel)return after();
+    if(!films[0]||!panel)return after();
     if(panel.open)return;
     if(!manual){
       let seen=viewedFilms.has(key);
       try{seen ||= localStorage.getItem(key)==="1"}catch{}
       if(seen)return after();
     }
-    const video=te("storyFilm");
-    const message=te("storyStatus");
-    let closed=false,failed=false,run=0,clip=0;
-    function finish(){
-      if(closed)return;
-      // Keep the full-screen player open and the theme paused through the credits.
-      if(clip+1<films.length){
-        clip++;
-        return loadFilm();
-      }
-      closed=true;
+    const main=te("storyFilm"),credits=te("storyCredits");
+    const message=te("storyStatus"),skip=te("storySkip"),home=te("storyHome");
+    let video=main,failed=false,run=0,clip=0,phase="film",fade=null;
+    function stopClip(){
+      ++run;
+      video.onended=video.onerror=video.onplaying=video.onclick=null;
+      video.pause();
+    }
+    function closePlayer(){
+      if(phase==="closed")return;
+      phase="closed";
       if(!failed&&!ending){
         viewedFilms.add(key);
         try{localStorage.setItem(key,"1")}catch{}
       }
       document.removeEventListener("visibilitychange",syncFilm);
-      video.onended=video.onerror=video.onplaying=null;
-      video.pause();video.removeAttribute("src");video.load();
       panel.close();
+      panel.oncancel=skip.onclick=home.onclick=null;
+      panel.classList.remove("white","homeReady");
+      home.hidden=true;skip.hidden=false;
+      for(const media of [main,credits]){
+        if(media.hasAttribute("src")){media.removeAttribute("src");media.load()}
+        media.hidden=media!==main;
+      }
       after();
       if(!panel.open)window.fluxTheme?.("cinematic",false);
     }
+    function finish(){
+      if(phase!=="film")return;
+      stopClip();
+      if(!final)return closePlayer();
+      // Cut directly from the credits to the preloaded hallway shot.
+      if(clip===1)return loadFilm(2);
+      const white=clip===2;
+      phase="fade";
+      message.textContent="";
+      skip.hidden=true;
+      panel.classList.toggle("white",white);
+      // endDelay holds the fully black frame for ten seconds AFTER the fade.
+      fade=video.animate([{opacity:1},{opacity:0}],{
+        duration:1200,easing:"ease-in-out",fill:"forwards",endDelay:white?0:10000
+      });
+      fade.onfinish=()=>{
+        video.hidden=true;
+        fade.cancel();fade=null;
+        if(!white)return loadFilm(1);
+        phase="home";
+        panel.setAttribute("aria-label","Game complete");
+        panel.classList.add("homeReady");
+        home.hidden=false;
+        home.focus({preventScroll:true});
+      };
+      if(document.hidden)fade.pause();
+    }
     function error(){
-      if(closed)return;
+      if(phase!=="film")return;
       failed=true;
-      message.textContent="Video unavailable";
       message.textContent="Video unavailable · Tap to retry";
     }
     async function syncFilm(){
+      if(fade){
+        if(document.hidden)fade.pause();
+        else if(fade.playState==="paused")fade.play();
+        return;
+      }
+      if(phase!=="film")return;
       const ticket=++run;
       if(document.hidden){video.pause();return}
-      if(failed||closed)return;
+      if(failed||video.ended)return;
       try{await video.play()}catch(e){
-        if(ticket!==run||closed||failed)return;
+        if(ticket!==run||phase!=="film"||failed)return;
         if(e.name==="NotAllowedError"&&!video.muted){
           video.muted=true;return syncFilm();
         }
@@ -17418,28 +17455,45 @@ void main() {
         message.textContent="Tap video to play";
       }
     }
-    function loadFilm(){
+    function prepare(media,index,retry=false){
+      const src="sectors/"+films[index]+".mp4";
+      if(!retry&&!media.error&&media.getAttribute("src")===src)return;
+      media.preload="auto";
+      media.src=src;
+    }
+    function loadFilm(index,retry=false){
+      phase="film";
+      clip=index;
       failed=false;
-      const file=films[clip];
-      message.textContent=file==="epilogue"?"Epilogue":ending==="finale"?"Campaign complete":"Sector "+two(i+1)+(ending?" complete":" · "+sectors[i]);
-      video.setAttribute("aria-label",message.textContent);
-      video.src="sectors/"+file+".mp4";
+      video=clip===1?credits:main;
+      main.hidden=video!==main;credits.hidden=video!==credits;
+      skip.hidden=false;
+      const label=clip===2?"Epilogue":clip===1?"Credits":"Sector "+two(i+1)+(ending?" complete":" · "+sectors[i]);
+      message.textContent=final?"":label;
+      panel.setAttribute("aria-label",label);
+      video.setAttribute("aria-label",label);
+      video.volume=window.fluxVolume;
+      video.muted=window.fluxVolume===0;
+      video.onended=finish;
+      video.onerror=error;
+      video.onplaying=()=>{
+        message.textContent="";
+        // Buffer the next scene while this one plays, without opening another dialog.
+        if(clip+1<films.length)prepare(video===main?credits:main,clip+1);
+      };
+      video.onclick=()=>{
+        if(window.fluxVolume>0)video.muted=false;
+        if(failed)loadFilm(clip,true);else if(video.paused)syncFilm();
+      };
+      prepare(video,clip,retry);
       syncFilm();
     }
-    panel.oncancel=e=>{e.preventDefault();finish()};
-    te("storySkip").onclick=finish;
-    video.onended=finish;
-    video.onerror=error;
-    video.onplaying=()=>{message.textContent=""};
-    video.volume=window.fluxVolume;
-    video.muted=window.fluxVolume===0;
-    video.onclick=()=>{
-      if(window.fluxVolume>0)video.muted=false;
-      if(failed)loadFilm();else if(video.paused)syncFilm();
-    };
+    panel.oncancel=e=>{e.preventDefault();if(phase==="home")closePlayer();else finish()};
+    skip.onclick=finish;
+    home.onclick=()=>{if(phase==="home")closePlayer()};
     document.addEventListener("visibilitychange",syncFilm);
     window.fluxTheme?.("cinematic",true);
-    panel.showModal();loadFilm();
+    panel.showModal();loadFilm(0);
   }
   function offer(id,action="Enter"){
     const progress=progression();
@@ -17462,7 +17516,7 @@ void main() {
 
 
     const detail=hint?"Reveal all routes for this attempt. Toggle the hint freely after purchase.":
-      skip?"Skip for now without stars or a bonus. Clear this level before the next sector opens. Each attempt has its own entry fee.":
+      skip?"Skip for now without stars or a bonus. You can return to this level later. Each attempt has its own entry fee.":
       '<div class="payout">'+[1,2,3].map(stars=>'<div>'+"★".repeat(stars)+'<b>+'+fmt(rate.bonus[stars])+'</b></div>').join("")+'</div>';
     vd('<section class="fees"><small>SECTOR '+(rate.sector+1)+' · '+rate.name+'</small><h2>'+levelNumber(id)+' · '+qa[id][0]+'</h2>'+
       '<div class="ledger"><div>Credit balance<b>'+fmt(balance)+'</b></div><div>'+(hint||skip?action:"Entry fee")+'<b>−'+fmt(cost)+'</b></div><div>'+(missing?'Shortfall':'After payment')+'<b>'+fmt(missing||balance-cost)+'</b></div></div>'+
@@ -17751,33 +17805,23 @@ void main() {
   const hub=te("campaignHub");
   te("characters").onclick=()=>window.open(location.pathname+location.search+"#cyfur","_blank","noopener");
   const two=n=>String(n).padStart(2,"0");
-  // Use campaign order, not the model IDs. Only a starred result clears a level.
+  // Every level is selectable. Earned stars still determine progress and rewards.
+  const canPlay=id=>campaign.includes(id);
+  function sectorComplete(i){
+    return campaign.slice(i*20,i*20+20).every(id=>Rr[id]>0);
+  }
   function progression(){
     const first=campaign.findIndex(id=>!(Rr[id]>0));
     if(first===-1){
       const next=campaign.find(id=>Rr[id]<3)??campaign[0];
-      return {complete:true,sector:sectors.length,next,canPlay:id=>campaign.includes(id),canSkip:false};
+      return {complete:true,sector:sectors.length,next,canPlay,canSkip:false};
     }
     const sector=Math.floor(first/20);
     const ids=campaign.slice(sector*20,sector*20+20);
     const pending=ids.filter(id=>!(Rr[id]>0));
     const next=pending.find(id=>!skipped.has(id))??pending[0];
-    // A paid skip defers the puzzle inside this sector. It cannot open the next one.
-    function canPlay(id){
-      const index=campaign.indexOf(id);
-      if(index<0)return false;
-      if(index<sector*20)return true;
-      if(index>=(sector+1)*20)return false;
-      if(Rr[id]>0)return true;
-      return id===next||pending.includes(id)&&skipped.has(id)&&index<campaign.indexOf(next);
-    }
     const canSkip=playing&&ae===next&&!skipped.has(ae)&&pending.some(id=>id!==ae&&!skipped.has(id));
     return {complete:false,sector,next,canPlay,canSkip};
-  }
-  // The first uncleared level defines the current sector. All earlier
-  // sectors are complete. Keep out-of-order legacy stars in the save.
-  function visitedSector(i,progress){
-    return Number.isInteger(i)&&i>=0&&i<sectors.length&&i<=progress.sector;
   }
   function nextMission(){
     return playing?ae:progression().next;
@@ -18010,13 +18054,9 @@ void main() {
     te("hubPlay").onclick=()=>chooseMission(id);
     const list=te("sectorList");
     te("sectorHeading").textContent=progress.complete?"Replay any level":"Current sector";
-    let replays=0;
     list.querySelectorAll(".sectorTile").forEach((el,i)=>{
-      const visible=visitedSector(i,progress),current=i===progress.sector;
-      el.hidden=!visible;
+      const current=i===progress.sector;
       el.classList.toggle("current",current);
-      if(!visible)return;
-      if(!current)replays++;
       const ids=campaign.slice(i*20,i*20+20);
       const done=ids.filter(k=>Rr[k]>0).length;
       const stars=ids.reduce((sum,k)=>sum+(Rr[k]||0),0);
@@ -18024,7 +18064,7 @@ void main() {
       el.querySelector("i").style.setProperty("--done",done*5+"%");
       el.onclick=()=>openSector(i);
     });
-    te("replayHeading").hidden=progress.complete||!replays;
+    te("replayHeading").hidden=progress.complete;
     list.hidden=false;
     if(hub.hasAttribute("aria-busy")){
       hub.removeAttribute("aria-busy");
@@ -18042,12 +18082,12 @@ void main() {
   }
   function openSector(i){
     const progress=progression();
-    if(!visitedSector(i,progress))return;
+    if(!Number.isInteger(i)||i<0||i>=sectors.length)return;
     const ids=campaign.slice(i*20,i*20+20);
     te("overview").hidden=true;te("sectorDetail").hidden=false;
     te("hubBack").onclick=openCampaign;
     te("watchIntro").onclick=()=>sectorIntro(i,()=>{},true);
-    te("sectorName").textContent=(i!==progress.sector?"Replay · ":"")+two(i+1)+" · "+sectors[i];
+    te("sectorName").textContent=(sectorComplete(i)?"Replay · ":"")+two(i+1)+" · "+sectors[i];
     te("missionGrid").innerHTML=ids.map(k=>{
       const {attrs,label}=levelCard(k,progress);
       return '<button '+attrs+'><span>LVL '+two(levelNumber(k))+'</span>'+boardIcon(k)+'<b>'+qa[k][0]+'</b><small>'+label+'</small></button>';
@@ -18103,7 +18143,7 @@ void main() {
   }
   function Xg(page) {
     const progress=progression();
-    const pages=chapters.map((_,i)=>i).filter(i=>visitedSector(Math.floor(i/2),progress));
+    const pages=chapters.map((_,i)=>i);
     const first=pages[0],last=pages[pages.length-1];
     const focus=playing?ae:progress.next;
     if(!Number.isInteger(page))page=Math.floor((levelNumber(focus)-1)/10);
@@ -18236,11 +18276,7 @@ void main() {
     function reveal(){
       if(!current()||sequence.celebrating)return;
       if(!confirmed)return showCard();
-      // A slow save may already have opened the summary. Keep its stars
-      // in place, except when a sector ending needs the full screen.
-      const after=progression();
-      if(after.sector!==before.sector&&te("resultStatus"))ji.close();
-      afterVerifiedLevel(before,showCard);
+      afterVerifiedLevel(id,replaying,showCard);
     }
     // Keep the two original player-drawn paths in the legacy save fields.
     // New validators also receive and check each tier route.
