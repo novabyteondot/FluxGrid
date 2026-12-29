@@ -1,6 +1,6 @@
 (async () => {
   if(window.fluxReady)await window.fluxReady;
-  const {extraTier,tierGrid,validExtraRoutes,compactBoards}=await import("./supabase/functions/fluxgrid/circuits.js?v=compact127");
+  const {extraTier,tierGrid,validExtraRoutes,compactBoards}=await import("./supabase/functions/fluxgrid/circuits.js?v=vortex-routes1");
   var Qd = 0, zu = 1, tp = 2;
   var ku = 1, Mc = 2, xi = 3, Fi = 0, We = 1, On = 2, Vi = 0, Zr = 1, ao = 2, Vu = 3, Gu = 4, ep = 5, ar = 100, np = 101, ip = 102, rp = 103, sp = 104, op = 200, ap = 201, lp = 202, cp = 203, Hl = 204, Wl = 205, hp = 206, up = 207, fp = 208, dp = 209, pp = 210, mp = 211, gp = 212, _p = 213, xp = 214, Sc = 0, bc = 1, Tc = 2, Jr = 3, wc = 4, Ec = 5, Ac = 6, Cc = 7, Ua = 0, yp = 1, vp = 2, Gi = 0, Mp = 1, Sp = 2, bp = 3, Tp = 4, wp = 5, Ep = 6, Ap = 7;
   var Hu = 300, ns = 301, is = 302, Rc = 303, Pc = 304, Na = 306, Xl = 1e3, or = 1001, ql = 1002, hn = 1003, Cp = 1004;
@@ -13617,7 +13617,7 @@ void main() {
   for(const row of [
     ["Afterglow","uvqlkfa","chijotsrw","fjos","","dx","","","pg",5,"m"],
     ["Cold Start","gfkpqrsxy","dchmlqvu","flxr","q","eai","k","","tbw",5,""],
-    ["Signal Bend","pqrstoj","cbafklqvw","tflk","q","h","","on","ex",5,"m"],
+    ["Signal Bend","pqrstoj","cbafklqvw","tflk","q","h","","on","ex",5,"g"],
     ["Split Rail","kpqvwxsnmhc","dijoty","xivs","","rul","","","fb",5,""],
     ["Blue Shift","abglqvwxy","upklmnide","gdnk","l","fr","b","","tc",5,""],
     ["Ion Trail","abghijotsx","edchmlkf","tdcb","h","yrn","","lq","vpw",5,""],
@@ -13628,41 +13628,41 @@ void main() {
     ["Red Dawn","edinsx","uvwrmlkfabc","ifav","","gq","r","","hy",5,""],
     ["Hot Wire","upqrstojih","afglqvw","sfli","q","kdx","r","","eb",5,"m"],
     ["Airlock","fabchmrsxy","pklmnoje","bjlk","m","vqg","h","st","dw",5,""],
-    ["Firebreak","pqlghcbaf","uvwxstoje","btcs","","ynr","x","","i",5,"m"],
+    ["Firebreak","pqlghcbaf","uvwxstoje","btcs","","ynr","x","","i",5,"k"],
     ["Burn Rate","afkpqrmni","edchglqvu","nhlr","q","xs","c","","obw",5,""],
     ["Heat Sink","afglqr","yxwvupklmhide","gvhf","l","snb","q","ij","oc",5,""],
     ["Flashpoint","cdejonmlgf","tyxwvqpk","nylx","","rsi","q","","u",5,""],
     ["Red Line","klmhij","fabcdinsxwvup","hdvu","i","eyq","b","","gr",5,""],
-    ["Fuse Box","upqrst","lghcdejonsxy","pndx","s","k","r","gb","vw",5,"mi"],
+    ["Fuse Box","upqrst","lghcdejonsxy","pndx","s","k","r","gb","vw",5,"iH"],
     ["Meltdown","upqrsn","vwxytojihmlkfa","sxrt","","dgc","k","je","b",5,""],
     ["Drift","nojedcbafklqvu","ytsrw","atke","","pi","","","g",5,"mx"],
     ["Tidal Lock","nidcbafkpuvw","glqrsxy","vxci","","ojh","s","","et",5,"m"],
-    ["Slipstream","kpqvwxyton","edihgfa","xdpg","","jr","","ql","cu",5,"m"],
-    ["Low Orbit","upkfgbcdinsr","ejotyxw","sjot","","hlq","","","av",5,"m"],
-    ["Free Fall","ejotyxwvu","pklgbcdin","tdjy","","fr","l","","ah",5,"m"],
+    ["Slipstream","kpqvwxyton","edihgfa","xdpg","","jr","","ql","cu",5,"F"],
+    ["Low Orbit","upkfgbcdinsr","ejotyxw","sjot","","hlm","","","av",5,"q"],
+    ["Free Fall","ejotyxwvu","pklgbcdin","tdjy","","fr","l","","ah",5,"H"],
     ["Dark Matter","abghide","lkpuvwxsnoj","ioux","","rqc","","gf","ty",5,"m"],
     ["Gravity Well","afkpqrsn","lgbcdejotyxw","kbpx","","uv","","","hi",5,"m"],
     ["Event Horizon","lqrwxytonidcba","hgfkpuv","xkpr","","esj","c","","",5,"m"],
-    ["Light Trap","rwxytonihg","jedcbafkpqv","okxp","","us","","ql","",5,"m"],
+    ["Light Trap","rwxytonihg","jedcbafkpqv","okxp","","um","","ql","",5,"s"],
     ["Singularity","hcbafkpuvwx","glqrsnide","klpr","","jyt","b","no","",5,"m"],
     ["New Frontier","abcjklstung","efmtABIP","lAIs","t","UWH","","","izhrdT",7,""],
     ["Outpost","bahovwDELS","QRKLMTUV","DMUw","L","piCN","R","","FxJcOW",7,""],
     ["Skyway","ijqxyFMT","RSLEFGHAtu","qGtx","F","mIw","","LK","zNhnJBc",7,""],
-    ["Far Beacon","QJCvwpijkle","qxEFMTUVW","JUiC","","zRPs","","","NSrdKocO",7,"y"],
-    ["Wide Angle","ibcdklmtAHI","PONGzABun","HOkl","A","afh","m","","gWerT",7,"y"],
-    ["Long Wave","abipwxELS","QRKLMTUVOH","xViR","L","jAFo","","KD","vJNGh",7,"y"],
-    ["Outer Ring","zGFMTUVWPIB","ihovwDELS","PhGW","","HxN","","","uRrOaK",7,"yA"],
+    ["Far Beacon","QJCvwpijkle","qxEFMTUVW","JUiC","","zRPs","","","NSrdKocO",7,"6"],
+    ["Wide Angle","ibcdklmtAHI","PONGzABun","HOkl","A","afhy","m","","gWrT",7,"e"],
+    ["Long Wave","abipwxELS","QRKLMTUVOH","xViR","L","jAFo","","KD","vJNGh",7,"q"],
+    ["Outer Ring","zGFMTUVWPIB","ihovwDELS","PhGW","","Hxy","","","uRrOaK",7,"AN"],
     ["Night Watch","CDEFyzAB","gnmtsrqxELST","DqFz","E","IlHU","x","","fuMpjJGR",7,""],
     ["Deep Field","gfelkryFML","KJCvwxyzst","FxMr","y","GRE","","CD","pujAnT",7,""],
-    ["Star Chart","ahipwvC","QJKLMFGzstmfed","wmJG","","lAcx","f","pq","NgknEoT",7,"y"],
-    ["Ripple","lsrqjcba","ONGzAtmfedk","qfez","","US","","","gMuVpT",7,"y"],
+    ["Star Chart","ahipwvC","QJKLMFGzstmfed","wmJG","","yAcx","f","pq","NgknEoT",7,"l"],
+    ["Ripple","lsrqjcba","ONGzAtmfedk","qfez","","US","","","gMuVpT",7,"9"],
     ["Wavefront","nutAHONMT","bcjkrszGF","Osrt","","dIqm","M","","aUSLgP",7,"y"],
-    ["Crest","zAHIPWV","defgnutsrqpi","Wpgu","","kxh","","tm","MwSBGbT",7,"yO"],
-    ["Undertow","SRKDEFGzslk","hijcdefgn","DilR","","aHwN","","","JoqtxCbAT",7,"y"],
+    ["Crest","zAHIPWV","defgnutsrqpi","Wpgu","","kxh","","tm","MwSBGbT",7,"O6"],
+    ["Undertow","SRKDEFGzslk","hijcdefgn","DilR","","aHwN","","","JoqtxCbAT",7,"9"],
     ["Breakwater","cdelszGHOPW","hijqryzAt","GjOq","z","kIS","s","","mxBoNT",7,""],
-    ["Backwash","qrklm","opwxEFGNUVWPI","lVWU","","injH","","kd","MvfzDBT",7,"y"],
-    ["High Tide","ungfelk","CJQRSLEFGzsrqp","nJzR","","dxm","","","DUtvAjBT",7,"y"],
-    ["Riptide","xqjklszGFMLKRQ","cdefgn","ReMz","","mUwiE","d","","ASruDbHT",7,"y"],
+    ["Backwash","qrklm","opwxEFGNUVWPI","lVWU","","injy","","kd","MvfzDBT",7,"H"],
+    ["High Tide","ungfelk","CJQRSLEFGzsrqp","nJzR","","dxy","","","DUtvAjBT",7,"m"],
+    ["Riptide","xqjklszGFMLKRQ","cdefgn","ReMz","","mUwiy","d","","ASruDbHT",7,"E"],
     ["Floodgate","ibcdels","UVOHAzyrklmfg","drfA","l","aGB","","HI","nSFWxT",7,""],
     ["Maelstrom","vopiba","NMFExqjcdelszAHI","oeAi","","mtVk","s","HO","ULrDCT",7,"yG"],
     ["Switchback","cjkryFGNOVW","pqrszABu","OBkAs","r","PSw","","VU","onMtxT",7,""],
@@ -13671,100 +13671,100 @@ void main() {
     ["Counterturn","QJCDwxqjkdef","WPIHAzsr","JsDzI","","MSgp","","jc","GOilVKEtT",7,"y"],
     ["Shuttle","lkryFEDCJQR","jqxyzAHI","rzAQF","y","Ucm","J","xw","MKveOT",7,""],
     ["Blind Curve","vwxyzstmfg","edkryFELSRQ","xERSk","y","nAKM","","tu","pCDUoJT",7,""],
-    ["Junction","krqpovCDKLST","MFGzAtung","vzoSp","","wUf","","GN","HiBRdxj",7,"y"],
+    ["Junction","krqpovCDKLST","MFGzAtung","vzoSp","","wUf","","GN","HiBRdxj",7,"5"],
     ["Round Trip","QJKLMNOHAzsrkjcb","GFMTUV","NFKOz","M","vaRl","k","JC","ItBWqdE",7,"y"],
     ["Express Lane","pwxyrstAHIP","gnmlszGNM","xNrIn","s","deS","","lk","WjEouT",7,""],
-    ["Terminus","ungfedcba","QRKDwvohijqrsz","cwbKf","","BmkG","q","DE","FSCLtT",7,"yx"],
+    ["Terminus","ungfedcba","QRKDwvohijqrsz","cwbKf","","BmkG","q","DE","FSCLtT",7,"p6"],
     ["Cold Spark","efmtAHIPWVUTSR","dcjiha","miHVS","","qlK","","","nQONM",7,""],
     ["Frost Line","yzGHIPW","gnutAHONUTSRK","POnNG","H","sJBF","R","","frQVmD",7,""],
     ["Snowblind","ovwDEFGzslef","xyFMNOPW","vOzeE","F","IdC","","GH","hgpVKkST",7,""],
     ["Thin Ice","zAtmlkjqxw","TSLEDCvohabc","lEovS","","FBif","","","pudJrMeK",7,"y"],
-    ["Glacier","delstABIPOV","ahipqrklmf","OiIth","l","jN","e","","UMoxwT",7,"y"],
+    ["Glacier","delstABIPOV","ahipqrklmf","OiIth","l","yN","e","","UMoxwT",7,"j"],
     ["Ice Cave","cjqxEF","bahovwxyzGHOVW","EvhqV","x","rkLN","","ji","CAIdDsT",7,""],
-    ["Polar Drift","fedkrsz","abcjklmtuBIPWVU","ebWdP","k","AFg","","","qnhNOGiT",7,"y"],
+    ["Polar Drift","fedkrsz","abcjklmtuBIPWVU","ebWdP","k","AFg","","","qnhNOGiT",7,"9"],
     ["Whiteout","gnmtAHIPWVUN","hopqryzABu","trmPp","A","MxSlG","n","","ksFwajvT",7,""],
-    ["Aurora","RSTUNGzstungf","ijklmtAB","nlUju","t","hKQ","","kr","MHeL",7,"yq"],
-    ["North Star","ohijqxED","JCvwpqrstAHOVW","hHOrp","q","lubm","E","VU","MQNaIPT",7,"y"],
-    ["Mirror Gate","OPIBAzsrkdefg","KRSTMNGH","zRMPA","","Lmlq","k","","tjWuD",7,"y"],
-    ["Refraction","kdcbipqxELMNOHI","gfelsr","Oesql","","tFSKn","i","","VUBDzT",7,"yj"],
+    ["Aurora","RSTUNGzstungf","ijklmtAB","nlUju","t","hKQ","","kr","MHeL",7,"5α"],
+    ["North Star","ohijqxED","JCvwpqrstAHOVW","hHOrp","q","lubm","E","VU","MQNaIPT",7,"9"],
+    ["Mirror Gate","OPIBAzsrkdefg","KRSTMNGH","zRMPA","","ymlq","k","","tjWuD",7,"L"],
+    ["Refraction","kdcbipqxELMNOHI","gfelsr","Oesql","","tFSKn","i","","VUBDzT",7,"jY"],
     ["Daybreak","RQJCDwpqrkl","gfmtszGFEx","pfEQD","","KjNA","m","wv","oHdMuLeT",7,"y"],
-    ["Light Leak","xwDCJQRSTUNGHI","gnmlkrqpi","wkpGr","","dzjEL","","","BftOPVov",7,"y"],
-    ["Prism","hipqrkdefmn","abcjqxELKJC","rExmp","q","vSRu","K","","MsFT",7,"yD"],
+    ["Light Leak","xwDCJQRSTUNGHI","gnmlkrqpi","wkpGr","","dzyEL","","","BftOPVov",7,"j"],
+    ["Prism","hipqrkdefmn","abcjqxELKJC","rExmp","q","vSRu","K","","MsFT",7,"lD"],
     ["Spectrum","felszGH","SLKJCvwxqrstmng","lLvme","s","pRIkE","","GF","jUDMoNT",7,"y"],
     ["Sun Dog","xEFMNOP","fmnuBIHGNUTSLKD","MULFS","N","ezRr","n","","lCqAWtg",7,"y"],
-    ["Halo","cbahopwxEFMTS","gnmtAzGNUVW","MVUEt","","RHvsj","G","","rBOqDud",7,"yL"],
+    ["Halo","cbahopwxEFMTS","gnmtAzGNUVW","MVUEt","","RHvsj","G","","rBOqDud",7,"Lα"],
     ["Double Vision","ahopwxELSTUVO","QJKDEFyzst","UFsSV","E","GACH","K","hi","umNvW",7,""],
-    ["Kaleidoscope","ahovCDEFMNOHI","jipwxELSTU","viCwH","E","cJGbV","o","DK","zrkBRP",7,"y"],
+    ["Kaleidoscope","ahovCDEFMNOHI","jipwxELSTU","viCwH","E","cJybV","o","DK","zrkBRP",7,"G"],
     ["Silent Ping","gfedcjipo","rqxwvCJKLSTUN","ewUJS","","DOnk","i","","mMlhG",7,"y"],
     ["Echo Chamber","rstABIPON","cdklszyxqpiha","AkBxP","s","SmHwbj","t","ho","vWVFeT",7,""],
     ["Lost Signal","hopwxyzstuBIPW","dkryFEDK","uEtDp","y","RqGA","z","kj","iScavVOT",7,""],
-    ["White Noise","HGFMTSRQJCDwx","cbahopqrkl","RhaoS","","sENzi","J","Cv","djALmOI",7,"yK"],
+    ["White Noise","HGFMTSRQJCDwx","cbahopqrkl","RhaoS","","sENzK","J","Cv","djALmOI",7,"iy"],
     ["Shortwave","cbihovCDEFMT","AtsryxwDKJQ","htExM","D","zdqj","b","","RmuSk",7,""],
     ["Interference","xyFGNUVWPIB","QJKLMNOHAtmlk","VMOPF","N","uRqSg","t","mf","reEwnsT",7,""],
-    ["Broadcast","nuBIHGFMTSRKDwp","jqxELMNUV","RxIGN","M","cmgo","w","","OzJQtik",7,"y"],
+    ["Broadcast","nuBIHGFMTSRKDwp","jqxELMNUV","RxIGN","M","cmgoy","w","","zJQtik",7,"O"],
     ["Resonance","ahovwxyzAtu","cbipqxEFGHOPW","tEhop","x","VBULs","v","HI","rDCnjMSNT",7,""],
     ["Feedback","pqryFELSTUNOP","ohijqxwDCJQR","UxOQE","q","HsaVv","S","jc","GMbd",7,""],
-    ["Overtone","ngfedcjipwDKRQ","ahovwxqrkl","Rrigx","w","sUFmz","K","vC","SubMLJT",7,"y"],
+    ["Overtone","ngfedcjipwDKRQ","ahovwxqrkl","Rrigx","w","sUFyz","K","vC","SubMLJT",7,"m"],
     ["Dust Cloud","ohabcdelstuB","KDwpijklmng","uibpn","l","LExS","j","","UrzCJT",7,""],
-    ["Debris Belt","JCDELMTUV","ohabcjqxwDKRQ","ERKMj","D","FkiOr","q","Cv","NdWS",7,"yp"],
+    ["Debris Belt","JCDELMTUV","ohabcjqxwDKRQ","ERKMj","D","ykiOr","q","Cv","NdWS",7,"pF"],
     ["Red Giant","vCDELSTUVOPI","bcdkrqxwDKJQ","OxCLV","D","BHMz","k","ry","iRslWNj",7,""],
-    ["Star Forge","pwDELMTUVOP","FGHABunmfedkrs","EkVfm","","xvIit","","DC","cqzKJWo",7,"yN"],
+    ["Star Forge","pwDELMTUVOP","FGHABunmfedkrs","EkVfm","","xvIiy","","DC","cqzKJWo",7,"tN"],
     ["Solar Wind","CvwxqrstAHGNUVW","MFyzABung","xzBsn","A","lfLD","H","","OpkJmT",7,""],
     ["Blue Giant","bipwxyzAt","unmlszGHOVUTMLE","iMwAU","z","kFjBW","","le","oSIvDg",7,""],
-    ["Corona","EDwpqrszGHIBungfe","lmtAHOPW","qtmpP","H","jNFv","w","","iUSkoCxT",7,"y"],
+    ["Corona","EDwpqrszGHIBungfe","lmtAHOPW","qtmpP","H","jNyv","w","","iUSkoCxT",7,"F"],
     ["Solar Flare","edcbihovwxyrstA","pqxEDCJQRS","oDvhr","x","luUHmz","s","cj","KBFLkMfT",7,""],
-    ["Sunspot","vwxEFGHIPWV","cdklmtAHONUTSL","wlmFd","H","qMj","O","Gz","pBKue",7,"y"],
+    ["Sunspot","vwxEFGHIPWV","cdklmtAHONUTSL","wlmFd","H","qyj","O","Gz","pBKue",7,"M"],
     ["Supernova","abipovCDKLMFGz","lsrqxELSTUVW","MSVGr","L","PmAJN","E","pw","ehRkcO",7,"y"],
     ["First Gear","ohabcdkrstuB","vCJKLExyzGHIP","cxaCG","","FjUm","s","un","DWeRgT",7,""],
     ["Clockwork","ahipwvCJQRSL","opqjcdelstung","SdRCc","p","AmEUrf","s","ib","KzMDxT",7,""],
     ["Pendulum","xyFMNUVWP","ovwDEFGzABunmlk","VGEzv","F","LIqs","B","ut","gHrKedjT",7,""],
-    ["Escapement","IHGFMTSRKJCvwpqjc","uBAzslefg","CzJsf","","bEPxL","","At","iDdOmNQk",7,"y"],
+    ["Escapement","IHGFMTSRKJCvwpqjc","uBAzslefg","CzJsf","","bEPxy","","At","iDdOmNQk",7,"L"],
     ["Tick Tock","AzGFMTSRQJC","felkryxELMNUVWP","GNJFR","M","mBqj","U","VO","DgItd",7,""],
     ["Hourglass","pwxyFMLSRQJ","ihovCDEFGNUVW","RGUCv","F","rjaPK","","xq","bOzHT",7,""],
-    ["Overtime","ahijqxEFGzA","TSRQJCDwpqrkdc","FJDir","q","KLob","w","GN","seOtlH",7,"yM"],
-    ["Time Loop","rstuBIPON","wpqjkdefmtAzGFEL","sqfeA","t","UxHng","P","OV","liDSKvMT",7,"y"],
-    ["Midnight","Dwvohijqrstmfg","abcdelszGHOVW","wHeci","s","xSKU","r","ON","FAMnT",7,"y"],
-    ["Zero Hour","efmnuBAzGFMTU","ahipqxELMNOVW","fhFui","M","SKoPH","A","qr","Dldjk",7,"yw"],
-    ["Crater","WPONUTSLEDCv","defgnutszGHI","SsNPtf","","kcwMx","O","","VKlm",7,"y"],
-    ["Moonrise","qxwvCJKLSTUN","opijkrszGHOVW","CHvJGx","","MtFAEb","k","wD","QchlRd",7,"y"],
-    ["Rising Tide","fmnuBIHGFExwpiba","RSTMNOPW","BMOHpI","","rQqDK","m","bc","jhzgdVt",7,"y"],
-    ["Lunar Arc","KDEFGzAtml","ungfedkjqpwvCJQR","FQgtEv","","HLUBiO","","GN","SsocrxT",7,"yM"],
+    ["Overtime","ahijqxEFGzA","TSRQJCDwpqrkdc","FJDir","q","MLob","w","GN","seOtlH",7,"yK"],
+    ["Time Loop","rstuBIPON","wpqjkdefmtAzGFEL","sqfeA","t","UyHng","P","OV","liDSKvMT",7,"x"],
+    ["Midnight","Dwvohijqrstmfg","abcdelszGHOVW","wHeci","s","xSKU","r","ON","FAMnT",7,"p"],
+    ["Zero Hour","efmnuBAzGFMTU","ahipqxELMNOVW","fhFui","M","SKoPH","A","qr","Dldjk",7,"yη"],
+    ["Crater","WPONUTSLEDCv","defgnutszGHI","SsNPtf","","kcwyx","O","","VKlm",7,"M"],
+    ["Moonrise","qxwvCJKLSTUN","opijkrszGHOVW","CHvJGx","","ytFAEb","k","wD","QchlRd",7,"M"],
+    ["Rising Tide","fmnuBIHGFExwpiba","RSTMNOPW","BMOHpI","","rQyDK","m","bc","jhzgdVt",7,"q"],
+    ["Lunar Arc","KDEFGzAtml","ungfedkjqpwvCJQR","FQgtEv","","HMUByO","","GN","SsocrxT",7,"iL"],
     ["Dark Side","krstuBIHOVW","ngfelszyxqjiba","rqiuIt","s","wScUd","z","","GMPpmT",7,""],
     ["Silver Moon","zGFMTSRK","hovCDELMNOHAtsrk","FosvSE","M","PjuaVw","","AB","pIdJqQ",7,"y"],
     ["Earthshine","qxwvCJKLMFGHIB","efgnutAzGNOVW","CzvKIg","G","RDQdP","A","","srpSmUT",7,"yE"],
-    ["Penumbra","NOHABungfelsr","abipqxEDCJQR","OpeHuD","","FSodMU","n","ij","LGPKIzwmT",7,"y"],
+    ["Penumbra","NOHABungfelsr","abipqxEDCJQR","OpeHuD","","FSodMU","n","ij","LGPKIzwmT",7,"t"],
     ["Umbra","CDwxqjklstABI","habcdkryzGNOPW","sOBDPa","k","EViJo","b","AH","veMpuT",7,""],
-    ["Total Eclipse","hopwxEFMNOPW","fgnuBAHOVUTSRQJC","xuPAVQ","O","tqzviK","N","FG","DLmaIe",7,"y"],
+    ["Total Eclipse","hopwxEFMNOPW","fgnuBAHOVUTSRQJC","xuPAVQ","O","tqzyiK","N","FG","DLmaIe",7,"v"],
     ["Blind Spot","KLMFGzAtung","yxqjcbahovCJQR","GjMxCJ","","Nirsf","F","op","mSkwUT",7,""],
     ["Hidden Key","abcjqryFMNOPIB","lefgnutAHOVW","IfAnjc","O","UsEhmk","N","ed","iLpxSzT",7,""],
-    ["Cipher","VUNGzAB","CvwpqjkdefgnutAHIPW","UuwPgf","A","cmOlD","N","zs","oxrSFiT",7,"y"],
-    ["Vault Door","HAtungfelk","MFGzsrqjihovwDKJQ","fqAJDn","","UOdBcx","","lm","RpIECabT",7,"yL"],
+    ["Cipher","VUNGzAB","CvwpqjkdefgnutAHIPW","UuwPgf","A","cyOlD","N","zs","oxrSFiT",7,"m"],
+    ["Vault Door","HAtungfelk","MFGzsrqjihovwDKJQ","fqAJDn","","UOyBcx","","lm","RpIECabT",7,"dL"],
     ["False Lead","OHGFyrstung","ijkdefmtABIPWV","GBjWkA","t","cSNph","r","ml","EbqUzT",7,""],
     ["Lockstep","ahijqxEDCv","opwxyrklmnuBIPWV","qPwkhu","x","cUSOMF","","ls","ftzbdgT",7,""],
-    ["Back Door","elszAHOPW","NMFEDwvohibcdklmfg","smMObz","l","SGjrK","w","ha","VUtIBpCT",7,"y"],
+    ["Back Door","elszAHOPW","NMFEDwvohibcdklmfg","smMObz","l","SGyrK","w","ha","VUtIBpCT",7,"j"],
     ["Labyrinth","ahipqryFGNOPW","fedcjqxwDCJQRSL","NDjxOd","q","kzHEMl","F","RK","UsoIVbvgT",7,""],
     ["Master Key","bcjkrszGNUTSR","QJKLMFGHABunmf","UBFArL","G","lqIVE","J","ji","pDdt",7,"y"],
-    ["Open Sesame","ONUTSRQJCDwpijkrstmn","gfelszABu","iflCUJ","s","IdPGFv","N","DE","cHqxo",7,"yK"],
+    ["Open Sesame","ONUTSRQJCDwpijkrstmn","gfelszABu","iflCUJ","s","IdPGFv","N","DE","cHqxo",7,"Kι"],
     ["Perigee","DCJQRSLMNUV","pibcdklmtuBIHO","LbUBlk","","Fvorj","S","","KhAGqT",7,""],
-    ["Starboard","LSRQJCvohijklmfg","abcjqrstun","vtousr","j","AExKB","h","ip","UDedMwT",7,"y"],
+    ["Starboard","LSRQJCvohijklmfg","abcjqrstun","vtousr","j","AExyB","h","ip","UDedMwT",7,"K"],
     ["Tailwind","defmtszyxELKJQ","povCDEFGHIPW","mFoteH","E","wihnAr","x","LS","MgkqOUT",7,""],
-    ["Flyby","ABIPWVUTMLKDwx","OHGzslkjqpohab","KpoIjG","","mJCdRS","l","LE","uNcetFiv",7,"y"],
-    ["Apogee","ungfelszGNOPW","pohabcdklmtABI","NhGsoO","l","FvSj","g","","MrUHT",7,"yq"],
+    ["Flyby","ABIPWVUTMLKDwx","OHGzslkjqpohab","KpoIjG","","mJCdRS","l","LE","uNcetFiv",7,"r"],
+    ["Apogee","ungfelszGNOPW","pohabcdklmtABI","NhGsoO","l","FvSj","g","","MrUHT",7,"iV"],
     ["Slingshot","hovwxyzstuBI","abijqryFMTSRQJC","xqbJrQ","y","NmplnH","S","BA","DKULkP",7,""],
-    ["Escape Speed","ahovwxEFMTS","HGzsledcbipwDCJQR","EDdClb","w","fNItj","p","","KUAOmq",7,"yr"],
+    ["Escape Speed","ahovwxEFMTS","HGzsledcbipwDCJQR","EDdClb","w","fNItj","p","","KUAOmq",7,"yZ"],
     ["Deep Space","fmlszGNUTSLEDw","ahipqxyFGHIPWV","lpUPSh","G","jJgACO","I","DK","ktervRnb",7,""],
     ["Hyperdrive","habcdkrqxELSTUNO","ipovCDKLMFGz","aoSvEp","L","swQPj","M","CJ","AleH",7,"y"],
-    ["Warp Gate","IBunmlszGNMTSRQ","wvohijkrstAHOP","zOtukr","s","gaVxJp","m","NU","qLCKcF",7,"y"],
-    ["Endgame","qpovCDKLMTU","habcdkrszAHIPWV","MHkcLP","","GweRj","r","","Flt",7,"yO"],
-    ["Final Orbit","abcjklszGFELKRQ","fmnuBAHONMTS","RuOknG","","VUPehi","H","At","rDxJgd",7,"y"],
-    ["Sharp Turn","dkjqxEDKRSTUV","rslefgnuBAHGNM","xnUgBK","","JmWIc","k","EF","LztCQpw",7,"y"],
-    ["Last Relay","opibcdkrstmng","zAHONUTSRQJCvwx","pQSkbJ","","huFILa","","wD","MBPjEfe",7,"yG"],
+    ["Warp Gate","IBunmlszGNMTSRQ","wvohijkrstAHOP","zOtukr","s","gaVxJy","m","NU","qLCKcF",7,"p"],
+    ["Endgame","qpovCDKLMTU","habcdkrszAHIPWV","MHkcLP","","GyeRj","r","","Flt",7,"wO"],
+    ["Final Orbit","abcjklszGFELKRQ","fmnuBAHONMTS","RuOknG","","VUPehy","H","At","rDxJgd",7,"i"],
+    ["Sharp Turn","dkjqxEDKRSTUV","rslefgnuBAHGNM","xnUgBK","","JyWIc","k","EF","LztCQpw",7,"m"],
+    ["Last Relay","opibcdkrstmng","zAHONUTSRQJCvwx","pQSkbJ","","huFILa","","wD","MBPjEfe",7,"qy"],
     ["Crossfire","QJKDEFyzAtungfedc","CvwxELMTUVW","fLAMVJ","E","OGHBNq","x","","jlRr",7,""],
-    ["Heart of Flux","gfedcbipwxELMNGHIPW","FMTSRQJCv","LRbECJ","M","KhqrOB","","po","alnUkA",7,"y"],
-    ["Critical Mass","unmledcjqpwvCJQRST","abijkrszGHO","vrRHCl","j","tVgLA","b","","MIoDUFh",7,"y"],
+    ["Heart of Flux","gfedcbipwxELMNGHIPW","FMTSRQJCv","LRbECJ","M","KhqryB","","po","alnUkA",7,"O"],
+    ["Critical Mass","unmledcjqpwvCJQRST","abijkrszGHO","vrRHCl","j","yVgLA","b","","MIoDUFh",7,"t"],
     ["Last Stand","SRQJCDwpijcdefg","klszABIPWVUTMF","JzADQU","","vmqONo","R","ib","EKHuGnLa",7,"y"],
     ["Beyond Light","Butmlkjihovwxy","PIHAzsrqxEFMNUV","mMrwFh","x","WcndOT","j","NG","fCeLb",7,""],
-    ["Infinity","abijkdefmtAzGNUV","SRQJCvwxqrslmng","zsGenl","m","cKBWpE","x","ih","FMHouL",7,"yT"]
+    ["Infinity","abijkdefmtAzGNUV","SRQJCvwxqrslmng","zsGenl","m","yKBWpE","x","ih","FMHouL",7,"c5"]
   ]){
     const id=qa.length;
     qa.push(row.slice(0,8));e1.push(row[8]+row[10]);
@@ -13786,7 +13786,7 @@ void main() {
     return Math.abs(e%width-n%width)+Math.abs(Math.floor(e/width)-Math.floor(n/width))===1;
   }
   // Each boundary separates a crystal pair. Only the listed ramps carry power across it.
-  const tierPlans=[null,null,null,null,null,null,null,null,null,null,["z",[1],["fk","jo"]],["z",[1],["fk","hm"]],["z",[1],["fk","jo"]],["z",[1],["hm","jo"]],["z",[0],["bg","di"]],["z",[2],["ot","kp"]],["z",[1],["hm","jo"]],["z",[1],["jo"]],["z",[2],["kp","mr","ot"]],["z",[1,2],["in","jo","lq","ot"]],["z",[1],["fk","in"]],["z",[1],["gl","jo"]],["z",[0],["af","ch","ej"]],["z",[1],["gl","jo"]],["z",[1],["fk","gl","in"]],["z",[0],["af","di"]],["z",[2],["kp","ot"]],["z",[2],["ns","mr"]],["x",[1],["gh","qr"]],["z",[1],["fk","hm","jo"]],["z",[2],["lq","ns"]],["z",[1],["fk","gl","in"]],["x",[1],["gh","vw"]],["z",[1],["fk","in","jo"]],["z",[1],["gl","in","jo"]],["z",[1],["jo","in"]],["z",[1,3],["fk","gl","jo","ty"]],["z",[1],["fk","in"]],["z",[1],["fk","in"]],["z",[1,3],["fk","gl","in","pu"]],["z",[0,3],["cj","fm","gn","BI"]],["z",[1,3],["ho","wD","xE"]],["z",[1,5],["jq","nu","LS","MT"]],["z",[1,3],["ip","jq","vC","xE"]],["z",[1,4],["mt","nu","GN","HO"]],["z",[1,3],["ip","xE"]],["z",[1,3],["ho","wD","zG","BI"]],["z",[1,5],["mt","jq","LS","MT"]],["z",[1,4],["kr","nu","CJ","FM"]],["z",[1,3],["ip","mt","vC","zG"]],["z",[1,3],["jq","ls","mt","zG"]],["z",[1,3],["kr","nu","zG","AH"]],["z",[0,3],["gn","bi","AH","BI"]],["z",[1,3],["ls","ho","zG","xE"]],["z",[1,4],["jq","ls","HO","GN"]],["z",[1,3],["kr","xE","zG"]],["z",[1,3],["nu","jq","zG","vC"]],["z",[0,3],["gn","el","zG","xE"]],["z",[2,4],["ry","sz","HO"]],["z",[1,4],["ip","jq","ls","FM","GN"]],["z",[0,3],["cj","yF","zG"]],["z",[2,4],["ov","pw","CJ"]],["z",[2,4],["sz","tA","IP"]],["z",[1,3],["jq","kr","wD","AH"]],["z",[1,4],["jq","kr","CJ","HO"]],["z",[1,4],["kr","mt","EL","CJ"]],["z",[1,3],["kr","nu","vC","zG"]],["z",[1,3],["kr","jq","AH","zG"]],["z",[0,3],["gn","zG","AH"]],["z",[1,3],["ho","jq","nu","wD","vC"]],["z",[1,3],["mt","AH"]],["z",[1,5],["nu","mt","KR","NU","PW"]],["z",[1,5],["ls","ho","PW","OV"]],["z",[1,3],["ho","jq","mt","vC","wD"]],["z",[2,4],["tA","pw","IP"]],["z",[1,4],["ho","jq","HO"]],["z",[2,4],["sz","uB","IP","GN"]],["z",[1,4],["ho","mt","IP","GN"]],["z",[0,3],["gn","el","zG","AH"]],["z",[3,5],["vC","xE","AH","OV","JQ"]],["z",[1,3],["kr","BI","AH"]],["z",[1,3],["ip","ls","xE","BI"]],["z",[1,3],["kr","mt","wD","xE","zG"]],["z",[0,3],["gn","fm","wD","vC"]],["z",[0,3],["cj","dk","fm","xE"]],["z",[0,3],["el","gn","vC","zG"]],["z",[1,3],["nu","mt","xE","BI"]],["z",[1,3],["ho","mt","xE","zG"]],["z",[1,5],["ho","mt","JQ","LS","OV"]],["z",[1,5],["ho","ip","LS","MT"]],["z",[1,3],["ip","jq","vC"]],["z",[3,4],["BI","yF","IP"]],["z",[1,4],["ho","kr","DK","IP"]],["z",[0,3],["ah","dk","wD","AH"]],["z",[1,5],["ho","mt","JQ","MT"]],["z",[1,3],["mt","kr","yF","AH","BI"]],["z",[1,3],["jq","nu","wD","xE","BI"]],["z",[1,4],["ho","ip","HO","GN"]],["z",[3,5],["wD","yF","JQ","LS","NU"]],["z",[1,4],["ho","ip","kr","DK"]],["z",[2,4],["pw","uB","DK","CJ"]],["z",[2,5],["qx","pw","KR","MT"]],["z",[1,5],["kr","ls","JQ","LS","OV"]],["z",[2,4],["pw","uB","EL","HO"]],["z",[1,4],["nu","mt","FM","GN"]],["z",[0,1],["bi","gn","ip","ls","nu"]],["z",[1,5],["mt","nu","PW"]],["z",[1,4],["ho","ip","CJ","DK"]],["z",[1,5],["mt","LS","NU","PW"]],["z",[1,3],["ip","ls","vC","xE","zG"]],["z",[2,4],["uB","ov","CJ","EL","IP"]],["z",[0,3],["ah","cj","el","gn","vC","wD"]],["x",[0,2],["vw","xy","EF"]],["z",[1,3],["jq","ls","vC","BI"]],["z",[1,3],["kr","xE","zG"]],["z",[1,5],["ho","ip","JQ","LS","NU"]],["z",[0,3],["ah","dk","wD","xE","zG"]],["z",[3,4],["zG","BI","EL","IP"]],["z",[0,3],["el","fm","wD","zG"]],["z",[1,3],["ip","nu","xE","zG"]],["z",[1,3],["nu","mt","vC","zG"]],["z",[2,4],["qx","sz","CJ","HO"]],["x",[0,2],["ab","hi","EF","ST"]],["z",[1,3],["jq","mt","nu","vC","zG"]],["z",[0,3],["bi","el","gn","BI"]],["x",[0,2],["CD","QR","LM","ST"]],["z",[1,5],["nu","mt","OV","NU"]],["z",[1,2,3],["ip","ls","nu","xE","AH","qx","uB"]],["z",[2,4],["qx","ry","tA","GN","IP"]],["z",[1,3],["ho","nu","xE","AH"]],["z",[1,3],["ho","jq","nu","vC","zG"]],["z",[1,3],["jq","nu","yF","AH","BI"]],["z",[4,5],["GN","IP","NU","PW"]],["z",[1,3],["ho","jq","nu","wD","zG","AH"]],["z",[0,3],["dk","fm","gn","yF","BI"]],["z",[1,4],["jq","kr","nu","IP"]],["z",[2,4],["ov","sz","FM","HO"]],["z",[0,3],["ah","cj","wD","yF"]],["z",[1,5],["kr","nu","JQ","NU"]],["z",[0,3],["el","fm","wD","AH"]],["z",[2,4],["uB","tA","CJ","HO"]],["z",[2,4],["ov","CJ"]],["z",[1,5],["mt","kr","JQ","PW"]],["z",[1,2,3],["ho","jq","ls","wD","zG","BI","sz"]],["z",[2,4],["sz","tA","GN","HO"]],["z",[0,1],["bi","ah","ho","jq"]],["z",[1,4],["ho","ip","ls","CJ","FM"]],["z",[1,5],["ip","ls","LS","NU","PW"]],["z",[1,3],["ip","kr","vC","xE","zG"]],["z",[3,5],["zG","AH","BI","MT","KR"]],["z",[1,3],["kr","ls","vC","AH"]],["z",[1,3],["ls","nu","zG","AH"]],["z",[1,3,5],["jq","ls","nu","xE","AH","KR"]],["z",[0,1],["bi","dk","gn","ip","kr","mt"]],["z",[1,5],["nu","jq","JQ","MT"]],["z",[1,3],["ip","vC","xE"]],["z",[2,4],["pw","sz","CJ","HO"]],["z",[1,3],["ip","ls","wD","BI"]],["z",[5],["NU","MT"]],["z",[2,4],["qx","tA","CJ","GN"]]];
+  const tierPlans=[null,null,null,null,null,null,null,null,null,null,["z",[1],["fk","jo","hm"]],["z",[1],["fk","hm"]],["z",[1],["fk","jo","gl"]],["z",[1],["hm","jo"]],["z",[0],["bg","di"]],["z",[2],["ot","kp"]],["z",[1],["hm","jo"]],["z",[1],["jo"]],["z",[2],["kp","mr","ot"]],["z",[1,2],["in","jo","lq","ot","hm"]],["z",[1],["fk","in"]],["z",[1],["gl","jo","hm"]],["z",[0],["af","ch","ej"]],["z",[1],["gl","jo","fk"]],["z",[1],["fk","gl","in"]],["z",[0],["af","di"]],["z",[2],["kp","ot"]],["z",[2],["ns","mr"]],["x",[1],["gh","qr"]],["z",[1],["fk","hm","jo"]],["z",[2],["lq","ns","mr"]],["z",[1],["fk","gl","in"]],["x",[1],["gh","vw"]],["z",[1],["fk","in","jo"]],["z",[1],["gl","in","jo"]],["z",[1],["jo","in","hm"]],["z",[1,3],["fk","gl","jo","ty"]],["z",[1],["fk","in","hm"]],["z",[1],["fk","in"]],["z",[1,3],["fk","gl","in","pu","hm"]],["z",[0,3],["cj","fm","gn","BI"]],["z",[1,3],["ho","wD","xE"]],["z",[1,5],["jq","nu","LS","MT"]],["z",[1,3],["ip","jq","vC","xE"]],["z",[1,4],["mt","nu","GN","HO"]],["z",[1,3],["ip","xE"]],["z",[1,3],["ho","wD","zG","BI"]],["z",[1,5],["mt","jq","LS","MT"]],["z",[1,4],["kr","nu","CJ","FM"]],["z",[1,3],["ip","mt","vC","zG","ls"]],["z",[1,3],["jq","ls","mt","zG"]],["z",[1,3],["kr","nu","zG","AH","yF"]],["z",[0,3],["gn","bi","AH","BI"]],["z",[1,3],["ls","ho","zG","xE"]],["z",[1,4],["jq","ls","HO","GN"]],["z",[1,3],["kr","xE","zG"]],["z",[1,3],["nu","jq","zG","vC"]],["z",[0,3],["gn","el","zG","xE"]],["z",[2,4],["ry","sz","HO"]],["z",[1,4],["ip","jq","ls","FM","GN"]],["z",[0,3],["cj","yF","zG"]],["z",[2,4],["ov","pw","CJ"]],["z",[2,4],["sz","tA","IP","ry"]],["z",[1,3],["jq","kr","wD","AH"]],["z",[1,4],["jq","kr","CJ","HO"]],["z",[1,4],["kr","mt","EL","CJ"]],["z",[1,3],["kr","nu","vC","zG"]],["z",[1,3],["kr","jq","AH","zG","yF"]],["z",[0,3],["gn","zG","AH"]],["z",[1,3],["ho","jq","nu","wD","vC","ip"]],["z",[1,3],["mt","AH"]],["z",[1,5],["nu","mt","KR","NU","PW"]],["z",[1,5],["ls","ho","PW","OV"]],["z",[1,3],["ho","jq","mt","vC","wD"]],["z",[2,4],["tA","pw","IP"]],["z",[1,4],["ho","jq","HO"]],["z",[2,4],["sz","uB","IP","GN"]],["z",[1,4],["ho","mt","IP","GN"]],["z",[0,3],["gn","el","zG","AH"]],["z",[3,5],["vC","xE","AH","OV","JQ"]],["z",[1,3],["kr","BI","AH"]],["z",[1,3],["ip","ls","xE","BI","jq"]],["z",[1,3],["kr","mt","wD","xE","zG"]],["z",[0,3],["gn","fm","wD","vC"]],["z",[0,3],["cj","dk","fm","xE","el"]],["z",[0,3],["el","gn","vC","zG"]],["z",[1,3],["nu","mt","xE","BI","yF"]],["z",[1,3],["ho","mt","xE","zG"]],["z",[1,5],["ho","mt","JQ","LS","OV"]],["z",[1,5],["ho","ip","LS","MT"]],["z",[1,3],["ip","jq","vC"]],["z",[3,4],["BI","yF","IP"]],["z",[1,4],["ho","kr","DK","IP"]],["z",[0,3],["ah","dk","wD","AH","bi","yF"]],["z",[1,5],["ho","mt","JQ","MT"]],["z",[1,3],["mt","kr","yF","AH","BI"]],["z",[1,3],["jq","nu","wD","xE","BI"]],["z",[1,4],["ho","ip","HO","GN"]],["z",[3,5],["wD","yF","JQ","LS","NU"]],["z",[1,4],["ho","ip","kr","DK"]],["z",[2,4],["pw","uB","DK","CJ"]],["z",[2,5],["qx","pw","KR","MT"]],["z",[1,5],["kr","ls","JQ","LS","OV"]],["z",[2,4],["pw","uB","EL","HO"]],["z",[1,4],["nu","mt","FM","GN"]],["z",[0,1],["bi","gn","ip","ls","nu"]],["z",[1,5],["mt","nu","PW"]],["z",[1,4],["ho","ip","CJ","DK"]],["z",[1,5],["mt","LS","NU","PW"]],["z",[1,3],["ip","ls","vC","xE","zG"]],["z",[2,4],["uB","ov","CJ","EL","IP"]],["z",[0,3],["ah","cj","el","gn","vC","wD"]],["x",[0,2],["vw","xy","EF"]],["z",[1,3],["jq","ls","vC","BI"]],["z",[1,3],["kr","xE","zG"]],["z",[1,5],["ho","ip","JQ","LS","NU"]],["z",[0,3],["ah","dk","wD","xE","zG"]],["z",[3,4],["zG","BI","EL","IP","xE"]],["z",[0,3],["el","fm","wD","zG"]],["z",[1,3],["ip","nu","xE","zG","yF"]],["z",[1,3],["nu","mt","vC","zG"]],["z",[2,4],["qx","sz","CJ","HO"]],["x",[0,2],["ab","hi","EF","ST"]],["z",[1,3],["jq","mt","nu","vC","zG","ip"]],["z",[0,3],["bi","el","gn","BI"]],["x",[0,2],["CD","QR","LM","ST"]],["z",[1,5],["nu","mt","OV","NU"]],["z",[1,2,3],["ip","ls","nu","xE","AH","qx","uB","tA"]],["z",[2,4],["qx","ry","tA","GN","IP"]],["z",[1,3],["ho","nu","xE","AH","vC"]],["z",[1,3],["ho","jq","nu","vC","zG"]],["z",[1,3],["jq","nu","yF","AH","BI"]],["z",[4,5],["GN","IP","NU","PW"]],["z",[1,3],["ho","jq","nu","wD","zG","AH"]],["z",[0,3],["dk","fm","gn","yF","BI"]],["z",[1,4],["jq","kr","nu","IP"]],["z",[2,4],["ov","sz","FM","HO"]],["z",[0,3],["ah","cj","wD","yF"]],["z",[1,5],["kr","nu","JQ","NU"]],["z",[0,3],["el","fm","wD","AH"]],["z",[2,4],["uB","tA","CJ","HO"]],["z",[2,4],["ov","CJ"]],["z",[1,5],["mt","kr","JQ","PW"]],["z",[1,2,3],["ho","jq","ls","wD","zG","BI","sz","kr"]],["z",[2,4],["sz","tA","GN","HO"]],["z",[0,1],["bi","ah","ho","jq"]],["z",[1,4],["ho","ip","ls","CJ","FM"]],["z",[1,5],["ip","ls","LS","NU","PW"]],["z",[1,3],["ip","kr","vC","xE","zG"]],["z",[3,5],["zG","AH","BI","MT","KR"]],["z",[1,3],["kr","ls","vC","AH","wD"]],["z",[1,3],["ls","nu","zG","AH"]],["z",[1,3,5],["jq","ls","nu","xE","AH","KR"]],["z",[0,1],["bi","dk","gn","ip","kr","mt"]],["z",[1,5],["nu","jq","JQ","MT"]],["z",[1,3],["ip","vC","xE"]],["z",[2,4],["pw","sz","CJ","HO"]],["z",[1,3],["ip","ls","wD","BI","yF"]],["z",[5],["NU","MT"]],["z",[2,4],["qx","tA","CJ","GN"]]];
   function fitTier(id,deck){
     if(!deck)return;
     const [axis,cuts,ramps]=tierPlans[id];
@@ -13811,9 +13811,9 @@ void main() {
   const railBreaks={
     11:["st"], 15:["ty"], 19:["rs"],
     21:["bg"], 24:["bc"], 28:["qv"], 31:["st"], 35:["ot","rs"], 39:["cd"],
-    40:["kr"], 44:["de"], 48:["Az"], 50:["cd"], 52:["BI"], 54:["GN","qx"], 59:["qr"],
+    40:["kr"],  48:["Az"], 50:["cd"], 52:["BI"], 54:["GN","qx"], 59:["qr"],
     61:["dk","pw"], 62:["mn"], 64:["JK"], 69:["Cv"], 71:["fm","mt"], 72:["pw"], 77:["ov","rs"], 79:["HI"],
-    80:["At","Bu"], 82:["EL"], 84:["EF"], 88:["ov"], 91:["de"], 95:["kr"], 96:["EF","NO"], 99:["JK","bc"],
+    80:["At","Bu"], 82:["EL"], 84:["EF"], 88:["ov"], 91:["de"], 95:["kr"], 96:["EF"], 99:["JK","bc"],
     100:["CJ"], 103:["Az","Ex"], 105:["op"], 108:["AB"], 109:["hi"], 110:["CD"], 114:["EF","NO"], 116:["rs","st"], 119:["lm"],
     125:["HI"], 128:["vw"], 129:["EL","mn"], 130:["vw"], 131:["bi","qx"], 134:["yz"], 135:["st"], 137:["KL","ho"], 138:["At"],
     142:["HO"], 144:["AH","HO"], 146:["Az","JK"], 147:["qr"], 150:["At","ls"], 151:["DE","JK"], 154:["FM"], 155:["JK","dk"], 158:["EL"], 159:["AH"],
@@ -17347,7 +17347,8 @@ void main() {
   }
   // Confirmed sector order, independent of upload filenames and board IDs.
   const sectorFilms=["0066","0064","0062","0060","0065","0061","0063","0067"];
-  const sectorCompleteFilm="0059";
+  // Rotate by sector so a player gets the same ending across devices.
+  const sectorCompleteFilms=["0059","core","life-support"];
   const viewedFilms=new Set();
   function afterVerifiedLevel(before,showResult){
     const after=progression();
@@ -17363,10 +17364,11 @@ void main() {
     playSectorFilm(i,after,manual,false);
   }
   function playSectorFilm(i,after,manual,ending){
-    const file=ending==="finale"?"finale":ending?sectorCompleteFilm:sectorFilms[i];
-    const key="flux.sectorFilm.v2."+(i+1)+"."+file;
+    const films=ending==="finale" ? ["finale","epilogue"]
+      : [ending ? sectorCompleteFilms[i % sectorCompleteFilms.length] : sectorFilms[i]];
+    const key="flux.sectorFilm.v2."+(i+1)+"."+films[0];
     const panel=te("storyPlayer");
-    if(!In||!file||!panel)return after();
+    if(!In||!films[0]||!panel)return after();
     if(panel.open)return;
     if(!manual){
       let seen=viewedFilms.has(key);
@@ -17375,9 +17377,14 @@ void main() {
     }
     const video=te("storyFilm");
     const message=te("storyStatus");
-    let closed=false,failed=false,run=0;
+    let closed=false,failed=false,run=0,clip=0;
     function finish(){
       if(closed)return;
+      // Keep the full-screen player open and the theme paused through the credits.
+      if(clip+1<films.length){
+        clip++;
+        return loadFilm();
+      }
       closed=true;
       if(!failed&&!ending){
         viewedFilms.add(key);
@@ -17411,8 +17418,8 @@ void main() {
     }
     function loadFilm(){
       failed=false;
-
-      message.textContent=ending==="finale"?"Campaign complete":"Sector "+two(i+1)+(ending?" complete":" · "+sectors[i]);
+      const file=films[clip];
+      message.textContent=file==="epilogue"?"Epilogue":ending==="finale"?"Campaign complete":"Sector "+two(i+1)+(ending?" complete":" · "+sectors[i]);
       video.setAttribute("aria-label",message.textContent);
       video.src="sectors/"+file+".mp4";
       syncFilm();
