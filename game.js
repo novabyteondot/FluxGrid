@@ -14814,61 +14814,55 @@ void main() {
         M(y(leaf,0,1,0),14,2,3.6,led,true);
       }
     }
-    // Shared overpass profile, in board units. Both ends meet the tiles horizontally.
-    function bridgeRise(z){
-      const u=Math.min(1,Math.max(0,(86-Math.abs(z))/68));
-      return 35*u*u*(3-2*u);
-    }
-    function overpass(center){
-      // Bend continuous indexed strips, keeping the underside clear of the lower beam.
-      function strip(offset,width,bottom,top,color){
-        const mesh=new mi(width,1,172,1,1,86),pos=mesh.attributes.position;
+    // The upper lane crosses along Z. Its two landings can be on different
+    // tiers. Use their actual positions for the deck, beam, scan and hints.
+    let crossing=null;
+    function overpass(level,key){
+      const keys=boardKeys(level),row=boardWidth(level),index=keys.indexOf(key);
+      const center=F(key),back=F(keys[index-row]),front=F(keys[index+row]);
+      const inset=14,from=back.z+inset,to=front.z-inset;
+      function height(z){
+        const landing=z<center.z?back:front;
+        const reach=Math.abs(landing.z-center.z);
+        // Ease onto the slab before its lip, leaving room for the lower lane.
+        const end=reach-(landing.y===center.y?inset:43);
+        const t=Wi.smoothstep(Math.abs(z-center.z),20,end);
+        return Wi.lerp(center.y+35,landing.y,t);
+      }
+      function strip(offset,width,bottom,top,color,lit=false){
+        const length=to-from;
+        const mesh=new mi(width,1,length,1,1,Math.ceil(length/2.5)),pos=mesh.attributes.position;
         for(let n=0;n<pos.count;n++){
-          const z=pos.getZ(n),rise=bridgeRise(z);
-          const fade=Wi.smoothstep(86-Math.abs(z),0,18);
+          const z=pos.getZ(n)+(from+to)/2;
+          const taper=Wi.smoothstep(Math.min(z-from,to-z),0,18);
           const edge=pos.getY(n)>0?top:bottom;
-          pos.setY(n,rise+0.3+edge*fade);
+          pos.setY(n,height(z)-center.y+.3+edge*taper);
         }
         mesh.computeVertexNormals();
-        p(mesh,y(center,offset,0,0),color);
+        p(mesh,new pe(center.x+offset,center.y,(from+to)/2),color,lit);
       }
       strip(0,46,-7,1.6,0x43576a);
       for(const side of [-1,1]){
         strip(side*21.4,3.2,1.4,4.1,0x9abaca);
-        strip(side*18.9,1.8,1.5,1.85,0x253949);
+        strip(side*18.9,1.8,1.65,2.1,0x8ff3ff,true);
       }
+      return {center,height};
     }
-    function bridgeRoute(points,center){
-      if(!center)return points;
-      const route=[];
-      for(let n=0;n<points.length;n++){
-        const a=points[n-1],b=points[n];
-        if(a&&a.x===center.x&&b.x===center.x&&(a.z===center.z||b.z===center.z)){
-          for(let j=1;j<12;j++){
-            const v=a.clone().lerp(b,j/12);
-            v.y=center.y+12+bridgeRise(v.z-center.z);
-            route.push(v);
-          }
-        }
-        route.push(b);
-      }
-      return route;
-    }
-    // Use the same easing for the ramp surface, rails, hint dots and plasma.
     function tierY(a,b,u){
-      return a.y+(b.y-a.y)*Wi.smoothstep(u,47/156,109/156);
+      const lip=47/Math.hypot(b.x-a.x,b.z-a.z);
+      return Wi.lerp(a.y,b.y,Wi.smoothstep(u,lip,1-lip));
     }
     function tierRamp(a,b,axis){
-      const alongX=axis==='x';
+      const alongX=axis==='x',span=b[axis]-a[axis],middle=span/2;
       function band(offset,width,bottom,top,color,lit=false){
-        const geo=new mi(width,1,72,1,1,24),pos=geo.attributes.position;
+        const geo=new mi(width,1,span-84,1,1,24),pos=geo.attributes.position;
         for(let j=0;j<pos.count;j++){
-          const z=pos.getZ(j),u=(z+78)/156;
+          const u=(pos.getZ(j)+middle)/span;
           pos.setY(j,tierY(a,b,u)-a.y+(pos.getY(j)>0?top:bottom));
         }
         geo.computeVertexNormals();
         if(alongX)geo.rotateY(Math.PI/2);
-        p(geo,y(a,alongX?78:offset,0,alongX?offset:78),color,lit);
+        p(geo,y(a,alongX?middle:offset,0,alongX?offset:middle),color,lit);
       }
       band(0,45,-8,1.8,0x43566a);
       for(const sign of [-1,1]){
@@ -14876,16 +14870,23 @@ void main() {
         band(18*sign,1.55,1.9,2.4,0x8ff3ff,true);
       }
     }
+    function upperLane(a,b){
+      const c=crossing?.center;
+      return c&&a.x===c.x&&b.x===c.x&&(a.z===c.z||b.z===c.z);
+    }
+    function edgePoint(a,b,u){
+      const point=a.clone().lerp(b,u);
+      if(upperLane(a,b))point.y=crossing.height(point.z)+12;
+      else if(tierPlans[ae]&&Math.abs(a.y-b.y)===36)point.y=tierY(a,b,u);
+      return point;
+    }
     function routedPoints(points){
-      if(!tierPlans[ae])return points;
+      if(!crossing&&!tierPlans[ae])return points;
       const route=[points[0]];
       for(let n=1;n<points.length;n++){
         const a=points[n-1],b=points[n];
-        if(Math.abs(a.y-b.y)===36){
-          for(let j=1;j<16;j++){
-            const v=a.clone().lerp(b,j/16);
-            v.y=tierY(a,b,j/16);route.push(v);
-          }
+        if(upperLane(a,b)||Math.abs(a.y-b.y)===36){
+          for(let j=1;j<16;j++)route.push(edgePoint(a,b,j/16));
         }
         route.push(b);
       }
@@ -15034,6 +15035,7 @@ void main() {
         let N = p(new bn(54 - T * 6, 54 - T * 6, 0.28, 28), y(je, 3, 0.3 + T * 0.34, -4), [1517367, 1056558, 792356, 528412][T]);
         N.scale.z = 0.68;
       }
+      crossing=null;
       stationGate(V,Q,at);
       M(y(je, 0, -15, 300), 62, 16, 454, 2439241);
       for (let T of [-1, 1]) M(y(je, T * 27, -5, 300), 3, 3, 454, 6386565);
@@ -15113,10 +15115,13 @@ void main() {
           for (let tt of [-1, 1]) M(y(xt, ct ? tt * 16 : 0, 9, ct ? 0 : tt * 16), ct ? 3 : 18, 2, ct ? 18 : 3, 3623516);
         }
       } else {
-        if(q)overpass(F(q));
+        if(q)crossing=overpass(V,q);
         const plan=tierPlans[V];
         if(plan)for(const [a,b] of plan[2]){
-          if(!insulated(V,a,b))tierRamp(F(a),F(b),plan[0]);
+          // The upper lane already reaches the next tier. A second ramp
+          // here would run through the bridge and split the energy line.
+          if(insulated(V,a,b)||plan[0]==="z"&&(a===q||b===q))continue;
+          tierRamp(F(a),F(b),plan[0]);
         }
         // Missing ramps are visible as gaps. A low double-lit rail marks a
         // break on flat ground, leaving both neighbouring tiles playable.
@@ -15255,7 +15260,7 @@ void main() {
             if(!entry){
               const group=new de();
               g=group;
-              const path=A(routedPoints(bridgeRoute(wt[Nt],at?F(at):null)),pairTints[Nt],true);
+              const path=A(routedPoints(wt[Nt]),pairTints[Nt],true);
               entry={key:Jt,group,path,route:routes.at(-1)};
               pathCache.set(Nt,entry);
               g=s;
@@ -15268,12 +15273,9 @@ void main() {
             p(new He(6, 22, 14), k, pairGlass[Nt][4], true), m(k, pairTints[Nt], 65);
           }
           if (W) {
-            let k = E(Q[Nt]),center=at?F(at):null;
+            const k=E(Q[Nt]);
             for (let Z = 1; Z < k.length; Z++) for (let K = 1; K <= 5; K++) {
-              const point=k[Z-1].clone().lerp(k[Z],K/5);
-              if(center&&k[Z-1].x===center.x&&k[Z].x===center.x&&Math.abs(point.z-center.z)<=100)
-                point.y=center.y+12+bridgeRise(point.z-center.z);
-              if(tierPlans[q]&&Math.abs(k[Z].y-k[Z-1].y)===36)point.y=tierY(k[Z-1],k[Z],K/5);
+              const point=edgePoint(k[Z-1],k[Z],K/5);
               p(new He(3,5,3),point,pairTints[Nt],true);
             }
           }
