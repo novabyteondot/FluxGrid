@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="io.github.novabyteondot.fluxgrid.player" android:versionCode="11" android:versionName="1.2.8">
-    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    package="io.github.novabyteondot.fluxgrid.player" android:versionCode="18" android:versionName="1.3.5">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <queries><package android:name="app.phantom" /></queries>

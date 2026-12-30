@@ -14314,6 +14314,103 @@ void main() {
     [0x737705,0xb5be0d,0xf4ff30,0xfaff95,0xfeffe8]
   ];
   const pairLight=pairTints.map(value=>new Ot(value));
+  function makeGenerator(n,t,motionOff,inViewer=false){
+    const generator=new de(),powerClock={value:0};
+    generator.name="Crystal generator";
+    n.add(generator);
+    const coldFeed=0x44cdff,hotFeed=0xff984e;
+    const radiance=[-1,1].map(sign=>halo(generator,sign*.29,.16,0,2.35,sign>0?0x16bfff:0xff751e,.4));
+    const throat=halo(generator,0,-.16,0,1.66,0x9cf5ff,.3);
+    const motes=Array.from({length:10},(_,k)=>halo(generator,0,0,0,.12,k%2?0x84faff:0xffce75,0));
+    const core=new Kt(new hr(.43),new Ve({color:0x74f6ff}));
+    core.scale.y=2;core.userData.staticLayer=true;generator.add(core);
+    let generatorRequested=false;
+    async function loadGenerator(){
+      if(generatorRequested)return;
+      generatorRequested=true;
+      try{
+        const response=await fetch("generator.bin");
+        if(!response.ok)throw Error("Generator mesh unavailable");
+        // Quantized positions, UVs, indices, normals and the GLB's albedo.
+        const data=await response.arrayBuffer(),[vertices,count]=new Uint32Array(data,0,2);
+        const end=8+13*vertices+2*count;
+        if(!vertices||vertices>65535||!count||end>=data.byteLength)throw Error("Invalid generator mesh");
+        const url=URL.createObjectURL(new Blob([data.slice(end)],{type:"image/webp"}));
+        const image=new Image();
+        try{image.src=url;await image.decode()}finally{URL.revokeObjectURL(url)}
+        const geometry=new Ce();
+        geometry.setAttribute("position",new Ne(new Int16Array(data,8,vertices*3),3,true));
+        geometry.setAttribute("uv",new Ne(new Uint16Array(data,8+6*vertices,vertices*2),2,true));
+        geometry.setIndex(new Ne(new Uint16Array(data,8+10*vertices,count),1));
+        geometry.setAttribute("normal",new Ne(new Int8Array(data,end-3*vertices,vertices*3),3,true));
+        const material=Wa(new Ot(0xffffff),.29,.4,!t);
+        material.side=2;
+        if(t){
+          const map=new ga(image);
+          map.flipY=false;map.colorSpace="srgb";map.anisotropy=4;material.map=map;
+          // Light the crystal facets from inside. The painted housing stays
+          // opaque and receives a narrow band of reflected light at its lip.
+          finish(material,"crystal-generator",`
+            float h=skinPoint.y;
+            float glass=smoothstep(-.30,-.15,h)*smoothstep(.028,.17,diffuseColor.b);
+            float side=smoothstep(-.17,.17,skinPoint.x);
+            vec3 beam=mix(vec3(1.,.245,.023),vec3(.008,.55,1.),side);
+            float vein=dot(diffuseColor.rgb,vec3(.21,.67,.12));
+            float edge=pow(1.-min(1.,abs(dot(normalize(vViewPosition),normal))),2.);
+            float surge=pow(.5+.5*cos(h*6.4-generatorTime*3.3),5.);
+            float bright=.54+1.36*vein+.45*edge+.58*surge;
+            vec3 emission=beam*bright*(.42+vein)+vec3(.95,1.,1.)*(vein*vein*.91+.15*edge);
+            float spill=pow(smoothstep(-.67,-.19,h),3.)*.31;
+            outgoingLight=mix(outgoingLight*1.28+beam*spill,emission+outgoingLight*.1,glass);
+          `);
+          const compile=material.onBeforeCompile;
+          material.onBeforeCompile=(shader,renderer)=>{
+            compile(shader,renderer);
+            shader.uniforms.generatorTime=powerClock;
+            shader.fragmentShader="uniform float generatorTime;\n"+shader.fragmentShader;
+          };
+        }else{
+          // Bake the two light colours once for the cached canvas renderer.
+          const cv=document.createElement("canvas"),size=cv.width=cv.height=512;
+          const ctx=cv.getContext("2d");ctx.drawImage(image,0,0,size,size);
+          const pixels=ctx.getImageData(0,0,size,size).data;
+          const {position,uv}=geometry.attributes,colors=new Float32Array(vertices*3);
+          const pigment=new Ot(),cyan=new Ot(coldFeed),orange=new Ot(hotFeed);
+          for(let k=0;k<vertices;k++){
+            const offset=4*(Math.floor(uv.getY(k)*size)*size+Math.floor(uv.getX(k)*size));
+            pigment.setRGB(pixels[offset]/255,pixels[offset+1]/255,pixels[offset+2]/255).convertSRGBToLinear();
+            if(position.getY(k)>-.24&&pigment.b>.05){
+              const light=pigment.g;
+              pigment.copy(orange).lerp(cyan,Wi.smoothstep(position.getX(k),-.14,.14))
+                .multiplyScalar(.48+1.3*light).addScalar(light*light*.82);
+            }
+            pigment.toArray(colors,k*3);
+          }
+          geometry.setAttribute("color",new Ne(colors,3));
+        }
+        const mesh=new Kt(geometry,material);
+        mesh.userData.portrait=true;mesh.userData.staticLayer=!inViewer;
+        generator.add(mesh);
+        generator.remove(core);core.geometry.dispose();core.material.dispose();
+      }catch(error){
+        // A closed, illuminated terminal remains in place. Retry next level.
+        generatorRequested=false;console.warn("Using reserve power core",error);
+      }
+    }
+    function pulseGenerator(clock){
+      const time=powerClock.value=motionOff?0:clock;
+      const power=.5+.5*Math.sin(3.3*time);
+      throat.material.opacity=.21+.24*power;
+      for(const flare of radiance)flare.material.opacity=.46+.17*power;
+      for(let k=0;k<motes.length;k++){
+        const spark=motes[k],u=(time*.32+k*.38197)%1;
+        const a=k*2.4+u*1.65,r=.47+.16*u;
+        spark.position.set((k%2?1:-1)*(.36+.21*Math.sin(a)),u*1.05-.14,r*Math.cos(a));
+        spark.material.opacity=.92*Math.sin(u*Math.PI)**2;
+      }
+    }
+    return {generator,loadGenerator,pulseGenerator,coldFeed,hotFeed};
+  }
   function Im(r) {
     let t = r.getContext("webgl2", { antialias: true, alpha: true, powerPreference:"high-performance" }), e = t ? new Ha({ canvas: r, context: t, antialias: true, alpha: true }) : Rm(r), n = new Kr(), i = new de(), s = new de();
     n.add(i, s);
@@ -14894,100 +14991,7 @@ void main() {
     }
     // One instance follows the cable terminal through level changes. Keep it
     // outside the board batch, which merges all metals and discards their UVs.
-    const generator=new de(),powerClock={value:0};
-    generator.name="Crystal generator";
-    n.add(generator);
-    const coldFeed=0x44cdff,hotFeed=0xff984e;
-    const radiance=[-1,1].map(sign=>halo(generator,sign*.29,.16,0,2.35,sign>0?0x16bfff:0xff751e,.4));
-    const throat=halo(generator,0,-.16,0,1.66,0x9cf5ff,.3);
-    const motes=Array.from({length:10},(_,k)=>halo(generator,0,0,0,.12,k%2?0x84faff:0xffce75,0));
-    const core=new Kt(new hr(.43),new Ve({color:0x74f6ff}));
-    core.scale.y=2;core.userData.staticLayer=true;generator.add(core);
-    let generatorRequested=false;
-    async function loadGenerator(){
-      if(generatorRequested)return;
-      generatorRequested=true;
-      try{
-        const response=await fetch("generator.bin");
-        if(!response.ok)throw Error("Generator mesh unavailable");
-        // Quantized positions, UVs, indices, normals and the GLB's albedo.
-        const data=await response.arrayBuffer(),[vertices,count]=new Uint32Array(data,0,2);
-        const end=8+13*vertices+2*count;
-        if(!vertices||vertices>65535||!count||end>=data.byteLength)throw Error("Invalid generator mesh");
-        const url=URL.createObjectURL(new Blob([data.slice(end)],{type:"image/webp"}));
-        const image=new Image();
-        try{image.src=url;await image.decode()}finally{URL.revokeObjectURL(url)}
-        const geometry=new Ce();
-        geometry.setAttribute("position",new Ne(new Int16Array(data,8,vertices*3),3,true));
-        geometry.setAttribute("uv",new Ne(new Uint16Array(data,8+6*vertices,vertices*2),2,true));
-        geometry.setIndex(new Ne(new Uint16Array(data,8+10*vertices,count),1));
-        geometry.setAttribute("normal",new Ne(new Int8Array(data,end-3*vertices,vertices*3),3,true));
-        const material=Wa(new Ot(0xffffff),.29,.4,!t);
-        material.side=2;
-        if(t){
-          const map=new ga(image);
-          map.flipY=false;map.colorSpace="srgb";map.anisotropy=4;material.map=map;
-          // Light the crystal facets from inside. The painted housing stays
-          // opaque and receives a narrow band of reflected light at its lip.
-          finish(material,"crystal-generator",`
-            float h=skinPoint.y;
-            float glass=smoothstep(-.30,-.15,h)*smoothstep(.028,.17,diffuseColor.b);
-            float side=smoothstep(-.17,.17,skinPoint.x);
-            vec3 beam=mix(vec3(1.,.245,.023),vec3(.008,.55,1.),side);
-            float vein=dot(diffuseColor.rgb,vec3(.21,.67,.12));
-            float edge=pow(1.-min(1.,abs(dot(normalize(vViewPosition),normal))),2.);
-            float surge=pow(.5+.5*cos(h*6.4-generatorTime*3.3),5.);
-            float bright=.54+1.36*vein+.45*edge+.58*surge;
-            vec3 emission=beam*bright*(.42+vein)+vec3(.95,1.,1.)*(vein*vein*.91+.15*edge);
-            float spill=pow(smoothstep(-.67,-.19,h),3.)*.31;
-            outgoingLight=mix(outgoingLight*1.28+beam*spill,emission+outgoingLight*.1,glass);
-          `);
-          const compile=material.onBeforeCompile;
-          material.onBeforeCompile=(shader,renderer)=>{
-            compile(shader,renderer);
-            shader.uniforms.generatorTime=powerClock;
-            shader.fragmentShader="uniform float generatorTime;\n"+shader.fragmentShader;
-          };
-        }else{
-          // Bake the two light colours once for the cached canvas renderer.
-          const cv=document.createElement("canvas"),size=cv.width=cv.height=512;
-          const ctx=cv.getContext("2d");ctx.drawImage(image,0,0,size,size);
-          const pixels=ctx.getImageData(0,0,size,size).data;
-          const {position,uv}=geometry.attributes,colors=new Float32Array(vertices*3);
-          const pigment=new Ot(),cyan=new Ot(coldFeed),orange=new Ot(hotFeed);
-          for(let k=0;k<vertices;k++){
-            const offset=4*(Math.floor(uv.getY(k)*size)*size+Math.floor(uv.getX(k)*size));
-            pigment.setRGB(pixels[offset]/255,pixels[offset+1]/255,pixels[offset+2]/255).convertSRGBToLinear();
-            if(position.getY(k)>-.24&&pigment.b>.05){
-              const light=pigment.g;
-              pigment.copy(orange).lerp(cyan,Wi.smoothstep(position.getX(k),-.14,.14))
-                .multiplyScalar(.48+1.3*light).addScalar(light*light*.82);
-            }
-            pigment.toArray(colors,k*3);
-          }
-          geometry.setAttribute("color",new Ne(colors,3));
-        }
-        const mesh=new Kt(geometry,material);
-        mesh.userData.staticLayer=mesh.userData.portrait=true;
-        generator.add(mesh);
-        generator.remove(core);core.geometry.dispose();core.material.dispose();
-      }catch(error){
-        // A closed, illuminated terminal remains in place. Retry next level.
-        generatorRequested=false;console.warn("Using reserve power core",error);
-      }
-    }
-    function pulseGenerator(clock){
-      const time=powerClock.value=motionOff?0:clock;
-      const power=.5+.5*Math.sin(3.3*time);
-      throat.material.opacity=.21+.24*power;
-      for(const flare of radiance)flare.material.opacity=.46+.17*power;
-      for(let k=0;k<motes.length;k++){
-        const spark=motes[k],u=(time*.32+k*.38197)%1;
-        const a=k*2.4+u*1.65,r=.47+.16*u;
-        spark.position.set((k%2?1:-1)*(.36+.21*Math.sin(a)),u*1.05-.14,r*Math.cos(a));
-        spark.material.opacity=.92*Math.sin(u*Math.PI)**2;
-      }
-    }
+    const {generator,loadGenerator,pulseGenerator,coldFeed,hotFeed}=makeGenerator(n,t,motionOff);
     function powerFeed(level,gap,slide){
       const bridge=level===3,wide=bridge||boardWidth(level)>=7;
       // Anchor both jacks to a permanent tile, never a movable plate.
@@ -16917,8 +16921,8 @@ void main() {
   tn.registerPlugin(_d);
   var Bh = tn.registerPlugin(_d) || tn, bE = Bh.core.Tween;
   Em();
-  if(["#cyfur","#flux"].includes(location.hash) && typeof document.createElement==="function"){
-    const isFlux=location.hash==="#flux",name=isFlux?"Flux":"Cyfur";
+  if(["#cyfur","#flux","#generator"].includes(location.hash) && typeof document.createElement==="function"){
+    const isFlux=location.hash==="#flux",isCore=location.hash==="#generator",name=isCore?"Generator Core":isFlux?"Flux":"Cyfur";
     document.title=name+" · FluxGrid";
     const rotateNotice=document.getElementById("turnDevice");
     document.body.innerHTML=`<style>
@@ -16931,23 +16935,30 @@ void main() {
     .studio button{cursor:pointer;color:#ddfcff;background:#061624d9;border:1px solid #458294;border-radius:7px;font:700 16px raj;padding:9px 16px;pointer-events:auto}
     .studio button:hover{background:#12374c}
     .studio footer{position:absolute;bottom:max(10px,3vh);left:50%;transform:translateX(-50%);white-space:nowrap;color:#a8d7de;display:flex;align-items:center;gap:18px;font:600 15px raj}
+.studio footer button{min-height:42px}
+    @media(max-width:610px){.studio footer{gap:8px}.studio footer button{padding:7px 10px}.studio footer span{font-size:13px}}
+    @media(max-width:460px){.studio footer span{display:none}}
     @media(max-width:420px){.studio footer{gap:9px;font-size:13px}.studio button{padding:8px 10px;font-size:14px}}
-    </style><div id="shadow"></div><canvas id="stage" aria-label="Interactive 3D model of ${name}"></canvas><div class="studio"><h1><small>FLUXGRID</small>${name.toUpperCase()}</h1><button id="goGame">Play FluxGrid</button><footer><button id="swapModel">${isFlux?'Cyfur':'Flux'}</button>Drag to rotate<button id="closeLook">Close-up</button></footer></div>`;
+    </style><div id="shadow"></div><canvas id="stage" aria-label="Interactive 3D model of ${name}"></canvas><div class="studio"><h1><small>FLUXGRID</small>${name.toUpperCase()}</h1><button id="goGame">Play FluxGrid</button><footer><button id="swapModel">${isFlux?'Cyfur':'Flux'}</button><button id="swapCore">${isCore?'Cyfur':'Generator'}</button><span>Drag to rotate</span><button id="closeLook">Close-up</button></footer></div>`;
     document.body.append(rotateNotice);
-    const stage=document.getElementById('stage'),gl=stage.getContext("webgl2",{alpha:true,antialias:true}),renderer=gl?new Ha({canvas:stage,context:gl,alpha:true,antialias:true}):Rm(stage),scene=new Kr(),camera=new Ge(12,1,50,13000),unit=isFlux?fluxUnit(true,!!gl):null,fox=isFlux?{body:unit.r}:Pm(true,!!gl);
+    const stage=document.getElementById('stage'),gl=stage.getContext("webgl2",{alpha:true,antialias:true}),renderer=gl?new Ha({canvas:stage,context:gl,alpha:true,antialias:true}):Rm(stage),scene=new Kr(),camera=new Ge(12,1,50,13000),unit=isFlux?fluxUnit(true,!!gl):null;
+    const power=isCore?makeGenerator(scene,gl,window.matchMedia("(prefers-reduced-motion: reduce)").matches,true):null;
+    const fox=isCore?{body:power.generator}:isFlux?{body:unit.r}:Pm(true,!!gl);
+    document.getElementById("swapCore").onclick=()=>location.hash=isCore?"cyfur":"generator";
+    if(isCore){fox.body.scale.setScalar(399);power.loadGenerator()}
     document.getElementById("swapModel").onclick=()=>location.hash=isFlux?"cyfur":"flux";
     if(isFlux)fox.body.scale.setScalar(5.25);
-    scene.add(fox.body);bm(scene,gl?renderer:null);
+    if(!isCore)scene.add(fox.body);bm(scene,gl?renderer:null);
     if(gl){renderer.shadowMap.enabled=false;}
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let angle=0,tilt=0,close=false,zoom=0,last=0;
+    let angle=0,tilt=isCore ? .20 : 0,close=false,zoom=0,last=0;
     function resize(){
       renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
     }
     resize();window.addEventListener("resize",resize);
     document.getElementById('goGame').onclick=()=>location.replace(location.pathname+location.search+'#data-bridge');
     window.addEventListener('hashchange',()=>location.reload());
-    document.getElementById('closeLook').onclick=e=>{close=!close;e.currentTarget.textContent=close?'Full body':'Close-up'};
+    document.getElementById('closeLook').onclick=e=>{close=!close;e.currentTarget.textContent=close?(isCore?'Full view':'Full body'):'Close-up'};
     let pointer;
     stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);pointer=[e.clientX,e.clientY,angle,tilt]};
     stage.onpointermove=e=>{if(!pointer)return;angle=pointer[2]+(e.clientX-pointer[0])*.011;tilt=Wi.clamp(pointer[3]+(e.clientY-pointer[1])*.005,-.37,.49)};
@@ -16955,10 +16966,11 @@ void main() {
     function frame(ms){
       requestAnimationFrame(frame);if(innerWidth<=innerHeight||!gl&&ms-last<48)return;last=ms;
       let t=ms*.001;zoom+=((close?1:0)-zoom)*.38;
-      const height=isFlux?58-18*zoom:389+165*zoom,d=isFlux?Math.max(4920-2480*zoom,(5030-2670*zoom)/camera.aspect):Math.max(5090-2700*zoom,(4260-1660*zoom)/camera.aspect);
+      const height=isCore?-84+185*zoom:isFlux?58-18*zoom:389+165*zoom,d=isCore?Math.max(5270-2350*zoom,(4780-1960*zoom)/camera.aspect):isFlux?Math.max(4920-2480*zoom,(5030-2670*zoom)/camera.aspect):Math.max(5090-2700*zoom,(4260-1660*zoom)/camera.aspect);
       camera.far=Math.max(13000,d+1000);camera.updateProjectionMatrix();camera.position.set(0,height+d*Math.sin(tilt),d*Math.cos(tilt));camera.lookAt(0,height,0);
       fox.body.rotation.y=angle;
-      if(isFlux){
+      if(isCore)power.pulseGenerator(t);
+      else if(isFlux){
         fox.body.position.y=10*Math.sin(t*2.1);
         unit.t.forEach((wing,i)=>{
           wing.rotation.z=(i?1:-1)*.16*Math.sin(t*5.2);
@@ -17059,11 +17071,13 @@ void main() {
   // display uses elapsed time, so frame drops and app switches add no seconds.
   let round=null, startPending=false, settling=null, clockWake=0, restoredClock=null;
   let purchasePending=false;
-  const secondsFor=id=>id<40?30:id<120?40:60;
+  let clockSchedule=1;
+  const secondsFor=id=>clockSchedule===2?(id<40?50:id<120?60:80):(id<40?30:id<120?40:60);
   const clockLabel=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
   async function clockRequest(move){
-    const received=await account.request("timed-play",{p_move:move});
+    const received=await account.request("timed-play",{p_move:{...move,clockSchedule:2}});
     if(received.result==="stale"||!received.state)throw Error("409");
+    clockSchedule=received.clockSchedule===2?2:1;
     received.at=Date.now();received.tick=performance.now();
     return received;
   }
@@ -17090,7 +17104,7 @@ void main() {
       const label=clockLabel(seconds),display=te("levelTimer");
       te("clockValue").textContent=label;
       display.classList.toggle("urgent",seconds<=10);
-      display.style.setProperty("--left",String(seconds/secondsFor(round.id)));
+      display.style.setProperty("--left",String(Math.min(1,seconds/round.duration)));
       if(hub.open)te("hubFee").textContent=label+" left";
     }
     if(!ms){
@@ -17102,7 +17116,7 @@ void main() {
   }
   function armClock(data){
     const timer=data.state.timer;
-    round={id:ae,token:timer.token,remaining:data.remaining,at:data.at,tick:data.tick};
+    round={id:ae,token:timer.token,remaining:data.remaining,at:data.at,tick:data.tick,duration:timer.seconds||secondsFor(ae)};
     te("levelTimer").hidden=false;
     drawClock();
   }
@@ -17352,14 +17366,17 @@ void main() {
   // Rotate by sector so a player gets the same ending across devices.
   const sectorCompleteFilms=["0059","core","life-support"];
   const viewedFilms=new Set();
+  function sectorCleared(i){
+    return campaign.slice(i*20,i*20+20).every(k=>Rr[k]>0);
+  }
   function afterVerifiedLevel(id,replaying,showResult){
     const sector=price(id).sector;
-    // Level 160 can be played directly or replayed, regardless of earlier stars.
-    const final=id===campaign[campaign.length-1];
-    if(!final&&(replaying||!sectorComplete(sector)))return showResult();
+    // Skipped levels and saved stars from the open campaign can change the last clear.
+    const final=progression().complete&&(!replaying||id===campaign[campaign.length-1]);
+    if(!final&&(replaying||!sectorCleared(sector)))return showResult();
     if(te("resultStatus"))ji.close();
     track.pause();
-    playSectorFilm(sector,final?openCampaign:showResult,true,final?"finale":true);
+    playSectorFilm(final?sectors.length-1:sector,final?openCampaign:showResult,true,final?"finale":true);
   }
   function sectorIntro(i,after,manual=false){
     playSectorFilm(i,after,manual,false);
@@ -17377,12 +17394,40 @@ void main() {
       try{seen ||= localStorage.getItem(key)==="1"}catch{}
       if(seen)return after();
     }
-    const main=te("storyFilm"),credits=te("storyCredits");
+    const video=te("storyFilm");
     const message=te("storyStatus"),skip=te("storySkip"),home=te("storyHome");
-    let video=main,failed=false,run=0,clip=0,phase="film",fade=null;
+    // One decoder for the entire sequence. Buffer bytes, never a second player.
+    // A local Blob also lets WebView seek without issuing MP4 range requests.
+    const pending=new Map(),buffers=new Map();
+    let failed=false,run=0,source=0,clip=0,phase="film",fade=null,suspended=false;
+    let retried=false,lastTime=0,hideSkip=0;
+    const url=i=>"sectors/"+films[i]+".mp4";
+    function buffer(i){
+      if(pending.has(i))return pending.get(i).promise;
+      const controller=new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),20000);
+      const promise=fetch(url(i),{signal:controller.signal}).then(async response=>{
+        if(!response.ok)return null;
+        const blob=await response.blob();
+        if(!blob.size||phase==="closed"||controller.signal.aborted||i<clip)return null;
+        const link=URL.createObjectURL(blob.type==="video/mp4"?blob:blob.slice(0,blob.size,"video/mp4"));
+        buffers.set(i,link);
+        return link;
+      }).catch(()=>null).finally(()=>clearTimeout(timeout));
+      pending.set(i,{promise,controller});
+      return promise;
+    }
+    function release(i){
+      pending.get(i)?.controller.abort();
+      pending.delete(i);
+      if(buffers.has(i))URL.revokeObjectURL(buffers.get(i));
+      buffers.delete(i);
+    }
     function stopClip(){
-      ++run;
+      ++run;++source;
+      clearTimeout(hideSkip);
       video.onended=video.onerror=video.onplaying=video.onclick=null;
+      video.ontimeupdate=video.onloadedmetadata=null;
       video.pause();
     }
     function closePlayer(){
@@ -17393,29 +17438,29 @@ void main() {
         try{localStorage.setItem(key,"1")}catch{}
       }
       document.removeEventListener("visibilitychange",syncFilm);
+      window.removeEventListener("fluxsuspend",suspend);
+      window.removeEventListener("fluxresume",resume);
+      stopClip();
       panel.close();
       panel.oncancel=skip.onclick=home.onclick=null;
-      panel.classList.remove("white","homeReady");
+      panel.classList.remove("white","homeReady","credits");
       home.hidden=true;skip.hidden=false;
-      for(const media of [main,credits]){
-        if(media.hasAttribute("src")){media.removeAttribute("src");media.load()}
-        media.hidden=media!==main;
-      }
+      video.removeAttribute("src");video.load();video.hidden=false;
+      films.forEach((_,i)=>release(i));
       after();
       if(!panel.open)window.fluxTheme?.("cinematic",false);
     }
     function finish(){
-      if(phase!=="film")return;
-      stopClip();
+      if(phase!=="film"&&phase!=="loading")return;
       if(!final)return closePlayer();
-      // Cut directly from the credits to the preloaded hallway shot.
+      stopClip();
       if(clip===1)return loadFilm(2);
       const white=clip===2;
       phase="fade";
       message.textContent="";
       skip.hidden=true;
       panel.classList.toggle("white",white);
-      // endDelay holds the fully black frame for seven seconds AFTER the fade.
+      // The full seven-second black hold starts after the fade finishes.
       fade=video.animate([{opacity:1},{opacity:0}],{
         duration:1200,easing:"ease-in-out",fill:"forwards",endDelay:white?0:7000
       });
@@ -17429,69 +17474,108 @@ void main() {
         home.hidden=false;
         home.focus({preventScroll:true});
       };
-      if(document.hidden)fade.pause();
+      if(document.hidden||suspended)fade.pause();
     }
-    function error(){
-      if(phase!=="film")return;
-      failed=true;
-      message.textContent="Video unavailable · Tap to retry";
-    }
+    function suspend(){suspended=true;syncFilm()}
+    function resume(){suspended=false;syncFilm()}
     async function syncFilm(){
+      const paused=document.hidden||suspended;
       if(fade){
-        if(document.hidden)fade.pause();
+        if(paused)fade.pause();
         else if(fade.playState==="paused")fade.play();
         return;
       }
       if(phase!=="film")return;
       const ticket=++run;
-      if(document.hidden){video.pause();return}
-      if(failed||video.ended)return;
+      if(paused){video.pause();return}
+      if(failed||video.ended||!video.paused)return;
       try{await video.play()}catch(e){
-        if(ticket!==run||phase!=="film"||failed)return;
+        if(ticket!==run||phase!=="film"||failed||!video.paused)return;
         if(e.name==="NotAllowedError"&&!video.muted){
           video.muted=true;return syncFilm();
         }
-        if(video.error)return error();
-        message.textContent="Tap video to play";
+        if(video.error)return recover();
+        if(e.name!=="AbortError")message.textContent="Tap video to play";
       }
     }
-    function prepare(media,index,retry=false){
-      const src="sectors/"+films[index]+".mp4";
-      if(!retry&&!media.error&&media.getAttribute("src")===src)return;
-      media.preload="auto";
-      media.src=src;
-    }
-    function loadFilm(index,retry=false){
-      phase="film";
-      clip=index;
-      failed=false;
-      video=clip===1?credits:main;
-      main.hidden=video!==main;credits.hidden=video!==credits;
+    function recover(){
+      if(phase!=="film"||failed||!video.error)return;
+      if(video.ended)return finish();
+      if(!retried){
+        retried=true;
+        return selectSource(!video.src.startsWith("blob:"));
+      }
+      failed=true;
       skip.hidden=false;
-      const label=clip===2?"Epilogue":clip===1?"Credits":"Sector "+two(i+1)+(ending?" complete":" · "+sectors[i]);
-      message.textContent=final?"":label;
-      panel.setAttribute("aria-label",label);
-      video.setAttribute("aria-label",label);
+      message.textContent="Playback interrupted · Tap to retry";
+    }
+    function showControls(){
+      skip.hidden=false;
+      clearTimeout(hideSkip);
+      if(final&&clip>0&&!failed)hideSkip=setTimeout(()=>{
+        if(!video.paused&&!failed)skip.hidden=true;
+      },2300);
+    }
+    async function selectSource(useBuffer){
+      stopClip();
+      const ticket=source;
+      phase="loading";failed=false;
+      message.textContent="";
+      video.removeAttribute("src");video.load();
+      const link=useBuffer?(buffers.get(clip)||await buffer(clip)):null;
+      if(ticket!==source||phase!=="loading")return;
+      phase="film";
+      video.preload="auto";
       video.volume=window.fluxVolume;
       video.muted=window.fluxVolume===0;
-      video.onended=finish;
-      video.onerror=error;
+      video.onended=()=>{if(video.ended)finish()};
+      video.onerror=recover;
+      const resumeAt=lastTime;
+      video.onloadedmetadata=()=>{
+        if(resumeAt>0&&resumeAt<video.duration)video.currentTime=resumeAt;
+      };
       video.onplaying=()=>{
-        message.textContent="";
-        // Buffer the next scene while this one plays, without opening another dialog.
-        if(clip+1<films.length)prepare(video===main?credits:main,clip+1);
+        failed=false;message.textContent="";
+        showControls();
+        if(clip+1<films.length)buffer(clip+1);
+      };
+      video.ontimeupdate=()=>{
+        if(!video.paused&&!video.error&&video.currentTime>0){
+          lastTime=video.currentTime;
+          failed=false;message.textContent="";
+        }
       };
       video.onclick=()=>{
         if(window.fluxVolume>0)video.muted=false;
-        if(failed)loadFilm(clip,true);else if(video.paused)syncFilm();
+        if(failed){
+          release(clip);
+          retried=false;
+          return selectSource(true);
+        }
+        showControls();
+        if(video.paused)syncFilm();
       };
-      prepare(video,clip,retry);
+      video.src=link||url(clip);
       syncFilm();
+    }
+    function loadFilm(index){
+      clip=index;
+      retried=false;lastTime=0;
+      video.hidden=false;skip.hidden=false;
+      panel.classList.toggle("credits",clip===1);
+      const label=clip===2?"Epilogue":clip===1?"Credits":"Sector "+two(i+1)+(ending?" complete":" · "+sectors[i]);
+      panel.setAttribute("aria-label",label);
+      video.setAttribute("aria-label",label);
+      selectSource(clip>0);
+      if(clip>0)release(clip-1);
+      if(!ending)message.textContent=label;
     }
     panel.oncancel=e=>{e.preventDefault();if(phase==="home")closePlayer();else finish()};
     skip.onclick=finish;
     home.onclick=()=>{if(phase==="home")closePlayer()};
     document.addEventListener("visibilitychange",syncFilm);
+    window.addEventListener("fluxsuspend",suspend);
+    window.addEventListener("fluxresume",resume);
     window.fluxTheme?.("cinematic",true);
     panel.showModal();loadFilm(0);
   }
@@ -17516,7 +17600,7 @@ void main() {
 
 
     const detail=hint?"Reveal all routes for this attempt. Toggle the hint freely after purchase.":
-      skip?"Skip for now without stars or a bonus. You can return to this level later. Each attempt has its own entry fee.":
+      skip?"Skipping earns no stars or bonus. Clear this level before the next sector opens. Each attempt has its own entry fee.":
       '<div class="payout">'+[1,2,3].map(stars=>'<div>'+"★".repeat(stars)+'<b>+'+fmt(rate.bonus[stars])+'</b></div>').join("")+'</div>';
     vd('<section class="fees"><small>SECTOR '+(rate.sector+1)+' · '+rate.name+'</small><h2>'+levelNumber(id)+' · '+qa[id][0]+'</h2>'+
       '<div class="ledger"><div>Credit balance<b>'+fmt(balance)+'</b></div><div>'+(hint||skip?action:"Entry fee")+'<b>−'+fmt(cost)+'</b></div><div>'+(missing?'Shortfall':'After payment')+'<b>'+fmt(missing||balance-cost)+'</b></div></div>'+
@@ -17538,6 +17622,7 @@ void main() {
     te("pay").onclick=()=>{
       if(handled||si||portraitSince!==null||startPending||round?.closing)return;
       if(round&&timeLeft()<=0){drawClock();return}
+      if(item==="enter"&&!progression().canPlay(id))return openCampaign();
       handled=true;
       if(balance<cost)return offer(id,action);
       if(pilot?.paidWallet)return saveMove({action:item,id},applyPurchase);
@@ -17805,23 +17890,29 @@ void main() {
   const hub=te("campaignHub");
   te("characters").onclick=()=>window.open(location.pathname+location.search+"#cyfur","_blank","noopener");
   const two=n=>String(n).padStart(2,"0");
-  // Every level is selectable. Earned stars still determine progress and rewards.
-  const canPlay=id=>campaign.includes(id);
-  function sectorComplete(i){
-    return campaign.slice(i*20,i*20+20).every(id=>Rr[id]>0);
-  }
+  // Only completed sectors are replayable. Paid skips defer levels within
+  // the current sector and never count toward its twenty required clears.
   function progression(){
     const first=campaign.findIndex(id=>!(Rr[id]>0));
     if(first===-1){
       const next=campaign.find(id=>Rr[id]<3)??campaign[0];
-      return {complete:true,sector:sectors.length,next,canPlay,canSkip:false};
+      return {complete:true,sector:sectors.length,next,canPlay:id=>campaign.includes(id),canSkip:false};
     }
     const sector=Math.floor(first/20);
-    const ids=campaign.slice(sector*20,sector*20+20);
-    const pending=ids.filter(id=>!(Rr[id]>0));
+    const pending=campaign.slice(sector*20,sector*20+20).filter(id=>!(Rr[id]>0));
     const next=pending.find(id=>!skipped.has(id))??pending[0];
+    function canPlay(id){
+      const index=campaign.indexOf(id);
+      if(index<0)return false;
+      if(index<sector*20)return true;
+      const position=pending.indexOf(id);
+      return position>=0&&pending.slice(0,position).every(k=>skipped.has(k));
+    }
     const canSkip=playing&&ae===next&&!skipped.has(ae)&&pending.some(id=>id!==ae&&!skipped.has(id));
     return {complete:false,sector,next,canPlay,canSkip};
+  }
+  function visitedSector(i,progress){
+    return Number.isInteger(i)&&i>=0&&i<sectors.length&&i<=progress.sector;
   }
   function nextMission(){
     return playing?ae:progression().next;
@@ -18054,9 +18145,13 @@ void main() {
     te("hubPlay").onclick=()=>chooseMission(id);
     const list=te("sectorList");
     te("sectorHeading").textContent=progress.complete?"Replay any level":"Current sector";
+    let replays=0;
     list.querySelectorAll(".sectorTile").forEach((el,i)=>{
-      const current=i===progress.sector;
+      const visible=visitedSector(i,progress),current=i===progress.sector;
+      el.hidden=!visible;
       el.classList.toggle("current",current);
+      if(!visible){el.onclick=null;return}
+      if(!current)replays++;
       const ids=campaign.slice(i*20,i*20+20);
       const done=ids.filter(k=>Rr[k]>0).length;
       const stars=ids.reduce((sum,k)=>sum+(Rr[k]||0),0);
@@ -18064,7 +18159,7 @@ void main() {
       el.querySelector("i").style.setProperty("--done",done*5+"%");
       el.onclick=()=>openSector(i);
     });
-    te("replayHeading").hidden=progress.complete;
+    te("replayHeading").hidden=progress.complete||!replays;
     list.hidden=false;
     if(hub.hasAttribute("aria-busy")){
       hub.removeAttribute("aria-busy");
@@ -18082,12 +18177,12 @@ void main() {
   }
   function openSector(i){
     const progress=progression();
-    if(!Number.isInteger(i)||i<0||i>=sectors.length)return;
+    if(!visitedSector(i,progress))return;
     const ids=campaign.slice(i*20,i*20+20);
     te("overview").hidden=true;te("sectorDetail").hidden=false;
     te("hubBack").onclick=openCampaign;
     te("watchIntro").onclick=()=>sectorIntro(i,()=>{},true);
-    te("sectorName").textContent=(sectorComplete(i)?"Replay · ":"")+two(i+1)+" · "+sectors[i];
+    te("sectorName").textContent=(ids.every(k=>Rr[k]>0)?"Replay · ":"")+two(i+1)+" · "+sectors[i];
     te("missionGrid").innerHTML=ids.map(k=>{
       const {attrs,label}=levelCard(k,progress);
       return '<button '+attrs+'><span>LVL '+two(levelNumber(k))+'</span>'+boardIcon(k)+'<b>'+qa[k][0]+'</b><small>'+label+'</small></button>';
@@ -18143,7 +18238,7 @@ void main() {
   }
   function Xg(page) {
     const progress=progression();
-    const pages=chapters.map((_,i)=>i);
+    const pages=chapters.map((_,i)=>i).filter(i=>visitedSector(Math.floor(i/2),progress));
     const first=pages[0],last=pages[pages.length-1];
     const focus=playing?ae:progress.next;
     if(!Number.isInteger(page))page=Math.floor((levelNumber(focus)-1)/10);
@@ -18599,11 +18694,14 @@ void main() {
       };
       return;
     }
-    if(restoredClock?.result==="expired"){
+    // An old build may have left an attempt open in a later sector.
+    // Do not offer that board, or its retry, until progression permits it.
+    const progress=progression();
+    if(restoredClock?.result==="expired"&&progress.canPlay(restoredClock.level)){
       const entry=restoredClock;restoredClock=null;
       Ci(entry.level);syncOrientation();showTimeout(entry);return;
     }
-    if(pilot&&pilot.active!==null){
+    if(pilot&&pilot.active!==null&&progress.canPlay(pilot.active)){
       Ci(pilot.active);playing=true;hintPaid=pilot.hint;
       if(restoredClock?.result==="running"){
         armClock(restoredClock);restoredClock=null;

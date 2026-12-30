@@ -4,7 +4,7 @@
   window.fluxAndroidBack = () => {
     if (byId('preferences')?.open) byId('doneOptions').click();
     else if (byId('pilotPanel')?.open) byId('closePilot').click();
-    else if (byId('storyPlayer')?.open) byId('storySkip').click();
+    else if (byId('storyPlayer')?.open) byId(byId('storyHome')?.hidden===false?'storyHome':'storySkip').click();
     else if (byId('campaignHub')?.open && !byId('sectorDetail').hidden) byId('hubBack').click();
     else if (byId('modal')?.open) {
       const action = byId('modal').querySelector('#back, #resume, #toMenu');

@@ -2,10 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 sdk=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}
-tools=${BUILD_TOOLS:-"$sdk/build-tools/35.0.0"}
-platform=${ANDROID_JAR:-"$sdk/platforms/android-35/android.jar"}
+tools=${BUILD_TOOLS:-"$sdk/build-tools/36.0.0"}
+platform=${ANDROID_JAR:-"$sdk/platforms/android-36/android.jar"}
 if [[ ! -x "$tools/aapt2" || ! -f "$platform" ]]; then
-  echo "Install Android SDK Platform 35 and Build Tools 35.0.0 or set BUILD_TOOLS and ANDROID_JAR." >&2
+  echo "Install Android SDK Platform 36 and Build Tools 36.0.0 or set BUILD_TOOLS and ANDROID_JAR." >&2
   exit 1
 fi
 mkdir -p build output

@@ -401,6 +401,8 @@ body.opening> :not(#opening){display:none!important}
 #storyControls{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));right:max(16px,env(safe-area-inset-right));display:flex;gap:10px}
 #storyPlayer button,#campaignHub #watchIntro{padding:10px 15px;font:600 16px raj;border-radius:8px;background:#061629cf;border-color:#8ddfeeaa}
 #storyPlayer button[hidden]{display:none}
+#storyPlayer.credits #storyControls{inset:max(14px,env(safe-area-inset-top)) auto auto max(18px,env(safe-area-inset-left))}
+#storyPlayer.credits video{object-fit:contain}
 #storyPlayer.white,#storyPlayer.white::backdrop{background:#fff}
 #storyPlayer #storyHome{
  position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);
@@ -717,7 +719,7 @@ body:has(#campaignHub[open],#storyPlayer[open],#pilotPanel[open]) #turnDevice{di
 <audio id="thunder" preload="auto" src="thunder.mp3"></audio><canvas id="sky"></canvas><canvas id="board"></canvas>
 <div id="levelTimer" role="timer" aria-label="Time remaining" hidden>
   <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="8.5"/><path d="M10 1.7h4m-2 0V5m6.5 2L20 5m-8 4v5l3 1.5"/></svg>
-  <span id="clockValue">00:30</span>
+  <span id="clockValue">00:50</span>
 </div>
 <header><button id="levels" aria-label="Choose level"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span><small id="num"></small><span id="title"></span></span></button><section id="logo"><img src="mark.png" alt="FluxGrid · Puzzle Adventure"></section><output id="score" aria-live="polite" aria-label="Credit balance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="m12 7 4 5-4 5-4-5z"/></svg><b id="credits">0</b> Credit</output><section id="stats"><span id="stars"></span><div><svg viewBox="0 0 24 24"><path d="M14 1 4 14h7l-1 9 10-14h-7z"/></svg><span><small>MOVES</small><strong id="moves"></strong></span></div><div><svg viewBox="0 0 24 24"><path d="m12 1 8 10-8 12-8-12zM4 11l8 3 8-3M12 1v22"/></svg><span><small>SHARDS</small><strong id="shards"></strong></span></div></section><div><button id="home" aria-label="Reset camera" title="Reset view · Drag empty space to rotate"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg></button><button aria-label="Restart level" id="reset"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button><button id="help" aria-label="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3v.2"/></svg></button></div></header>
 
@@ -749,7 +751,7 @@ body:has(#campaignHub[open],#storyPlayer[open],#pilotPanel[open]) #turnDevice{di
 </div></div>
 <div class="hubHeading"><h2 id="sectorHeading">Current sector</h2><span id="hubCleared"></span></div>
 <div id="sectorList" hidden>
-<h3 id="replayHeading" hidden>Other sectors</h3>
+<h3 id="replayHeading" hidden>Replay sectors</h3>
 <button class="sectorTile" style="--tone:#63efff"><span>SECTOR 01</span><b>Boot Sequence</b><small>— / 20</small><i style="--done:0%"></i><svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3v14 M11 8a13 13 0 1 0 14 0"/></svg></button>
 <button class="sectorTile" style="--tone:#a7a1ff"><span>SECTOR 02</span><b>Signal Relay</b><small>— / 20</small><i style="--done:0%"></i><svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 16a2 2 0 1 0 .01 0 M11 10a10 10 0 0 0 0 16 M25 10a10 10 0 0 1 0 16 M7 5a16 16 0 0 0 0 26 M29 5a16 16 0 0 1 0 26"/></svg></button>
 <button class="sectorTile" style="--tone:#57ffd3"><span>SECTOR 03</span><b>Data Bridge</b><small>— / 20</small><i style="--done:0%"></i><svg class="sectorEmblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M3 23h30 M7 11v18 M29 11v18 M3 17l4-6q11 17 22 0l4 6 M13 17v6 M23 17v6"/></svg></button>
@@ -765,8 +767,7 @@ body:has(#campaignHub[open],#storyPlayer[open],#pilotPanel[open]) #turnDevice{di
 <button id="watchIntro">▶ Watch intro</button><div id="missionGrid"></div>
 </div></div></dialog>
 <dialog id="storyPlayer" aria-label="Sector intro"><video id="storyFilm" aria-label="Sector cinematic" playsinline preload="none"></video>
-<video id="storyCredits" playsinline preload="auto" hidden></video>
-<div id="storyStatus" role="status"></div>
+<div id="storyStatus" style="pointer-events:none" role="status"></div>
 <div id="storyControls"><button id="storySkip">Skip video</button></div>
 <button type="button" id="storyHome" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3z"/></svg>Return home</button></dialog>
 <dialog id="pilotPanel" aria-labelledby="pilotHeading">
@@ -806,7 +807,7 @@ body:has(#campaignHub[open],#storyPlayer[open],#pilotPanel[open]) #turnDevice{di
 <p>Checking balances shares your public address with FluxGrid and its Solana RPC providers.</p>
 </section>
 </dialog>
-<dialog id="modal"></dialog><script src="offline.js?v=generator1"></script><script src="phantom-mobile.js?v=link1"></script><script src="startup.js?v=theme126"></script><script src="supabase.js"></script><script src="flux-auth.js?v=timed127"></script><script src="game.js?v=campaign-finale7"></script></body></html>
+<dialog id="modal"></dialog><script src="offline.js?v=generator1"></script><script src="phantom-mobile.js?v=link1"></script><script src="startup.js?v=gallery135"></script><script src="supabase.js"></script><script src="flux-auth.js?v=timed127"></script><script src="game.js?v=campaign135"></script></body></html>
 
 <!-- FluxGrid | Third-party notices
 The MIT License

@@ -21,8 +21,11 @@ def mobile_source(name, source):
     if name == "index.html":
         source = replace_one(source, 'src="offline.js?v=generator1"', 'src="android.js"')
         start = source.index("/* Desktop browsers keep the portrait title")
-        return source[:start] + source[source.index("</style>", start):]
+        return source[:start] + source[source.index("\n}\n", start) + 3:]
     if name == "startup.js":
+        source = replace_one(source, "  const prefs = byId('preferences');",
+                             "  const prefs = byId('preferences');\n"
+                             "  byId('characters').onclick=()=>location.assign(\"/FluxGrid/open-characters\");")
         start = source.index("    // Only touch browsers should request portrait.")
         end = source.index("    layer.classList.add('portraitArt');", start)
         return source[:start] + "    document.title='FluxGrid - Title';\n" + source[end:]
@@ -33,8 +36,7 @@ def mobile_source(name, source):
     if name == "game.js":
         source = replace_one(source, "location.replace(location.pathname+location.search+'#data-bridge')",
                              'location.assign("/FluxGrid/close-characters")')
-        source = replace_one(source, 'window.open(location.pathname+location.search+"#cyfur","_blank","noopener")',
-                             'location.assign("/FluxGrid/open-characters")')
+        source = replace_one(source, '  te("characters").onclick=()=>window.open(location.pathname+location.search+"#cyfur","_blank","noopener");\n', '')
         source = replace_one(source, "Approve in Phantom, then return to this browser.",
                              "Approve in Phantom, then return to FluxGrid.")
         source = replace_one(source, "Allow site storage and retry in your default browser.",

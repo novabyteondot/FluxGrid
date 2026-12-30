@@ -135,9 +135,9 @@ window.fluxReady = new Promise(resolve => {
     byId('replayTitle').hidden=true;
     document.body.append(prefs);
     layer.remove();
-    window.fluxTheme("opening",["#cyfur","#flux","#replay"].includes(location.hash));
+    window.fluxTheme("opening",["#cyfur","#flux","#generator","#replay"].includes(location.hash));
     document.body.classList.remove('opening');
-    if(['#flux','#cyfur','#replay','#data-bridge'].includes(location.hash)){
+    if(['#flux','#cyfur','#generator','#replay','#data-bridge'].includes(location.hash)){
       resolve();return;
     }
     const menu=byId('campaignHub');
@@ -154,7 +154,7 @@ window.fluxReady = new Promise(resolve => {
     // Give the browser a paint before starting the 3D renderer.
     requestAnimationFrame(()=>requestAnimationFrame(resolve));
   }
-  if(['#flux','#cyfur','#replay','#data-bridge','#phantom-wallet','#wallet'].includes(location.hash)){
+  if(['#flux','#cyfur','#generator','#replay','#data-bridge','#phantom-wallet','#wallet'].includes(location.hash)){
     enter();return;
   }
   async function sync(){
