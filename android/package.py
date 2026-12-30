@@ -1,4 +1,5 @@
 """Bundle the shared FluxGrid assets for the Android WebView."""
+from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
 from shutil import copyfile
@@ -34,6 +35,10 @@ def mobile_source(name, source):
                              f'var J0="{APP_ID}://phantom/return",')
         return replace_one(source, "Retry in your default browser.", "Reconnect in FluxGrid.")
     if name == "game.js":
+        # Android gets the complete local movie, so skip the browser downloads.
+        start = source.index("      // Browser finale begins.")
+        end = source.index("      // Browser finale ends.", start)
+        source = source[:start] + source[source.index("\n", end) + 1:]
         source = replace_one(source, "location.replace(location.pathname+location.search+'#data-bridge')",
                              'location.assign("/FluxGrid/close-characters")')
         source = replace_one(source, '  te("characters").onclick=()=>window.open(location.pathname+location.search+"#cyfur","_blank","noopener");\n', '')
@@ -49,6 +54,11 @@ def mobile_source(name, source):
 
 
 def asset(name):
+    if name == "sectors/finale.mp4":
+        film = b"".join((ROOT / f"sectors/finale-136.part{i}").read_bytes() for i in (1, 2))
+        if sha256(film).hexdigest() != "6ae1043426eca337f60afa1d3182a0b44825cfb21dd545ff6f1f1987db078641":
+            raise ValueError("Missing or damaged finale. Check both finale-136 parts.")
+        return film
     if name == "android.js":
         return (HERE / name).read_bytes()
     if name in {"startup.js", "index.html", "game.js", "phantom-mobile.js"}:

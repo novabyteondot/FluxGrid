@@ -17384,7 +17384,7 @@ void main() {
   function playSectorFilm(i,after,manual,ending){
     const final=ending==="finale";
     const films=[ending ? sectorCompleteFilms[i % sectorCompleteFilms.length] : sectorFilms[i]];
-    if(final)films.push("finale","epilogue");
+    if(final)films[0]="finale";
     const key="flux.sectorFilm.v2."+(i+1)+"."+films[0];
     const panel=te("storyPlayer");
     if(!films[0]||!panel)return after();
@@ -17394,42 +17394,58 @@ void main() {
       try{seen ||= localStorage.getItem(key)==="1"}catch{}
       if(seen)return after();
     }
-    const video=te("storyFilm");
-    const message=te("storyStatus"),skip=te("storySkip"),home=te("storyHome");
-    // One decoder for the entire sequence. Buffer bytes, never a second player.
-    // A local Blob also lets WebView seek without issuing MP4 range requests.
-    const pending=new Map(),buffers=new Map();
-    let failed=false,run=0,source=0,clip=0,phase="film",fade=null,suspended=false;
-    let retried=false,lastTime=0,hideSkip=0;
-    const url=i=>"sectors/"+films[i]+".mp4";
-    function buffer(i){
-      if(pending.has(i))return pending.get(i).promise;
-      const controller=new AbortController();
-      const timeout=setTimeout(()=>controller.abort(),20000);
-      const promise=fetch(url(i),{signal:controller.signal}).then(async response=>{
-        if(!response.ok)return null;
-        const blob=await response.blob();
-        if(!blob.size||phase==="closed"||controller.signal.aborted||i<clip)return null;
-        const link=URL.createObjectURL(blob.type==="video/mp4"?blob:blob.slice(0,blob.size,"video/mp4"));
-        buffers.set(i,link);
-        return link;
-      }).catch(()=>null).finally(()=>clearTimeout(timeout));
-      pending.set(i,{promise,controller});
-      return promise;
+    const video=te("storyFilm"),message=te("storyStatus"),skip=te("storySkip"),home=te("storyHome");
+    const file="sectors/"+films[0]+".mp4";
+    // One decoder, one continuous MP4. The fade and 168 black frames are in the film.
+    const fadeAt=364/24,creditsAt=561/24,hallAt=923/24;
+    let phase="loading",source=0,run=0,failed=false,suspended=false,retried=false;
+    let lastTime=0,link=null,fetcher=null,fade=null,hideSkip=0,frame=0,restart=0,part=-1;
+    const sectorLabel="Sector "+two(i+1)+(ending?" complete":" · "+sectors[i]);
+    function label(text){
+      panel.setAttribute("aria-label",text);
+      video.setAttribute("aria-label",text);
     }
-    function release(i){
-      pending.get(i)?.controller.abort();
-      pending.delete(i);
-      if(buffers.has(i))URL.revokeObjectURL(buffers.get(i));
-      buffers.delete(i);
+    function sizeFrame(){
+      if(!final)return;
+      const w=panel.clientWidth,h=panel.clientHeight;
+      if(!w||!h)return;
+      // The full 1280x720 canvas holds the credits. The two wide scenes occupy
+      // the original centered 992x432 area and use the same crop as the board films.
+      const zoom=Math.max(w/992,h/432)/Math.min(w/1280,h/720);
+      panel.style.setProperty("--wideZoom",zoom);
+    }
+    function syncChapter(time){
+      if(!final||phase==="closed")return;
+      const next=time<fadeAt?0:time<creditsAt?1:time<hallAt?2:3;
+      if(part===next)return;
+      part=next;
+      skip.hidden=true;
+      panel.classList.toggle("wideShot",next===0||next===3||next===1&&time<fadeAt+1.21);
+      panel.classList.toggle("credits",next===2);
+      label(next===2?"Credits":next===3?"Epilogue":sectorLabel);
+    }
+    function watchFrame(_,info){
+      frame=0;
+      if(phase!=="film")return;
+      syncChapter(info.mediaTime);
+      frame=video.requestVideoFrameCallback(watchFrame);
     }
     function stopClip(){
-      ++run;++source;
-      clearTimeout(hideSkip);
-      video.onended=video.onerror=video.onplaying=video.onclick=null;
-      video.ontimeupdate=video.onloadedmetadata=null;
-      video.pause();
+      ++source;++run;
+      clearTimeout(hideSkip);clearTimeout(restart);
+      if(frame)video.cancelVideoFrameCallback(frame);
+      frame=0;
+      fetcher?.abort();fetcher=null;
+      video.onended=video.onerror=video.onplaying=video.onpause=null;
+      video.ontimeupdate=video.onloadedmetadata=video.onseeked=null;
+      if(!video.paused)video.pause();
     }
+    function detach(){
+      video.removeAttribute("src");video.load();
+      if(link)URL.revokeObjectURL(link);
+      link=null;
+    }
+    const resize=final?new ResizeObserver(sizeFrame):null;
     function closePlayer(){
       if(phase==="closed")return;
       phase="closed";
@@ -17440,41 +17456,40 @@ void main() {
       document.removeEventListener("visibilitychange",syncFilm);
       window.removeEventListener("fluxsuspend",suspend);
       window.removeEventListener("fluxresume",resume);
-      stopClip();
-      panel.close();
-      panel.oncancel=skip.onclick=home.onclick=null;
-      panel.classList.remove("white","homeReady","credits");
-      home.hidden=true;skip.hidden=false;
-      video.removeAttribute("src");video.load();video.hidden=false;
-      films.forEach((_,i)=>release(i));
+      resize?.disconnect();
+      stopClip();panel.close();detach();
+      panel.onclick=panel.oncancel=home.onclick=skip.onclick=null;
+      panel.classList.remove("white","homeReady","credits","finalCut","wideShot","priming");
+      panel.style.removeProperty("--wideZoom");
+      home.hidden=true;skip.hidden=false;video.hidden=false;
       after();
       if(!panel.open)window.fluxTheme?.("cinematic",false);
     }
     function finish(){
       if(phase!=="film"&&phase!=="loading")return;
       if(!final)return closePlayer();
-      stopClip();
-      if(clip===1)return loadFilm(2);
-      const white=clip===2;
-      phase="fade";
-      message.textContent="";
-      skip.hidden=true;
-      panel.classList.toggle("white",white);
-      // The full seven-second black hold starts after the fade finishes.
-      fade=video.animate([{opacity:1},{opacity:0}],{
-        duration:1200,easing:"ease-in-out",fill:"forwards",endDelay:white?0:7000
-      });
+      phase="fade";stopClip();
+      message.textContent="";skip.hidden=true;
+      panel.classList.add("white");
+      fade=video.animate([{opacity:1},{opacity:0}],{duration:1200,easing:"ease-in-out",fill:"forwards"});
       fade.onfinish=()=>{
-        video.hidden=true;
-        fade.cancel();fade=null;
-        if(!white)return loadFilm(1);
-        phase="home";
+        video.hidden=true;fade.cancel();fade=null;phase="home";
         panel.setAttribute("aria-label","Game complete");
         panel.classList.add("homeReady");
-        home.hidden=false;
-        home.focus({preventScroll:true});
+        home.hidden=false;home.focus({preventScroll:true});
       };
       if(document.hidden||suspended)fade.pause();
+    }
+    function skipScene(){
+      if(phase==="home")return closePlayer();
+      if(!final||failed||phase!=="film"||!video.readyState)return finish();
+      if(video.currentTime>=hallAt)return finish();
+      if(video.currentTime>=fadeAt&&video.currentTime<creditsAt)return;
+      skip.hidden=true;
+      lastTime=video.currentTime<fadeAt?fadeAt:hallAt;
+      video.currentTime=lastTime;
+      syncChapter(lastTime);
+      if(video.paused)syncFilm();
     }
     function suspend(){suspended=true;syncFilm()}
     function resume(){suspended=false;syncFilm()}
@@ -17509,75 +17524,109 @@ void main() {
       skip.hidden=false;
       message.textContent="Playback interrupted · Tap to retry";
     }
-    function showControls(){
-      skip.hidden=false;
-      clearTimeout(hideSkip);
-      if(final&&clip>0&&!failed)hideSkip=setTimeout(()=>{
-        if(!video.paused&&!failed)skip.hidden=true;
-      },2300);
-    }
-    async function selectSource(useBuffer){
-      stopClip();
-      const ticket=source;
+    async function selectSource(buffered){
+      stopClip();const ticket=source;
       phase="loading";failed=false;
       message.textContent="";
-      video.removeAttribute("src");video.load();
-      const link=useBuffer?(buffers.get(clip)||await buffer(clip)):null;
+      panel.classList.toggle("priming",final);
+      if(video.hasAttribute("src"))detach();
+      // Browser finale begins. Android assembles the same MP4 at build time.
+      if(final){
+        const controller=fetcher=new AbortController();
+        const timeout=setTimeout(()=>controller.abort(),60000);
+        const loading=setTimeout(()=>{
+          if(ticket===source){message.textContent="Loading finale…";skip.hidden=false}
+        },1200);
+        try{
+          const pieces=await Promise.all([1,2].map(async number=>{
+            const response=await fetch("sectors/finale-136.part"+number,{signal:controller.signal});
+            if(!response.ok)throw new Error("Missing finale part");
+            const piece=await response.blob();
+            if(piece.size!==7202714)throw new Error("Incomplete finale part");
+            return piece;
+          }));
+          if(ticket!==source||phase!=="loading")return;
+          link=URL.createObjectURL(new Blob(pieces,{type:"video/mp4"}));
+          buffered=false;
+          message.textContent="";skip.hidden=true;
+        }catch{
+          controller.abort();
+          if(ticket!==source||phase!=="loading")return;
+          phase="film";failed=true;skip.hidden=false;
+          message.textContent="Playback interrupted · Tap to retry";
+          return;
+        }finally{
+          clearTimeout(timeout);clearTimeout(loading);
+          if(fetcher===controller)fetcher=null;
+        }
+      }
+      // Browser finale ends.
+      if(buffered){
+        const controller=fetcher=new AbortController();
+        const timeout=setTimeout(()=>controller.abort(),12000);
+        try{
+          const response=await fetch(file,{signal:controller.signal});
+          const data=response.ok?await response.blob():null;
+          if(ticket!==source)return;
+          if(data?.size)link=URL.createObjectURL(data.type==="video/mp4"?data:data.slice(0,data.size,"video/mp4"));
+        }catch{}finally{clearTimeout(timeout)}
+      }
       if(ticket!==source||phase!=="loading")return;
-      phase="film";
-      video.preload="auto";
-      video.volume=window.fluxVolume;
-      video.muted=window.fluxVolume===0;
+      phase="film";video.preload="auto";
+      video.volume=window.fluxVolume;video.muted=window.fluxVolume===0;
       video.onended=()=>{if(video.ended)finish()};
       video.onerror=recover;
       const resumeAt=lastTime;
       video.onloadedmetadata=()=>{
         if(resumeAt>0&&resumeAt<video.duration)video.currentTime=resumeAt;
       };
+      video.onseeked=()=>syncChapter(video.currentTime);
       video.onplaying=()=>{
         failed=false;message.textContent="";
-        showControls();
-        if(clip+1<films.length)buffer(clip+1);
+        syncChapter(video.currentTime);
+        panel.classList.remove("priming");
+        if(final&&!frame&&video.requestVideoFrameCallback)frame=video.requestVideoFrameCallback(watchFrame);
+      };
+      video.onpause=()=>{
+        if(!final||video.ended||document.hidden||suspended||failed)return;
+        clearTimeout(restart);
+        restart=setTimeout(()=>{if(ticket===source&&video.paused&&!video.ended)syncFilm()},150);
       };
       video.ontimeupdate=()=>{
         if(!video.paused&&!video.error&&video.currentTime>0){
           lastTime=video.currentTime;
+          if(!frame)syncChapter(lastTime);
           failed=false;message.textContent="";
         }
       };
-      video.onclick=()=>{
-        if(window.fluxVolume>0)video.muted=false;
-        if(failed){
-          release(clip);
-          retried=false;
-          return selectSource(true);
-        }
-        showControls();
-        if(video.paused)syncFilm();
-      };
-      video.src=link||url(clip);
+      video.src=link||file;
       syncFilm();
     }
-    function loadFilm(index){
-      clip=index;
-      retried=false;lastTime=0;
-      video.hidden=false;skip.hidden=false;
-      panel.classList.toggle("credits",clip===1);
-      const label=clip===2?"Epilogue":clip===1?"Credits":"Sector "+two(i+1)+(ending?" complete":" · "+sectors[i]);
-      panel.setAttribute("aria-label",label);
-      video.setAttribute("aria-label",label);
-      selectSource(clip>0);
-      if(clip>0)release(clip-1);
-      if(!ending)message.textContent=label;
-    }
-    panel.oncancel=e=>{e.preventDefault();if(phase==="home")closePlayer();else finish()};
-    skip.onclick=finish;
+    panel.onclick=event=>{
+      if(event.target.closest("button")||phase!=="film")return;
+      if(window.fluxVolume>0)video.muted=false;
+      if(failed){retried=false;return selectSource(true)}
+      if(final&&part!==1){
+        skip.hidden=false;clearTimeout(hideSkip);
+        hideSkip=setTimeout(()=>{if(!failed)skip.hidden=true},2300);
+      }
+      if(video.paused)syncFilm();
+    };
+    panel.oncancel=e=>{e.preventDefault();skipScene()};
+    skip.onclick=skipScene;
     home.onclick=()=>{if(phase==="home")closePlayer()};
     document.addEventListener("visibilitychange",syncFilm);
     window.addEventListener("fluxsuspend",suspend);
     window.addEventListener("fluxresume",resume);
     window.fluxTheme?.("cinematic",true);
-    panel.showModal();loadFilm(0);
+    video.controls=false;video.removeAttribute("controls");video.playsInline=true;
+    video.disablePictureInPicture=true;video.disableRemotePlayback=true;
+    video.hidden=false;skip.hidden=final;home.hidden=true;
+    panel.classList.toggle("finalCut",final);
+    label(sectorLabel);panel.showModal();
+    sizeFrame();resize?.observe(panel);
+    syncChapter(0);selectSource(final);
+    if(!ending)message.textContent=sectorLabel;
   }
   function offer(id,action="Enter"){
     const progress=progression();

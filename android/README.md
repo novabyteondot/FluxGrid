@@ -12,7 +12,7 @@ bash android/build.sh
 
 The unsigned package is written to `android/output/FluxGrid-unsigned.apk`. To generate an installable package, set `FLUXGRID_KEYSTORE` to the absolute path of your private signing keystore and run the same command. The alias defaults to `fluxgrid`. Set `FLUXGRID_KEY_ALIAS` if needed. The signer prompts for the password and writes `android/output/FluxGrid.apk`. Keep the signing material outside the repository. Use the original signing key for upgrades.
 
-Version 1.3.5 updates earlier Player builds (`io.github.novabyteondot.fluxgrid.player`). Use the Player key for this package. Keep the launcher name as FluxGrid and set the version in the manifest. The earlier `.mobile` package remains a separate installation.
+Version 1.3.6 (build 19) updates earlier Player builds (`io.github.novabyteondot.fluxgrid.player`). Use the Player key for this package. Keep the launcher name as FluxGrid and set the version in the manifest. The earlier `.mobile` package remains a separate installation.
 
 ## Source layout
 
@@ -21,3 +21,9 @@ Version 1.3.5 updates earlier Player builds (`io.github.novabyteondot.fluxgrid.p
 - `android.js` handles Back and tells the native display client when the title, menu or board is visible. The title stays upright, the menu rotates and gameplay uses landscape.
 - `AndroidManifest.xml` declares the application ID, version, orientation support and wallet return path. The launcher icon and themes are in `res/`.
 - `assets.list` selects the shared game files. Add new game assets here when needed. `package.py` adapts browser navigation and callback URLs for Android and writes the byte counts used by the local asset loader.
+
+## Final sequence
+
+The final sector, seven-second black screen, credits and hallway scene play as one continuous movie. The player fades to white and offers **Return home** at the end.
+
+Keep both `sectors/finale-136.part1` and `sectors/finale-136.part2` in the checkout. The browser joins them before playback. The Android packager joins and verifies them when building the app, then writes one local `sectors/finale.mp4`. The standalone credits and epilogue files remain available for older browser clients.
