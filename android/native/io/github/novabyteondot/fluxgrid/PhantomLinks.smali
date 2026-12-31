@@ -13,7 +13,7 @@
     .end annotation
 .end field
 
-.field static final RETURN:Ljava/lang/String; = "io.github.novabyteondot.fluxgrid.player://phantom/return"
+.field static final RETURN:Ljava/lang/String; = "com.FluxGrid.aab://phantom/return"
 
 
 # instance fields
@@ -110,7 +110,7 @@
 
     move-result-object v0
 
-    const-string v1, "io.github.novabyteondot.fluxgrid.player://phantom/return"
+    const-string v1, "com.FluxGrid.aab://phantom/return"
 
     invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
@@ -315,7 +315,7 @@
 
     move-result-object p1
 
-    const-string v2, "io.github.novabyteondot.fluxgrid.player://phantom/return"
+    const-string v2, "com.FluxGrid.aab://phantom/return"
 
     invoke-virtual {v2, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
