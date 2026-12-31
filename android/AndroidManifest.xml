@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.FluxGrid.aab" android:versionCode="19" android:versionName="1.3.6">
+    package="com.fluxgrid.cyfurgame.com" android:versionCode="19" android:versionName="1.3.6">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -19,7 +19,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="com.FluxGrid.aab" android:host="phantom" android:path="/return" />
+                <data android:scheme="com.fluxgrid.cyfurgame.com" android:host="phantom" android:path="/return" />
             </intent-filter>
         </activity>
     </application>

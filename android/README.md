@@ -12,7 +12,7 @@ bash android/build.sh
 
 The unsigned package is written to `android/output/FluxGrid-unsigned.apk`. To generate an installable package, set `FLUXGRID_KEYSTORE` to the absolute path of your private signing keystore and run the same command. The alias defaults to `fluxgrid`. Set `FLUXGRID_KEY_ALIAS` if needed. The signer prompts for the password and writes `android/output/FluxGrid.apk`. Keep the signing material outside the repository. Use the original signing key for upgrades.
 
-Version 1.3.6 (build 19) uses the Play Console package ID `com.FluxGrid.aab`. This is a separate Android app identity from earlier Player builds (`io.github.novabyteondot.fluxgrid.player`) and installs as a separate app. The Phantom return scheme follows the manifest package ID.
+Version 1.3.6 (build 19) uses the Play Console package ID `com.fluxgrid.cyfurgame.com`. This is a separate Android app identity from earlier Player builds (`io.github.novabyteondot.fluxgrid.player`) and installs as a separate app. The Phantom return scheme follows the manifest package ID.
 
 ## Source layout
 
