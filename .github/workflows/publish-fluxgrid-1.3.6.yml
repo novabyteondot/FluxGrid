@@ -1,0 +1,49 @@
+name: Publish FluxGrid Android 1.3.6
+on:
+  push:
+    branches: [publish-fluxgrid-1.3.6]
+
+permissions:
+  contents: write
+
+concurrency: publish-fluxgrid-android-1-3-6
+
+jobs:
+  release:
+    if: github.repository == 'novabyteondot/FluxGrid' && github.ref == 'refs/heads/publish-fluxgrid-1.3.6'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Restore the signed APK and verify its checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch -q --no-tags --depth=2 https://github.com/novabyteondot/FluxGrid.git "$GITHUB_SHA"
+          test "$(git rev-parse FETCH_HEAD^)" = 'f11497e2dc92c4486d577057b7f0ebfbf126bb83'
+          git checkout -q --detach FETCH_HEAD
+          cat city.jpg company.mp4 cyfur-i-believe-in-you-flux.mp3 cyfur-you-got-this.mp3 cyfur.jpg flight.webp flux-shell.jpg game-intro.mp4 mark.png menu.webp sectors/0059.mp4 sectors/0060.mp4 sectors/0061.mp4 sectors/0062.mp4 sectors/0063.mp4 sectors/0064.mp4 sectors/0065.mp4 sectors/0066.mp4 sectors/0067.mp4 sectors/core.mp4 sectors/finale-136.part1 sectors/finale-136.part2 sectors/life-support.mp4 theme.m4a thunder.mp3 title.mp4 title.woff2 ui.woff2 android/res/drawable-nodpi/flux.webp > "$RUNNER_TEMP/shared-assets"
+          zstd -q --long=27 --patch-from="$RUNNER_TEMP/shared-assets" -dc release-1.3.6/FluxGrid.apk.zst > "$RUNNER_TEMP/FluxGrid.apk"
+          cd "$RUNNER_TEMP"
+          echo '20e12c5e3c5f1a9ce3cdf9dc2b2f14d74291940d01e2229ac5dcd7a13704740a  FluxGrid.apk' | sha256sum --check --strict
+
+      - name: Publish the signed Android installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create v1.3.6 "$RUNNER_TEMP/FluxGrid.apk" \
+            --repo novabyteondot/FluxGrid --target f11497e2dc92c4486d577057b7f0ebfbf126bb83 \
+            --title 'FluxGrid 1.3.6 for Android' --notes-file release-1.3.6/NOTES.md --latest
+
+      - name: Download the release and compare it with the original APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          url='https://github.com/novabyteondot/FluxGrid/releases/download/v1.3.6/FluxGrid.apk'
+          curl --fail --location --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 \
+            --output "$RUNNER_TEMP/download.apk" "$url"
+          cmp "$RUNNER_TEMP/FluxGrid.apk" "$RUNNER_TEMP/download.apk"
+          sha256sum "$RUNNER_TEMP/download.apk"
+          echo "Verified $url"
