@@ -26,16 +26,16 @@ The campaign has **160 levels across eight sectors**. Clear all 20 levels in a s
 
 | Sector | Levels | Entry (Credit) | 2 stars (Credit) | 3 stars (Credit) |
 | --- | --- | ---: | ---: | ---: |
-| Boot Sequence | 1–20 | 50–150 | 15–50 | 40–120 |
-| Signal Relay | 21–40 | 175–350 | 60–115 | 140–275 |
-| Data Bridge | 41–60 | 400–700 | 130–225 | 310–530 |
-| Firewall Grid | 61–80 | 750–1,250 | 235–390 | 560–925 |
-| Prism Matrix | 81–100 | 1,350–2,200 | 410–665 | 980–1,580 |
-| Flux Conduit | 101–120 | 2,400–3,800 | 715–1,115 | 1,700–2,660 |
-| Void Protocol | 121–140 | 4,100–6,500 | 1,200–1,850 | 2,870–4,420 |
-| Nexus Core | 141–160 | 7,000–12,000 | 2,000–3,275 | 4,760–7,800 |
+| Boot Sequence | 1–20 | 50–150 | 40–120 | 65–195 |
+| Signal Relay | 21–40 | 175–350 | 140–275 | 228–455 |
+| Data Bridge | 41–60 | 400–700 | 310–530 | 520–910 |
+| Firewall Grid | 61–80 | 750–1,250 | 560–925 | 975–1,625 |
+| Prism Matrix | 81–100 | 1,350–2,200 | 980–1,580 | 1,755–2,860 |
+| Flux Conduit | 101–120 | 2,400–3,800 | 1,700–2,660 | 3,120–4,940 |
+| Void Protocol | 121–140 | 4,100–6,500 | 2,870–4,420 | 5,330–8,450 |
+| Nexus Core | 141–160 | 7,000–12,000 | 4,760–7,800 | 9,100–15,600 |
 
-At **1 CYFUR = 1,000 Credit**, entering every level once costs 420,000 Credit. A perfect run returns 285,000 Credit in bonuses for a net cost of 135,000 Credit before hints or skips.
+At **1 CYFUR = 1,000 Credit**, entering every level once costs 420,000 Credit. A perfect run returns 546,007 Credit in bonuses, for a net gain of 126,007 Credit before hints or skips. Two-star bonuses now match the previous three-star payouts; three-star bonuses are 130% of entry, rounded to whole Credit.
 
 ## Wallet and cloud saves
 
